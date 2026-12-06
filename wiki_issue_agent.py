@@ -140,12 +140,12 @@ def post_comment(message: str) -> str:
     """
     try:
         import requests
-        token = os.environ.get("GITHUB_PAT") or os.environ.get("GITHUB_TOKEN")
+        token = os.environ.get("ADMIN_PAT") or os.environ.get("GITHUB_PAT") or os.environ.get("GITHUB_TOKEN")
         repo = os.environ.get("GITHUB_REPOSITORY")
         issue_num = os.environ.get("ISSUE_NUMBER")
 
         if not all([token, repo, issue_num]):
-            return "Erreur : variables d'environnement GitHub manquantes (GITHUB_PAT/GITHUB_TOKEN, GITHUB_REPOSITORY, ISSUE_NUMBER)."
+            return "Erreur : variables d'environnement GitHub manquantes (ADMIN_PAT/GITHUB_PAT/GITHUB_TOKEN, GITHUB_REPOSITORY, ISSUE_NUMBER)."
 
         url = f"https://api.github.com/repos/{repo}/issues/{issue_num}/comments"
         headers = {
@@ -168,10 +168,10 @@ def create_issue(title: str, body: str) -> str:
     """
     try:
         import requests
-        token = os.environ.get("GITHUB_PAT") or os.environ.get("GITHUB_TOKEN")
+        token = os.environ.get("ADMIN_PAT") or os.environ.get("GITHUB_PAT") or os.environ.get("GITHUB_TOKEN")
         repo = os.environ.get("GITHUB_REPOSITORY")
         if not token or not repo:
-            return "Erreur : GITHUB_PAT ou GITHUB_REPOSITORY manquant dans l'environnement."
+            return "Erreur : ADMIN_PAT/GITHUB_PAT ou GITHUB_REPOSITORY manquant dans l'environnement."
         headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
         url = f"https://api.github.com/repos/{repo}/issues"
         payload = {"title": title, "body": body}
@@ -188,7 +188,7 @@ def close_issue() -> str:
     """Ferme définitivement l'Issue GitHub en cours."""
     try:
         import requests
-        token = os.environ.get("GITHUB_PAT") or os.environ.get("GITHUB_TOKEN")
+        token = os.environ.get("ADMIN_PAT") or os.environ.get("GITHUB_PAT") or os.environ.get("GITHUB_TOKEN")
         repo = os.environ.get("GITHUB_REPOSITORY")
         issue_num = os.environ.get("ISSUE_NUMBER")
         if not all([token, repo, issue_num]):
@@ -219,7 +219,7 @@ def commit_and_push(message: str) -> str:
         uname, umail = "Wiki Agent Bot", "bot@github.com"
 
     try:
-        token = os.environ.get("GITHUB_PAT") or os.environ.get("GITHUB_TOKEN")
+        token = os.environ.get("ADMIN_PAT") or os.environ.get("GITHUB_PAT") or os.environ.get("GITHUB_TOKEN")
         repo = os.environ.get("GITHUB_REPOSITORY")
         if token and repo:
             subprocess.run(f"git remote set-url origin https://x-access-token:{token}@github.com/{repo}.git", shell=True, capture_output=True)
