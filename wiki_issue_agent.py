@@ -244,18 +244,23 @@ def commit_and_push(message: str) -> str:
 # 2. MODÈLES & EXÉCUTION
 # ==============================================================================
 MODELES_GRATUITS = [
-    # 1. Google AI Studio (1M tokens de contexte, gratuit)
+    # 1. Google AI Studio (1M tokens de contexte, gratuit) - modèles actuels + anciens noms valides
     ("gemini/gemini-2.0-flash-exp", "GEMINI_API_KEY"),
     ("gemini/gemini-1.5-flash", "GEMINI_API_KEY"),
     ("gemini/gemini-1.5-flash-8b", "GEMINI_API_KEY"),
+    ("gemini/gemini-4-hydrogen", "GEMINI_API_KEY"),
+    ("gemini/gemini-3.8-flash", "GEMINI_API_KEY"),
+    ("gemini/gemini-3.5-flash-lite", "GEMINI_API_KEY"),
 
     # 2. OpenRouter (grands contextes 200k–1M, support Tools vérifié)
     ("openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "OPENROUTER_API_KEY"),
     ("openrouter/openrouter/free", "OPENROUTER_API_KEY"),
 
-    # 3. Groq (ultra-rapide, modèles Production actifs)
+    # 3. Groq (ultra-rapide, modèles Production actifs) - modèles actuels + anciens noms valides
     ("groq/llama-3.3-70b-versatile", "GROQ_API_KEY"),
     ("groq/llama-3.1-8b-instant", "GROQ_API_KEY"),
+    ("groq/openai/gpt-oss-120b", "GROQ_API_KEY"),
+    ("groq/openai/gpt-oss-20b", "GROQ_API_KEY"),
 ]
 
 instructions_agent = """
@@ -307,11 +312,15 @@ for model_id, env_var in MODELES_GRATUITS:
     os.environ["CURRENT_MODEL_NAME"] = model_id
     try:
         print(f"Tentative avec le modèle : {model_id}")
+        # Ajouter un délai pour les modèles Gemini pour éviter les limites de taux
+        if model_id.startswith("gemini/"):
+            print("Délai de 10 secondes pour le modèle Gemini...")
+            time.sleep(10)
         model = LiteLLMModel(
             model_id=model_id,
             api_key=cle,
-            timeout=45,
-            num_retries=0
+            timeout=60,
+            num_retries=2
         )
         agent = ToolCallingAgent(
             tools=[
