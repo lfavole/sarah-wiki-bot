@@ -51,16 +51,29 @@ def run(cmd: str) -> str:
         return f"Erreur : {str(e)}"
 
 @tool
-def read_file(filepath: str) -> str:
-    """Lit le contenu d'un fichier texte local dans le dépôt.
+def read_file(path: str) -> str:
+    """Lit le contenu d'un fichier local du dépôt.
     Args:
-        filepath: Chemin relatif du fichier (ex: 'README.md', 'docs/ARCHITECTURE.md').
+        path: Chemin relatif du fichier (ex: '.github/workflows/agent_wiki.yml').
     """
-    try:
-        with open(filepath, "r", encoding="utf-8") as f:
-            return f.read()[:20000]
-    except Exception as e:
-        return f"Erreur de lecture du fichier : {str(e)}"
+    if not os.path.exists(path):
+        return f"Erreur : '{path}' introuvable."
+    with open(path, "r", encoding="utf-8") as f:
+        return f.read()
+
+@tool
+def write_file(path: str, content: str) -> str:
+    """Écrit ou remplace le contenu complet d'un fichier local du dépôt.
+    Args:
+        path: Chemin relatif du fichier à modifier ou créer.
+        content: Contenu texte complet du fichier.
+    """
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+    return f"Fichier '{path}' enregistré avec succès."
 
 @tool
 def bg_task(cmd: str, task_name: str = "") -> str:
@@ -303,6 +316,7 @@ for model_id, env_var in MODELES_GRATUITS:
                 read_page,
                 save_page,
                 read_file,
+                write_file,
                 run,
                 bg_task,
                 check_bg,
@@ -315,7 +329,7 @@ for model_id, env_var in MODELES_GRATUITS:
             ],
             model=model,
             instructions=instructions_agent,
-            max_steps=10
+            max_steps=100
         )
         resultat = str(agent.run(consigne))
         modele_utilise = model_id
