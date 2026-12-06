@@ -113,6 +113,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_PAT: ${{ secrets.GITHUB_PAT }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           WIKI_LOCAL_API_URL: ${{ vars.WIKI_LOCAL_API_URL }}
           WIKI_LOCAL_USER: ${{ vars.WIKI_LOCAL_USER }}
@@ -143,18 +144,19 @@ jobs:
         uses: actions/github-script@v7
         env:
           ISSUE_NUM: ${{ steps.pick_issue.outputs.number }}
-        run: |
-          const fs = require('fs');
-          if (!fs.existsSync('bilan_session.json')) return;
-          const bilan = JSON.parse(fs.readFileSync('bilan_session.json', 'utf8'));
-          const issueNumber = parseInt(process.env.ISSUE_NUM, 10);
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('bilan_session.json')) return;
+            const bilan = JSON.parse(fs.readFileSync('bilan_session.json', 'utf8'));
+            const issueNumber = parseInt(process.env.ISSUE_NUM, 10);
 
-          await github.rest.issues.createComment({
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            issue_number: issueNumber,
-            body: bilan.message
-          });
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              body: bilan.message
+            });
 
             if (bilan.fini) {
               await github.rest.issues.update({

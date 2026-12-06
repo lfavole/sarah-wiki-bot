@@ -113,5 +113,6 @@
 - Déclaration de `GITHUB_PAT` et `GITHUB_REPOSITORY` dans `.env.example` et `.env`.
 
 ### 3. Workflows GitHub Actions
-- Mise en conformité de `.github/workflows/agent_wiki.yml` : sélection d'issues réactives et cron, prise en charge WireGuard VPN pour le trafic sortant, transmission sécurisée des variables d'environnement.
+- Mise en conformité de `.github/workflows/agent_wiki.yml` : sélection d'issues réactives et cron, prise en charge WireGuard VPN pour le trafic sortant, transmission sécurisée des variables d'environnement (`GITHUB_PAT`, `GITHUB_TOKEN`).
+- Correction de syntaxe sur l'étape de clôture/rapport : imbrication obligatoire du code JavaScript sous `with: script:` pour l'action `actions/github-script@v7`.
 
