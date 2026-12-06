@@ -9,7 +9,7 @@ import json
 import time
 import subprocess
 import sys
-from smolagents import CodeAgent, DuckDuckGoSearchTool, VisitWebpageTool, LiteLLMModel, tool
+from smolagents import ToolCallingAgent, DuckDuckGoSearchTool, VisitWebpageTool, LiteLLMModel, tool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from userscripts.client import MediaWikiClient
@@ -281,8 +281,13 @@ for model_id, env_var in MODELES_GRATUITS:
     os.environ["CURRENT_MODEL_NAME"] = model_id
     try:
         print(f"Tentative avec le modèle : {model_id}")
-        model = LiteLLMModel(model_id=model_id, api_key=cle)
-        agent = CodeAgent(
+        model = LiteLLMModel(
+            model_id=model_id,
+            api_key=cle,
+            timeout=45,
+            num_retries=1
+        )
+        agent = ToolCallingAgent(
             tools=[
                 DuckDuckGoSearchTool(),
                 VisitWebpageTool(),
@@ -300,7 +305,6 @@ for model_id, env_var in MODELES_GRATUITS:
                 commit_and_push,
             ],
             model=model,
-            additional_authorized_imports=["os", "glob", "json", "re", "csv", "time", "subprocess", "requests"],
             instructions=instructions_agent,
             max_steps=10
         )
