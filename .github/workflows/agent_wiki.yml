@@ -143,7 +143,7 @@ jobs:
         uses: actions/github-script@v7
         env:
           ISSUE_NUM: ${{ steps.pick_issue.outputs.number }}
-        script: |
+        run: |
           const fs = require('fs');
           if (!fs.existsSync('bilan_session.json')) return;
           const bilan = JSON.parse(fs.readFileSync('bilan_session.json', 'utf8'));
