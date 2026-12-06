@@ -227,9 +227,18 @@ def commit_and_push(message: str) -> str:
 # 2. MODÈLES & EXÉCUTION
 # ==============================================================================
 MODELES_GRATUITS = [
+    # 1. Google AI Studio (1M tokens de contexte, gratuit)
     ("gemini/gemini-4-hydrogen", "GEMINI_API_KEY"),
-    ("groq/qwen/qwen3.8-27b", "GROQ_API_KEY"),
+    ("gemini/gemini-3.8-flash", "GEMINI_API_KEY"),
+    ("gemini/gemini-3.5-flash-lite", "GEMINI_API_KEY"),
+
+    # 2. OpenRouter (grands contextes 200k–1M, support Tools vérifié)
+    ("openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "OPENROUTER_API_KEY"),
     ("openrouter/openrouter/free", "OPENROUTER_API_KEY"),
+
+    # 3. Groq (ultra-rapide, modèles Production actifs)
+    ("groq/openai/gpt-oss-120b", "GROQ_API_KEY"),
+    ("groq/openai/gpt-oss-20b", "GROQ_API_KEY"),
 ]
 
 instructions_agent = """
