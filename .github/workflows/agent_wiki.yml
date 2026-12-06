@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Sélectionner l'Issue ouverte et récupérer les commentaires
         id: pick_issue
