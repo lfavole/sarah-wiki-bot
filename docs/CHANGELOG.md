@@ -104,7 +104,7 @@
 
 ### 1. Agent autonome piloté par GitHub Issues (`wiki_issue_agent.py`)
 - Intégration de `smolagents` via `ToolCallingAgent` (remplaçant `CodeAgent` pour éviter les erreurs `MALFORMED_FUNCTION_CALL` avec Gemini 4 Hydrogen) avec fallback multi-modèles (`gemini-4-hydrogen`, `qwen3.8-27b`, `openrouter/free`).
-- Configuration de `LiteLLMModel` avec `timeout=45` et `num_retries=1` pour prévenir tout gel ou backoff silencieux sur les quotas TPM (Groq).
+- Configuration de `LiteLLMModel` avec `timeout=45` et `num_retries=0` pour prévenir tout gel ou attente de réessais silencieux sur les quotas TPM (Groq).
 - Définition d'outils dédiés : `read_page`, `save_page` (verrouillage optimiste), `run` (bash), `read_file`, `bg_task`, `check_bg`, `sleep`, `wait_pid`, `post_comment`, `create_issue`, `close_issue`, `commit_and_push`.
 - Attributions git dynamiques selon le fournisseur IA (Gemini Agent, Groq Agent, OpenRouter Agent).
 

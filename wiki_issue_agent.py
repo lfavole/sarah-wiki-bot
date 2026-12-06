@@ -285,7 +285,7 @@ for model_id, env_var in MODELES_GRATUITS:
             model_id=model_id,
             api_key=cle,
             timeout=45,
-            num_retries=1
+            num_retries=0
         )
         agent = ToolCallingAgent(
             tools=[
