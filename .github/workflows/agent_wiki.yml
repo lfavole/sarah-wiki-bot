@@ -28,7 +28,7 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_PAT || secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.ADMIN_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Sélectionner l'Issue ouverte et récupérer les commentaires
         id: pick_issue
@@ -115,7 +115,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_PAT: ${{ secrets.GITHUB_PAT }}
+          ADMIN_PAT: ${{ secrets.ADMIN_PAT }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           WIKI_LOCAL_API_URL: ${{ vars.WIKI_LOCAL_API_URL }}
           WIKI_LOCAL_USER: ${{ vars.WIKI_LOCAL_USER }}
