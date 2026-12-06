@@ -1,0 +1,166 @@
+name: Agent Wiki Autonome
+
+on:
+  issues:
+    types: [opened, reopened]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '0 8,14,20 * * *' # Réveil 3x/jour
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: wiki-agent-queue
+  cancel-in-progress: false
+
+jobs:
+  run-agent:
+    if: >
+      github.event_name != 'issue_comment' ||
+      (github.event.comment.user.login == github.repository_owner &&
+       contains(github.event.comment.body, 'continue'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Sélectionner l'Issue ouverte et récupérer les commentaires
+        id: pick_issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            let issue = null;
+
+            // 1. Si déclenché par l'ouverture ou le commentaire d'une Issue précise : on cible CETTE Issue !
+            if (context.payload.issue) {
+              const { data: targetIssue } = await github.rest.issues.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.payload.issue.number
+              });
+              // Vérifie qu'elle est bien ouverte et créée par vous
+              if (targetIssue.state === 'open' && targetIssue.user.login === context.repo.owner) {
+                issue = targetIssue;
+              }
+            }
+
+            // 2. Sinon (réveil cron ou lancement manuel) : on prend la plus ancienne Issue ouverte
+            if (!issue) {
+              const { data: issues } = await github.rest.issues.listForRepo({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'open',
+                creator: context.repo.owner,
+                sort: 'created',
+                direction: 'asc',
+                per_page: 1
+              });
+              if (issues.length > 0) {
+                issue = issues[0];
+              }
+            }
+
+            if (!issue) {
+              console.log('Aucune Issue ouverte à traiter.');
+              core.setOutput('has_issue', 'false');
+              return;
+            }
+
+            // Récupération des commentaires de l'Issue sélectionnée
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              per_page: 100
+            });
+
+            const filDiscussion = comments
+              .filter(c => c.user.login === context.repo.owner || c.user.login === 'github-actions[bot]')
+              .map(c => {
+                const role = c.user.login === context.repo.owner
+                  ? `ADMIN (${c.user.login})`
+                  : 'AGENT_BOT (rapport précédent)';
+                return `--- [${role} | ${c.created_at}] ---\n${c.body}`;
+              })
+              .join('\n\n');
+
+            core.setOutput('has_issue', 'true');
+            core.setOutput('number', issue.number);
+            core.setOutput('title', issue.title);
+            core.setOutput('body', issue.body || '');
+            core.setOutput('comments', filDiscussion);
+
+      - name: Installer Python et les dépendances
+        if: steps.pick_issue.outputs.has_issue == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer les bibliothèques
+        if: steps.pick_issue.outputs.has_issue == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Exécuter l'agent Wiki
+        if: steps.pick_issue.outputs.has_issue == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          WIKI_LOCAL_API_URL: ${{ vars.WIKI_LOCAL_API_URL }}
+          WIKI_LOCAL_USER: ${{ vars.WIKI_LOCAL_USER }}
+          WIKI_LOCAL_PASS: ${{ secrets.WIKI_LOCAL_PASS }}
+          FANDOM_DOMAIN: ${{ vars.FANDOM_DOMAIN }}
+          FANDOM_PATH: ${{ vars.FANDOM_PATH }}
+          FANDOM_USER: ${{ vars.FANDOM_USER }}
+          FANDOM_PASS: ${{ secrets.FANDOM_PASS }}
+          ISSUE_NUMBER: ${{ steps.pick_issue.outputs.number }}
+          ISSUE_TITLE: ${{ steps.pick_issue.outputs.title }}
+          ISSUE_BODY: ${{ steps.pick_issue.outputs.body }}
+          ISSUE_COMMENTS: ${{ steps.pick_issue.outputs.comments }}
+        run: python wiki_issue_agent.py
+
+      - name: Sauvegarder le working tree (Commit & Push)
+        if: steps.pick_issue.outputs.has_issue == 'true'
+        run: |
+          git config user.name "Agent Wiki Autonome"
+          git config user.email "bot@github.com"
+          git add .
+          git reset -- bilan_session.json tache_fond.log || true
+          git commit -m "Progression Issue #${{ steps.pick_issue.outputs.number }}" || exit 0
+          git pull --rebase
+          git push
+
+      - name: Poster le rapport et fermer l'Issue si terminée
+        if: steps.pick_issue.outputs.has_issue == 'true'
+        uses: actions/github-script@v7
+        env:
+          ISSUE_NUM: ${{ steps.pick_issue.outputs.number }}
+        script: |
+          const fs = require('fs');
+          if (!fs.existsSync('bilan_session.json')) return;
+          const bilan = JSON.parse(fs.readFileSync('bilan_session.json', 'utf8'));
+          const issueNumber = parseInt(process.env.ISSUE_NUM, 10);
+
+          await github.rest.issues.createComment({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: issueNumber,
+            body: bilan.message
+          });
+
+            if (bilan.fini) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                state: 'closed'
+              });
+            }

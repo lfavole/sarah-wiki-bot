@@ -1,0 +1,108 @@
+# Guide des scripts de maintenance & Runbook d'exploitation
+
+Tous les scripts ci-dessous utilisent `userscripts/client.py` (verrouillage optimiste `basetimestamp`/`starttimestamp`, vérification de révision/SHA1 et fusion en cas de conflit). Ils doivent être exécutés depuis la racine du projet.
+
+---
+
+## 1. Tableau récapitulatif des opérations périodiques
+
+| Tâche | Commande précise | Fréquence recommandée | Impact sur les wikis |
+| :--- | :--- | :--- | :--- |
+| **Maintenance complète** | `python3 userscripts/maintenance_runner.py --all` | Hebdomadaire | Crée manquantes, enrichit métadonnées, maj vues, catalogue, pochettes HD, puis sync Local ↔ Fandom |
+| **Mise à jour des vues (via cache live YouTube)** | `python3 scripts/update_views.py` | Quotidienne (cron) | Interroge YouTube en direct, met à jour `cache/articles_views_cache.json`, infoboxes, catalogue & compteur calendrier |
+| **Mise à jour des vues (via `all_views_cache.json`)** | `python3 userscripts/maintenance_runner.py --views` | Quotidienne / ponctuelle | Met à jour les vues entre `AUTO_VIEWS_START/END` sur Local & Fandom |
+| **Synchronisation bidirectionnelle (simulation)** | `python3 userscripts/bidirectional_sync.py --dry-run --namespaces 0,10` | Avant toute sync manuelle | Affiche créations, propagations, fusions 3-voies et suppressions prévues sans rien modifier |
+| **Synchronisation bidirectionnelle (exécution)** | `python3 userscripts/bidirectional_sync.py --namespaces 0,10` | Après édition humaine ou script | Synchronise articles (ns 0) et modèles (ns 10) avec fusion 3-voies et propagation des suppressions |
+| **Synchronisation des pochettes HD** | `python3 userscripts/maintenance_runner.py --covers` | Lors de nouvelles sorties streaming | Télécharge pochettes iTunes (>=1200x1200), téléverse sur les 2 wikis, met à jour `| cover = ...` |
+| **Actualisation du calendrier Accueil** | `python3 update_accueil_calendar.py` | À chaque nouvelle sortie | Régénère `Modèle:Calendrier des sorties`, `Modèle:Dernières sorties` et `Accueil` sur les 2 wikis |
+| **Actualisation du grand tableau catalogue** | `python3 userscripts/maintenance_runner.py --table` | Après ajout/modif de chansons | Reconstruit le tableau de `Liste des chansons de Sara'h` entre marqueurs `AUTO_SECTION` |
+| **Audit d'intégrité technique** | `python3 scripts/audit_wiki_integrity.py --fix` | Mensuelle | Détecte/répare doubles redirections et vérifie la présence des modèles/catégories |
+| **Audit vidéos & miniatures YouTube** | `python3 scripts/verify_youtube_songs.py --check-new` | À chaque nouvelle vidéo | Téléverse les miniatures `maxresdefault`/`hqdefault` manquantes et crée les fiches absentes |
+
+---
+
+## 2. Détail des scripts `userscripts/`
+
+### `userscripts/maintenance_runner.py`
+Orchestrateur unifié. Options combinables :
+- `--all` : enchaîne les 6 étapes (`missing` → `metadata` → `views` → `table` → `covers` → `sync`).
+- `--missing` : appelle `create_missing_songs.main()`.
+- `--metadata` : appelle `enrich_metadata.main()`.
+- `--views` : appelle `sync_views.main()`.
+- `--table` : appelle `update_catalog_table.main()`.
+- `--covers` : appelle `sync_covers.main()`.
+- `--sync` : exécute `BidirectionalSync(dry_run=False, allow_delete=True).sync_namespaces([0])`.
+
+### `userscripts/bidirectional_sync.py`
+Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.json` :
+- `--init-index` : reconstruit `sync_index.json` depuis l'état live des deux wikis sans modifier aucune page.
+- `--dry-run` : affiche le plan d'actions (`COPY_LOCAL_TO_FANDOM`, `COPY_FANDOM_TO_LOCAL`, `MERGE_CONCURRENT`, `DELETE_LOCAL`, `DELETE_FANDOM`, `CLEAN_INDEX`).
+- `--namespaces 0,10` : espaces de noms à synchroniser (défaut `0`, ajouter `10` pour les modèles).
+- `--page "<Titre>"` : limite l'exécution à une page précise.
+- `--no-delete` : désactive la propagation des suppressions.
+- `--conflict {merge_then_newest,merge_only,abort,local,fandom}` : stratégie si la fusion 3-voies rencontre un chevauchement exact sur les mêmes lignes (défaut : `merge_then_newest`).
+
+### `userscripts/sync_covers.py`
+- Lit `final_cover_targets.json` (chansons/albums publiés hors YouTube, excluant les traductions non distribuées en streaming).
+- Récupère l'image iTunes en résolution maximale (`3000x3000bb.jpg`), vérifie les dimensions JPEG (>= 1200×1200 px).
+- Téléverse `Pochette_<Titre>.jpg` si absent sur Local ou Fandom, puis injecte `| cover = ...` via `safe_update_page` et purge le cache.
+- Options : `--dry-run`, `--page="<Titre>"`.
+
+### `userscripts/sync_lyrics_batch.py`
+- Récupère les sous-titres horodatés YouTube (YTPTube / TimedText) et aligne les paroles existantes de la section `== Paroles ==` au format `<span class="lrc-tag">[mm:ss.xx]</span>` si le ratio de correspondance >= 40%.
+- Usage : `python3 userscripts/sync_lyrics_batch.py "<Titre>" "<videoId>" [--dry-run] [--force]`.
+
+### `userscripts/create_missing_songs.py`
+- Scanne `sarah_videos.json` et crée toute page absente avec `create_only=True` (n'écrase jamais une page créée entre-temps).
+
+### `userscripts/enrich_metadata.py`
+- Lit `itunes_verified_mapping.json` et met à jour `original_title`, `original_artist` et la pose des marqueurs `AUTO_VIEWS_START/END` via `safe_update_page`.
+
+### `userscripts/update_catalog_table.py`
+- Lit directement les fiches du wiki local (plus complet que le JSON seul), extrait les vues sans concaténer de dates, agrège `youtube_clip`, `youtube_music`, `reupload_link` et Wayback Machine, puis reconstruit les statistiques globales et le tableau triable de `Liste des chansons de Sara'h` entre les marqueurs `AUTO_SECTION`.
+
+### `userscripts/update_song_links.py`
+- Normalise les anciens paramètres français (`titre`, `lien_youtube`, `date_sortie`, etc.) vers les paramètres canoniques et sépare proprement :
+  - `youtube_clip` : clip officiel YouTube (hors liens archivés).
+  - `youtube_music` : piste audio sur YouTube Music (toujours renseigné, priorité aux pistes officielles `Sara'h - Topic`).
+  - `reupload_link` : liens YouTube de reuploads vérifiés et/ou archives Wayback Machine pour les œuvres supprimées.
+- Usage : `python3 userscripts/update_song_links.py [--dry-run]`.
+
+### `userscripts/ensure_all_lyrics.py` & `userscripts/repair_all_lyrics.py`
+- `ensure_all_lyrics.py` : garantit que toutes les chansons possèdent une section `== Paroles ==` avec `<span class="lrc-tag">` sans jamais écraser de vraies paroles existantes ni importer de spam/JS externe (`--dry-run` supporté).
+- `repair_all_lyrics.py` : restaure depuis les révisions saines historiques les paroles écrasées, corrige les doublons d'ouverture (`Libérée, délivrée (La Reine des Neiges)`), applique les LRC vérifiés et nettoie les mentions erronées (`--dry-run` supporté).
+
+### `userscripts/setup_common_css.py`
+- Fusionne systématiquement les règles complètes de mise en page (`.accueil-hero`, `.accueil-grid`, `.accueil-cal-*`, `.infobox-chanson*`, `.infobox-bio*`, `.sarah-lyrics`, `.lrc-tag`, `.sarah-catalog-table`) avec la palette Bordeaux/Grenat (`Fandomdesktop.css`) et déploie vers Local (`MediaWiki:Common.css`) et Fandom (`MediaWiki:Common.css` + `MediaWiki:Fandomdesktop.css`) via `safe_update_page`.
+
+---
+
+## 3. Scripts racine et `scripts/`
+
+### `update_accueil_calendar.py`
+- Fusionne `canonical_songs_ready.json` avec toutes les fiches datées du wiki live (`Modèle:Infobox Chanson`) et génère le calendrier GitHub annuel interactif dans `Modèle:Calendrier des sorties` (avec tiroirs multi-sorties par date), les 6 dernières sorties dans `Modèle:Dernières sorties`, et l'assemblage modulaire dans `Accueil` (`Wiki Sara'h` sur Fandom).
+- Protégé par `expected_revid`, `expected_sha1`, `base_text`, `basetimestamp` et `starttimestamp`.
+
+### `update_infobox_template.py`
+- Déploie `userscripts/new_infobox_template.txt` vers `Modèle:Infobox Chanson` et maintient `#REDIRECT [[Modèle:Infobox Chanson]]` sur `Modèle:Infobox Song` sur les deux wikis via `safe_update_page`.
+
+### `update_views_cache.py` & `scripts/update_views.py`
+- Options : `--limit N`, `--workers 6`, `--refresh-cache`, `--no-wiki`, `--dry-run`.
+- Délègue toutes les écritures MediaWiki à `userscripts.client.MediaWikiClient.safe_update_page` (préserve les marqueurs `AUTO_SECTION` sur le catalogue et met à jour `Modèle:Calendrier des sorties` + `Accueil`).
+
+### `scripts/verify_youtube_songs.py` & `scripts/sync_youtube_videos.py`
+- Utilisent `userscripts.client.MediaWikiClient` pour téléverser les miniatures YouTube 16:9 (`maxresdefault`/`hqdefault`) manquantes et vérifier/créer les fiches via `safe_update_page`.
+- Options de `verify_youtube_songs.py` : `--verify-all`, `--check-new`, `--limit N`, `--channel-id ID`.
+
+### `scripts/audit_wiki_integrity.py`
+- Audite les redirections (auto-redirections, boucles, doubles redirections) et les modèles critiques. Avec `--fix`, répare les doubles redirections via `safe_update_page` (vérifie que la page n'a pas été transformée en article entre-temps).
+
+---
+
+## 4. Exemple de tâche Cron recommandée
+
+```cron
+# Mise à jour nocturne des vues YouTube + resynchronisation des deux wikis
+0 3 * * * cd /chemin/vers/projet && python3 scripts/update_views.py >> logs_views.log 2>&1
+30 3 * * * cd /chemin/vers/projet && python3 userscripts/bidirectional_sync.py --namespaces 0,10 >> logs_sync.log 2>&1
+```

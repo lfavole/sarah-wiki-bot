@@ -1,0 +1,13 @@
+{
+  "name": "sarah-wiki-embed",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');fs.copyFileSync('server.mjs','dist/server.mjs');\"",
+    "clean": "rm -rf dist",
+    "lint": "node --check server.mjs"
+  }
+}

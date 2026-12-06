@@ -1,0 +1,21 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Fichiers temporaires des agents & proxys
+etat_taches/
+bilan_session.json
+wireproxy*
+wireproxy.conf
+wireproxy_linux_amd64.tar.gz
+tache_*.log

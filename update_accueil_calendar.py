@@ -1,0 +1,520 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+update_accueil_calendar.py
+
+Génère et met à jour le calendrier des sorties hebdomadaires (style GitHub)
+sur la page d'Accueil du MediaWiki officiel de Sara'h :
+- Onglets pour basculer facilement d'une année à l'autre (2012-2026)
+- Zéro balises orphelines (pas de thead/tbody bruts)
+- Cases cliquables :
+    * 1 sortie : lien wiki direct vers la page de la chanson avec tooltip et aperçu Popups
+    * Plusieurs sorties : tiroir interactif permettant de sélectionner la chanson
+- Facilement actualisable en 1 seule commande : python3 update_accueil_calendar.py
+"""
+
+import os
+import re
+import json
+import datetime
+import urllib.parse
+from typing import List, Dict, Any, Optional, Tuple
+from userscripts.client import MediaWikiClient
+
+MONTH_MAP = {
+    'janv.': 1, 'janvier': 1, 'fevr.': 2, 'févr.': 2, 'fevrier': 2, 'février': 2,
+    'mars': 3, 'avr.': 4, 'avril': 4, 'mai': 5, 'juin': 6,
+    'juil.': 7, 'juillet': 7, 'aout': 8, 'août': 8,
+    'sept.': 9, 'septembre': 9, 'oct.': 10, 'octobre': 10,
+    'nov.': 11, 'novembre': 11, 'dec.': 12, 'déc.': 12, 'décembre': 12, 'decembre': 12
+}
+
+MONTH_NAMES = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"]
+DAY_NAMES_ABBR = ["Lun", "", "Mer", "", "Ven", "", "Dim"]
+
+def parse_song_date(date_str: str) -> Optional[datetime.date]:
+    """Parse une date française comme '28 août 2026' ou '12 juil. 2019' en datetime.date."""
+    if not date_str or date_str == "Non précisée":
+        return None
+    m = re.search(r'(\d{1,2})\s+([a-zéèêû\.]+)\s+(\d{4})', date_str.lower())
+    if not m:
+        return None
+    day = int(m.group(1))
+    month_key = m.group(2)
+    month = MONTH_MAP.get(month_key, 0)
+    year = int(m.group(3))
+    if month == 0:
+        return None
+    try:
+        return datetime.date(year, month, day)
+    except ValueError:
+        return None
+
+def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatted: str = "1 227 987 955") -> str:
+    """Génère le wikitext complet de la section Calendrier des sorties avec onglets et cases cliquables."""
+    
+    # Regroupement des chansons par date (ISO YYYY-MM-DD) et par année
+    songs_by_date: Dict[str, List[Dict[str, Any]]] = {}
+    songs_by_year: Dict[int, List[Dict[str, Any]]] = {}
+
+    for s in songs:
+        d = parse_song_date(s.get('datePublication', ''))
+        if d:
+            date_key = d.strftime("%Y-%m-%d")
+            songs_by_date.setdefault(date_key, []).append(s)
+            songs_by_year.setdefault(d.year, []).append(s)
+
+    # Années disponibles par ordre décroissant
+    years = sorted(list(songs_by_year.keys()), reverse=True)
+    total_releases = len(songs)
+    
+    # Année record
+    most_active_year = max(years, key=lambda y: len(songs_by_year.get(y, [])))
+    max_count = len(songs_by_year.get(most_active_year, []))
+
+    all_year_toggle_classes = " ".join([f"mw-customtoggle-y{y}" for y in years])
+
+    # Construction du conteneur principal (sans cadre)
+    html_lines = []
+    html_lines.append('<div id="calendrier-top" style="margin: 1.5em 0; font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Helvetica, Arial, sans-serif;">')
+    
+    # En-tête avec métriques (sans bordure)
+    html_lines.append('<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">')
+    html_lines.append('<div>')
+    html_lines.append('<span class="accueil-stats-val">📊 Calendrier des sorties par semaine (Style GitHub)</span>')
+    html_lines.append('<div class="accueil-stats-label">Visualisation chronologique interactive avec sélection par année et liens directs vers chaque œuvre</div>')
+    html_lines.append('</div>')
+    html_lines.append('<div class="accueil-card-subtitle">')
+    html_lines.append(f'<span class="accueil-badge-slate">Total : {total_releases} titres</span>')
+    html_lines.append(f'<span class="accueil-badge-pink">👁️ {total_views_formatted} vues YouTube</span>')
+    html_lines.append(f'<span class="accueil-badge-green">Record : {most_active_year} ({max_count} sorties)</span>')
+    html_lines.append('</div>')
+    html_lines.append('</div>')
+
+    # Grille pour chaque année (Architecture mono-onglet exclusive par transition d'état synchronisée)
+    for y in years:
+        year_songs = songs_by_year.get(y, [])
+        count = len(year_songs)
+        collapsible_class = "mw-collapsible" if y == 2026 else "mw-collapsible mw-collapsed"
+        
+        html_lines.append(f'<div class="{collapsible_class}" id="mw-customcollapsible-y{y}" style="margin-bottom: 20px;">')
+        
+        # Barre d'onglets pour l'année y (sans cadre ni bordure)
+        html_lines.append('<div style="margin-bottom: 16px;">')
+        html_lines.append(f'<div style="margin-bottom: 8px;"><span class="accueil-text-bold">🗓️ Onglet actif : <span class="accueil-text-blue">Année {y}</span> &mdash; Cliquez sur une autre année pour basculer :</span></div>')
+        
+        # Liste des boutons d'onglets pour l'année y
+        html_lines.append('<div class="accueil-flex-wrap">')
+        for target_y in years:
+            cnt = len(songs_by_year.get(target_y, []))
+            is_active = (target_y == y)
+            
+            if is_active:
+                # Onglet actif : mis en évidence, sans action de fermeture
+                html_lines.append(
+                    f'<span class="accueil-btn-primary">'
+                    f'📅 {target_y} <span class="accueil-badge-gray">{cnt}</span>'
+                    f'</span>'
+                )
+            else:
+                # Onglet inactif : le clic ferme l'année courante y ET ouvre l'année cible target_y
+                html_lines.append(
+                    f'<span class="mw-customtoggle-y{y} mw-customtoggle-y{target_y} accueil-btn-secondary">'
+                    f'📅 {target_y} <span class="accueil-badge-gray">{cnt}</span>'
+                    f'</span>'
+                )
+        html_lines.append('</div>')
+        html_lines.append('</div>')
+
+        # En-tête de la grille de l'année (sans cadre ni bouton fermer)
+        html_lines.append('<div class="accueil-flex-center" style="margin-bottom: 12px;">')
+        html_lines.append(f'<span class="accueil-section-title">📅 Sorties de l\'année {y}</span>')
+        html_lines.append(f'<span class="accueil-badge-blue">{count} titre{("s" if count > 1 else "")}</span>')
+        html_lines.append('</div>')
+
+        # Calcul des semaines pour l'année y
+        # Début au 1er janvier de l'année y
+        jan1 = datetime.date(y, 1, 1)
+        # Décalage vers le lundi précédent (lundi = 0, dimanche = 6)
+        start_monday = jan1 - datetime.timedelta(days=jan1.weekday())
+        total_weeks = 53
+
+        weeks = []
+        for w in range(total_weeks):
+            days_in_week = []
+            for d in range(7):
+                current_day = start_monday + datetime.timedelta(days=(w * 7) + d)
+                in_year = (current_day.year == y)
+                date_key = current_day.strftime("%Y-%m-%d")
+                releases = songs_by_date.get(date_key, []) if in_year else []
+                days_in_week.append({
+                    'date': current_day,
+                    'date_key': date_key,
+                    'in_year': in_year,
+                    'releases': releases,
+                    'day_of_week': d, # 0 = Lun, 6 = Dim
+                    'month': current_day.month - 1, # 0-indexed
+                    'day_of_month': current_day.day
+                })
+            weeks.append(days_in_week)
+
+        # Calcul des entêtes de mois (colonnes fusionnées)
+        month_headers = []
+        current_month = -1
+        span = 0
+
+        for w in weeks:
+            primary_day = next((d for d in w if d['in_year']), w[0])
+            m = primary_day['month']
+            if m != current_month:
+                if current_month != -1:
+                    month_headers.append({'month': current_month, 'span': span})
+                current_month = m
+                span = 1
+            else:
+                span += 1
+        if span > 0:
+            month_headers.append({'month': current_month, 'span': span})
+
+        # Table HTML SANS thead ni tbody bruts
+        html_lines.append('<div class="accueil-cal-container">')
+        html_lines.append('<table class="matrix-calendar-table accueil-cal-table">')
+        
+        # Ligne d'en-tête des mois
+        html_lines.append('<tr class="accueil-text-small-gray">')
+        html_lines.append('<td class="accueil-icon"></td>')
+        for mh in month_headers:
+            m_name = MONTH_NAMES[mh['month']]
+            html_lines.append(f'<th colspan="{mh["span"]}" class="accueil-cal-label-x">{m_name}</th>')
+        html_lines.append('</tr>')
+
+        # Multi-song release dates to create selection drawers for
+        multi_song_days = []
+
+        # 7 lignes (Lundi à Dimanche)
+        for day_row in range(7):
+            html_lines.append('<tr>')
+            html_lines.append(f'<td class="accueil-cal-label-y">{DAY_NAMES_ABBR[day_row]}</td>')
+            
+            for w in range(total_weeks):
+                cell = weeks[w][day_row]
+                if not cell['in_year']:
+                    html_lines.append('<td class="accueil-cal-cell-empty"></td>')
+                    continue
+
+                rel = cell['releases']
+                cnt = len(rel)
+                day_num = cell['day_of_month']
+                m_label = MONTH_NAMES[cell['month']]
+                d_key = cell['date_key']
+
+                if cnt == 0:
+                    # Case vide
+                    tooltip = f"{day_num} {m_label} {y} : Aucune sortie"
+                    html_lines.append(f'<td class="cal-cell accueil-cal-cell-0" title="{tooltip}"></td>')
+                
+                elif cnt == 1:
+                    # 1 sortie : case verte cliquable directement vers la chanson
+                    song_title = rel[0].get('canonicalTitle', '')
+                    tooltip = f"{day_num} {m_label} {y} : {song_title} (Cliquez pour ouvrir)"
+                    # Wikilien entourant le carré de couleur
+                    html_lines.append(
+                        f'<td class="cal-cell accueil-cal-cell">'
+                        f'[[{song_title}|<span class="accueil-cal-cell-1" title="{tooltip}"></span>]]'
+                        f'</td>'
+                    )
+                
+                else:
+                    # Plusieurs sorties (>= 2) : déclencheur interactif pour choisir la chanson
+                    multi_song_days.append(cell)
+                    drawer_id = f"multi-{d_key}"
+                    tooltip = f"{day_num} {m_label} {y} : {cnt} sorties (Cliquez pour choisir la chanson)"
+                    lvl = 3 if cnt >= 3 else 2
+
+                    html_lines.append(
+                        f'<td class="cal-cell accueil-cal-cell">'
+                        f'<span class="mw-customtoggle-{drawer_id} accueil-cal-cell-{lvl}" title="{tooltip}"></span>'
+                        f'</td>'
+                    )
+            
+            html_lines.append('</tr>')
+
+        html_lines.append('</table>')
+        html_lines.append('</div>')
+
+        # Tiroirs interactifs de sélection pour les journées multi-sorties
+        for m_cell in multi_song_days:
+            d_key = m_cell['date_key']
+            day_num = m_cell['day_of_month']
+            m_label = MONTH_NAMES[m_cell['month']]
+            drawer_id = f"multi-{d_key}"
+            rels = m_cell['releases']
+
+            html_lines.append(f'<div class="mw-collapsible mw-collapsed accueil-drawer" id="mw-customcollapsible-{drawer_id}">')
+            html_lines.append(f'<div class="accueil-drawer-title">🎯 Sorties du {day_num} {m_label} {y} ({len(rels)} titres) &mdash; Choisissez une chanson :</div>')
+            html_lines.append('<div class="accueil-flex-wrap">')
+            for s in rels:
+                s_title = s.get('canonicalTitle', '')
+                s_type = s.get('songType', 'Chanson')
+                html_lines.append(
+                    f'[[{s_title}|<span class="accueil-drawer-pill">🎵 {s_title} <small class="accueil-stats-label-alt">({s_type})</small></span>]]'
+                )
+            html_lines.append('</div>')
+            html_lines.append('</div>')
+
+        # Liste pliable des sorties de l'année (Recherche & Consultation rapide)
+        list_toggle_id = f"list-y{y}"
+        html_lines.append(f'<div class="accueil-list-header">')
+        html_lines.append(f'<span class="mw-customtoggle-{list_toggle_id} accueil-list-toggle">📋 Voir la liste des {count} titre{("s" if count > 1 else "")} de {y}</span>')
+        html_lines.append('</div>')
+
+        html_lines.append(f'<div class="mw-collapsible mw-collapsed accueil-list-container" id="mw-customcollapsible-{list_toggle_id}">')
+        html_lines.append(f'<div class="accueil-list-title">Toutes les sorties de {y} :</div>')
+        html_lines.append('<div class="accueil-list-cols">')
+        for s in year_songs:
+            s_title = s.get('canonicalTitle', '')
+            s_date = s.get('datePublication', '')
+            html_lines.append(f'* [[{s_title}]] <small class="accueil-stats-label-alt">({s_date})</small>')
+        html_lines.append('</div>')
+        html_lines.append('</div>')
+
+        html_lines.append('</div>') # Fin div année
+
+    # Légende et guide d'utilisation
+    html_lines.append('<div class="accueil-cal-footer" style="border-top: none;">')
+    html_lines.append('<div>💡 <b>Astuce :</b> Cliquez sur une case verte pour ouvrir directement la fiche de la chanson (ou pour choisir le titre s\'il y a eu plusieurs sorties ce jour-là).</div>')
+    html_lines.append('<div class="accueil-cal-legend">')
+    html_lines.append('<span>Moins</span>')
+    html_lines.append('<span class="accueil-cal-legend-0" title="0 sortie"></span>')
+    html_lines.append('<span class="accueil-cal-legend-1" title="1 sortie"></span>')
+    html_lines.append('<span class="accueil-cal-legend-2" title="2 sorties"></span>')
+    html_lines.append('<span class="accueil-cal-legend-3" title="3+ sorties"></span>')
+    html_lines.append('<span>Plus</span>')
+    html_lines.append('</div>')
+    html_lines.append('</div>')
+
+    html_lines.append('</div>') # Fin conteneur principal
+    
+    raw_wt = "\n".join(html_lines)
+    
+    # Nettoyage automatique : fusionner les classes HTML dupliquées s'il y en a
+    def _merge_tags(m):
+        t = m.group(0)
+        classes = re.findall(r'\bclass=["\']([^"\']*)["\']', t)
+        if len(classes) <= 1:
+            return t
+        merged = " ".join(dict.fromkeys(" ".join(classes).split()))
+        no_c = re.sub(r'\s*\bclass=["\']([^"\']*)["\']', '', t)
+        match_p = re.match(r'^(<[a-zA-Z0-9]+)(\s|>|\/)', no_c)
+        if not match_p:
+            return t
+        prefix = match_p.group(1)
+        rest = no_c[len(prefix):]
+        return f'{prefix} class="{merged}"{rest}'
+
+    return re.sub(r'<[a-zA-Z0-9]+(?:\s+[^>]*?)?>', _merge_tags, raw_wt)
+
+
+def load_merged_dated_songs(c: MediaWikiClient) -> Tuple[List[Dict[str, Any]], int]:
+    """Fusionne canonical_songs_ready.json avec toutes les fiches Infobox Chanson du wiki."""
+    with open("canonical_songs_ready.json", "r", encoding="utf-8") as f:
+        canon_list = json.load(f)
+
+    by_title: Dict[str, Dict[str, Any]] = {}
+    for s in canon_list:
+        t = s.get("canonicalTitle")
+        if t:
+            by_title[t] = dict(s)
+
+    # Lire les pages du namespace 0 pour inclure les sorties manquantes (Mon Noël 2, Princess Sarah, etc.)
+    import urllib.request
+    pages: List[str] = []
+    apcontinue = ""
+    while True:
+        p = urllib.parse.urlencode({
+            "action": "query", "list": "allpages", "apnamespace": "0",
+            "apfilterredir": "nonredirects", "aplimit": "500", "apcontinue": apcontinue, "format": "json"
+        })
+        req = urllib.request.Request(f"{c.local.api_url}?{p}", headers={"User-Agent": c.local.user_agent})
+        res = json.loads(c.local.opener.open(req, timeout=20).read().decode("utf-8"))
+        pages.extend([x["title"] for x in res.get("query", {}).get("allpages", [])])
+        apcontinue = res.get("continue", {}).get("apcontinue", "")
+        if not apcontinue:
+            break
+
+    total_wiki_songs = 0
+    for i in range(0, len(pages), 50):
+        batch = pages[i : i + 50]
+        p = urllib.parse.urlencode({
+            "action": "query", "prop": "revisions", "rvprop": "content",
+            "titles": "|".join(batch), "format": "json"
+        })
+        req = urllib.request.Request(f"{c.local.api_url}?{p}", headers={"User-Agent": c.local.user_agent})
+        res = json.loads(c.local.opener.open(req, timeout=20).read().decode("utf-8"))
+        for pid, pd in res.get("query", {}).get("pages", {}).items():
+            title = pd.get("title", "")
+            wt = pd.get("revisions", [{}])[0].get("*", "")
+            if "{{Infobox Chanson" not in wt and "{{Infobox Song" not in wt:
+                continue
+            total_wiki_songs += 1
+            m_date = re.search(r"\|\s*(?:release_date|date_sortie)\s*=\s*([^\n|]+)", wt)
+            m_type = re.search(r"\|\s*(?:type|genre)\s*=\s*([^\n|]+)", wt)
+            d_str = m_date.group(1).strip() if m_date else ""
+            raw_type = re.sub(r"\[\[Catégorie:[^|\]]+\|([^\]]+)\]\]|\[\[([^\]]+)\]\]", r"\1\2", m_type.group(1).strip()) if m_type else "Chanson"
+            if "en français" in raw_type.lower():
+                stype = "Adaptation en français"
+            elif "originale" in raw_type.lower():
+                stype = "Chanson originale"
+            elif "reprise" in raw_type.lower():
+                stype = "Reprise"
+            else:
+                stype = raw_type or "Chanson"
+
+            if title in by_title:
+                if d_str and not parse_song_date(by_title[title].get("datePublication", "")):
+                    by_title[title]["datePublication"] = d_str
+            elif d_str and parse_song_date(d_str):
+                by_title[title] = {
+                    "canonicalTitle": title,
+                    "datePublication": d_str,
+                    "songType": stype,
+                }
+
+    merged = list(by_title.values())
+    merged.sort(key=lambda s: (parse_song_date(s.get("datePublication", "")) or datetime.date(1900, 1, 1), s.get("canonicalTitle", "")), reverse=True)
+    return merged, max(total_wiki_songs, len(merged))
+
+
+def update_accueil():
+    """Charge les données des chansons et met à jour les modèles et la page Accueil."""
+    c = MediaWikiClient(dual_sync=True)
+    if not c.login():
+        print("[!] Échec d'authentification MediaWiki")
+        return False
+
+    songs, total_catalog_count = load_merged_dated_songs(c)
+
+    # Récupération de l'état actuel du modèle (pour vérification de version)
+    cal_state = c.local.get_page_state("Modèle:Calendrier des sorties")
+    current_cal = cal_state.get("text", "")
+    if not current_cal:
+        current_cal = c.get_article_wikitext("Accueil")
+
+    # Extraire le nombre de vues YouTube actuel s'il existe
+    m_views = re.search(r'👁️\s*([0-9\s]+vues YouTube)', current_cal)
+    views_str = m_views.group(1) if m_views else "1 228 024 743 vues YouTube"
+    if "vues YouTube" in views_str:
+        views_num_str = views_str.replace("vues YouTube", "").strip()
+    else:
+        views_num_str = "1 228 024 743"
+
+    # 1. Génération du wikitext du calendrier GitHub
+    new_calendar_wikitext = generate_calendar_wikitext(songs, views_num_str)
+
+    # Sauvegarde dans le modèle Modèle:Calendrier des sorties (avec vérification revid/sha1)
+    ok_cal = c.create_or_edit_page(
+        "Modèle:Calendrier des sorties",
+        new_calendar_wikitext,
+        "Mise à jour automatique du modèle Calendrier des sorties (incluant toutes les sorties multi-titres)",
+        base_text=cal_state.get("text") if cal_state.get("exists") else None,
+        expected_revid=cal_state.get("revid"),
+        expected_sha1=cal_state.get("sha1"),
+    )
+    print(f"Mise à jour de 'Modèle:Calendrier des sorties' : {'SUCCÈS' if ok_cal else 'ÉCHEC'}")
+
+    # Redirection pour compatibilité
+    redir_state = c.local.get_page_state("Modèle:Calendrier hebdomadaire des sorties")
+    c.create_or_edit_page(
+        "Modèle:Calendrier hebdomadaire des sorties",
+        "#REDIRECTION [[Modèle:Calendrier des sorties]]",
+        "Redirection vers Modèle:Calendrier des sorties",
+        base_text=redir_state.get("text") if redir_state.get("exists") else None,
+        expected_revid=redir_state.get("revid"),
+        expected_sha1=redir_state.get("sha1"),
+    )
+
+    # 2. Génération du modèle Modèle:Dernières sorties (6 dernières sorties)
+    recent_songs = songs[:6]
+    recent_lines = []
+    for s in recent_songs:
+        title = s.get("canonicalTitle", "")
+        d_pub = s.get("datePublication", "")
+        recent_lines.append(f"* [[{title}]] <small class=\"accueil-cal-legend-text\">({d_pub})</small>")
+    recent_wikitext = "\n".join(recent_lines)
+
+    recent_state = c.local.get_page_state("Modèle:Dernières sorties")
+    ok_recent = c.create_or_edit_page(
+        "Modèle:Dernières sorties",
+        recent_wikitext,
+        "Mise à jour automatique du modèle Dernières sorties",
+        base_text=recent_state.get("text") if recent_state.get("exists") else None,
+        expected_revid=recent_state.get("revid"),
+        expected_sha1=recent_state.get("sha1"),
+    )
+    print(f"Mise à jour de 'Modèle:Dernières sorties' : {'SUCCÈS' if ok_recent else 'ÉCHEC'}")
+
+    # 3. Assemblage de la page Accueil modulaire avec transclusion des modèles
+    accueil_modular_wikitext = f"""__NOTOC__
+{{| class="accueil-hero"
+| class="accueil-icon-valign" |
+<div class="accueil-hero-title">Wiki Officiel de Sara'h</div>
+<div class="accueil-hero-subtitle">L'encyclopédie de référence consacrée à la discographie, aux adaptations en français, aux reprises et aux compositions originales de la chanteuse '''[[Sara'h]]''' (Sarah Hage Ali) et de son producteur '''[[Nico Staf]]''' (Nicolas Stawski).</div>
+|}}
+
+== 📅 Calendrier hebdomadaire des sorties ==
+{{{{Modèle:Calendrier des sorties}}}}
+
+== 🔍 Explorer le Wiki ==
+{{| class="accueil-grid"
+|-
+| class="accueil-grid-col" |
+<div class="accueil-card-title">🎤 Biographies & Entourage</div>
+* '''[[Sara'h]]''' (Sarah Hage Ali)
+* '''[[Nico Staf]]''' (Nicolas Stawski)
+* '''[[Layah]]''' (Fille de Sara'h & Nico Staf, inspiratrice de ''Je serai là'')
+* '''[[Kenza Farah]]''' (''La Force d'y croire'')
+* '''[[Lenni-Kim]]''' (Duos ''Break Up...'' & ''Wolves'')
+* '''[[Annalisa]]''' (Collaboration franco-italienne ''Je me souviens de tout'')
+* '''[[Impar]]''' (Duo ''Avec elle (avec lui)'')
+| class="accueil-grid-col" |
+<div class="accueil-card-title">📑 Discographie & Listes</div>
+* '''[[Liste des chansons de Sara'h|Catalogue complet ({total_catalog_count} œuvres)]]'''
+* [[:Catégorie:Chansons par année|📅 Chansons par année]]
+* [[:Catégorie:Chansons par mois|🗓️ Chansons par mois]]
+* [[:Catégorie:Chansons par jour de la semaine|📆 Chansons par jour de la semaine]]
+* [[:Catégorie:Chansons par jour du mois|🔢 Chansons par jour du mois]]
+* [[:Catégorie:Adaptation en français|Adaptations en français (French Versions)]]
+* [[:Catégorie:Reprise|Reprises & Covers]]
+* [[:Catégorie:Chanson originale|Chansons originales]]
+* [[:Catégorie:Publication YouTube|Publications YouTube]]
+* [[Archives Wayback Machine|📼 Archives Wayback Machine]]
+* [[Princess Sarah|👑 Période Princess Sarah (2010–2015)]]
+* [[1|💿 EP « 1 » (2022)]] • [[Mon Noël|🎄 EP « Mon Noël » (2020)]] • [[Mon Noël 2|❄️ EP « Mon Noël 2 » (2026)]]
+| class="accueil-grid-col" |
+<div class="accueil-card-title">✨ Dernières sorties</div>
+{{{{Modèle:Dernières sorties}}}}
+|}}
+
+== 🎧 Écouter et suivre Sara'h ==
+* [https://www.youtube.com/@SarahOfficiel YouTube officiel : @SarahOfficiel (+3,5M abonnés)]
+* [https://open.spotify.com/artist/6vM63G1jS487CgXUf7h48J Spotify officiel]
+* [https://music.apple.com/fr/artist/sarah/1454522812 Apple Music]
+* [https://www.instagram.com/sarahofficiel/ Instagram officiel]
+
+[[Catégorie:Accueil]]"""
+
+    accueil_state = c.local.get_page_state("Accueil")
+    ok_accueil = c.create_or_edit_page(
+        "Accueil",
+        accueil_modular_wikitext,
+        "Modularisation de l'accueil : calendrier multi-sorties complet, lien Impar et compteur total",
+        base_text=accueil_state.get("text") if accueil_state.get("exists") else None,
+        expected_revid=accueil_state.get("revid"),
+        expected_sha1=accueil_state.get("sha1"),
+    )
+    print(f"Mise à jour de la page Accueil : {'SUCCÈS' if ok_accueil else 'ÉCHEC'}")
+    return ok_cal and ok_recent and ok_accueil
+
+
+if __name__ == "__main__":
+    update_accueil()

@@ -1,0 +1,6 @@
+{
+  "name": "Sara'h Wiki Bot",
+  "description": "Automatisation et contribution pour le Wiki officiel de la chanteuse Sara'h (discographie et infoboxes de chansons).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

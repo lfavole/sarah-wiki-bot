@@ -1,0 +1,496 @@
+{
+  "Aller plus haut": {
+    "title": "Aller plus haut",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fa/ae/63/faae63c1-178f-0f66-b396-ac42575bd58d/859704449277_cover.jpg/100x100bb.jpg",
+    "album": "Aller plus haut - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Aïcha": {
+    "title": "Aïcha",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d2/ba/6b/d2ba6bf0-e21b-5850-66ea-966b0a33d162/859701669494_cover.jpg/100x100bb.jpg",
+    "album": "Aïcha - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "C'est écrit": {
+    "title": "C'est écrit",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d8/cf/e8/d8cfe895-8c8c-eadf-e03f-632554344b06/859742378010_cover.jpg/100x100bb.jpg",
+    "album": "C'est écrit - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Ce rêve bleu (Aladdin)": {
+    "title": "Ce rêve bleu - Extrait de \"Aladdin\"",
+    "artist": "SARA’H",
+    "album": "Mon Noël - EP",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/6a/8d/e1/6a8de196-8b7f-0562-5746-e7e10fad4a76/859744239845_cover.jpg/100x100bb.jpg"
+  },
+  "Ce soir": {
+    "title": "Ce soir",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/23/94/7a/23947adf-bc8b-d1e7-b4d0-7e5cfacfabdb/cover.jpg/100x100bb.jpg",
+    "album": "Ce soir - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Celui (Réponse à Colonel Reyel)": {
+    "title": "Celui",
+    "artist": "Princess Sarah",
+    "album": "Celui - Single",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/29/f3/7a/29f37a46-1acf-9e0f-9ac1-9ac6e967f47c/859744109827_cover.jpg/3000x3000bb.jpg"
+  },
+  "Ceux qu'on était": {
+    "title": "Ceux qu'on était",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/12/b2/ac/12b2ac35-fc19-ec64-aa83-2841e289b2ff/859793256275_cover.jpg/100x100bb.jpg",
+    "album": "Ceux qu'on était - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Changer": {
+    "title": "Changer",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/08/e4/23/08e42351-772c-d44c-1d00-5f9b06c0f70e/cover.jpg/100x100bb.jpg",
+    "album": "Changer - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Confidences": {
+    "title": "Confidences",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c6/94/1a/c6941a02-f131-6e29-2e52-59fca0f9926a/cover.jpg/100x100bb.jpg",
+    "album": "Confidences - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Dans la vie": {
+    "title": "Dans la vie",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/9b/2c/9c/9b2c9ccd-2c63-3f61-f1c7-c81dce76f57b/cover.jpg/100x100bb.jpg",
+    "album": "Dans la vie - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Dans le noir": {
+    "title": "Dans le noir",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e0/00/1c/e0001c72-74a7-0609-be77-2b0f144d2af3/cover.jpg/100x100bb.jpg",
+    "album": "Dans le noir - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Dernière danse": {
+    "title": "Derniere danse",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/05/d4/72/05d47272-2421-ef62-b746-08b9d700cc1b/859707891691_cover.jpg/100x100bb.jpg",
+    "album": "Derniere danse - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Donne-moi le temps": {
+    "title": "Donne moi le temps",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/90/ea/8f/90ea8f4b-2d6b-2ffe-ded0-b73ff838bfb9/859701671534_cover.jpg/100x100bb.jpg",
+    "album": "Donne moi le temps - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Désenchantée": {
+    "title": "Désenchantée",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/91/89/6e/91896edd-ae6e-abe4-4c9f-cd28364cb897/859742379123_cover.jpg/100x100bb.jpg",
+    "album": "Désenchantée - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Echo": {
+    "title": "Echo",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/59/d0/4c/59d04c7d-46a8-eedb-2518-76be1ad4479f/cover.jpg/100x100bb.jpg",
+    "album": "Echo - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Il avait les mots": {
+    "title": "Il avait les mots",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ce/66/0b/ce660b44-14fd-4f2b-1670-25258923373d/196056483307_cover.jpg/100x100bb.jpg",
+    "album": "Il avait les mots - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "J'envoie valser": {
+    "title": "J'envoie valser",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ae/ac/69/aeac69f6-4844-20ad-8bba-7d57ec94d3ae/859771167159_cover.jpg/100x100bb.jpg",
+    "album": "J'envoie valser - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Je l'aime à mourir": {
+    "title": "Je l'aime a mourir",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6e/e2/40/6ee24021-4ca4-5b15-ef96-cb809bf2d7e1/859711281075_cover.jpg/100x100bb.jpg",
+    "album": "Je l'aime a mourir - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Je me souviens de tout (feat. Annalisa)": {
+    "title": "Je me souviens de tout (feat. Annalisa)",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/40/23/90/4023901f-b17e-9f0e-b6ec-18d97e7ea3d4/190295634599.jpg/100x100bb.jpg",
+    "album": "Je me souviens de tout (feat. Annalisa) - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Je serai là": {
+    "title": "Je serai là",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e9/3f/49/e93f4972-e575-fa73-5cf4-a2fb65fb843f/cover.jpg/100x100bb.jpg",
+    "album": "Je serai là - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Je t'aimais, je t'aime, je t'aimerai": {
+    "title": "Je t'aimais, je t'aime, je t'aimerai",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/20/cd/5f/20cd5f7b-f616-2db3-5331-d76519533eeb/859761156170_cover.jpg/100x100bb.jpg",
+    "album": "Je t'aimais, je t'aime, je t'aimerai - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Je t'aime": {
+    "title": "Je t'aime",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a7/3c/05/a73c05c1-1854-52f2-2b99-0b6038e1aae2/859736050724_cover.jpg/100x100bb.jpg",
+    "album": "Je t'aime - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "L'Air du vent (Pocahontas)": {
+    "title": "L'air du vent - Extrait de \"Pocahontas\"",
+    "artist": "SARA’H",
+    "album": "Mon Noël - EP",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/6a/8d/e1/6a8de196-8b7f-0562-5746-e7e10fad4a76/859744239845_cover.jpg/100x100bb.jpg"
+  },
+  "L'Amour brille sous les étoiles (Le Roi Lion)": {
+    "title": "L'amour brille sous les étoiles - Extrait de \"Le Roi Lion\"",
+    "artist": "SARA’H",
+    "album": "Mon Noël - EP",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/6a/8d/e1/6a8de196-8b7f-0562-5746-e7e10fad4a76/859744239845_cover.jpg/100x100bb.jpg"
+  },
+  "L'Encre de tes yeux": {
+    "title": "L'encre de tes yeux",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/0c/1a/f5/0c1af57b-e778-8fb2-fabe-45a4a3a348f8/859779059340_cover.jpg/100x100bb.jpg",
+    "album": "L'encre de tes yeux - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "L'amour existe encore": {
+    "title": "L'amour existe encore",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d9/2f/54/d92f54ab-f1a8-5994-d6af-5b1f50711255/859746308235_cover.jpg/100x100bb.jpg",
+    "album": "L'amour existe encore - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "La force d'y croire": {
+    "title": "La force d'y croire",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/100x100bb.jpg",
+    "album": "La force d'y croire - Single",
+    "artist": "Princess Sarah",
+    "type": "album"
+  },
+  "Le Paradis blanc": {
+    "title": "Le paradis blanc",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e1/47/2a/e1472abe-d3fe-8b07-def4-be4aedc8a3de/859729946591_cover.jpg/100x100bb.jpg",
+    "album": "Le paradis blanc - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Loin de toi": {
+    "title": "Loin de toi",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/c0/ac/f7/c0acf7ef-6057-49d7-7e04-8f8357d79fbe/cover.jpg/100x100bb.jpg",
+    "album": "1 - EP",
+    "artist": "SARA’H",
+    "type": "song"
+  },
+  "Loin du froid de décembre (Anastasia)": {
+    "title": "Loin du froid de décembre - Extrait de \"Anastasia\"",
+    "artist": "SARA’H",
+    "album": "Mon Noël - EP",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/6a/8d/e1/6a8de196-8b7f-0562-5746-e7e10fad4a76/859744239845_cover.jpg/100x100bb.jpg"
+  },
+  "M'en aller": {
+    "title": "M'en aller",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a6/14/f2/a614f2e4-21fb-d787-6454-0e3be0186855/cover.jpg/100x100bb.jpg",
+    "album": "M'en aller - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Mistral Gagnant": {
+    "title": "Mistral Gagnant",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/fe/60/40/fe604035-67da-b732-34ae-1fb029686d93/859762746400_cover.jpg/100x100bb.jpg",
+    "album": "Mistral Gagnant - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Mon cœur s'emballe": {
+    "title": "Mon cœur s'emballe",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fb/a8/c9/fba8c937-56a0-2e81-9fe2-04126291d755/cover.jpg/100x100bb.jpg",
+    "album": "Mon cœur s'emballe - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "On ne change pas": {
+    "title": "On ne change pas",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/72/fc/13/72fc1346-a9e1-03b6-b028-90491f9be80b/859735176074_cover.jpg/100x100bb.jpg",
+    "album": "On ne change pas - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "On pourrait": {
+    "title": "On pourrait",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/a6/fb/3e/a6fb3eb8-38d1-5913-1c6f-6ba33e833a3c/cover.jpg/100x100bb.jpg",
+    "album": "On pourrait - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "On va s'aimer": {
+    "title": "On va s'aimer",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/9a/19/db/9a19db94-3861-0a9d-cb24-7dae3eed8a5e/859762120187_cover.jpg/100x100bb.jpg",
+    "album": "On va s'aimer - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Pour oublier": {
+    "title": "Pour oublier",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/29/55/bc/2955bca8-51a1-1e90-3581-7c3862ae45fe/cover.jpg/100x100bb.jpg",
+    "album": "Pour oublier - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Pour que tu m'aimes encore": {
+    "title": "Pour que tu m'aimes encore",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/be/b0/0a/beb00aa6-70fd-f0fb-a865-1fbb9c07fd0a/859782530799_cover.jpg/100x100bb.jpg",
+    "album": "Pour que tu m'aimes encore - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Puisque tu pars": {
+    "title": "Puisque tu pars",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/69/59/8d/69598d18-a14f-0fc7-38d7-657b4dedcccc/859720721784_cover.jpg/100x100bb.jpg",
+    "album": "Puisque tu pars - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Reine": {
+    "title": "Reine",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/bd/24/c1/bd24c199-7036-21a0-6bc1-7204064924f4/cover.jpg/100x100bb.jpg",
+    "album": "Reine - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "SOS d'un terrien en détresse": {
+    "title": "SOS d'un terrien en détresse",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/89/99/bb/8999bb40-3299-ea75-c094-0cad3d1db785/859743555557_cover.jpg/100x100bb.jpg",
+    "album": "SOS d'un terrien en détresse - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Sans toi": {
+    "title": "Sans toi",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/38/a3/41/38a34181-bdbc-0546-b460-a16763188edd/cover.jpg/100x100bb.jpg",
+    "album": "Sans toi - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Sous le ciel de Noël": {
+    "title": "Sous le ciel de Noël",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/aa/e5/7a/aae57a7d-2012-ec49-12c7-c1b7bcb22520/cover.jpg/100x100bb.jpg",
+    "album": "Sous le ciel de Noël - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Tout ça pour ça": {
+    "title": "Tout ça pour ça",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/fe/46/fa/fe46fa0e-a2aa-10a9-9118-699ffd57eac4/cover.jpg/100x100bb.jpg",
+    "album": "Tout ça pour ça - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Trop de temps": {
+    "title": "Trop de temps",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/a1/81/dc/a181dc79-1a8e-34ee-ae8a-f4ece82908e6/cover.jpg/100x100bb.jpg",
+    "album": "Trop de temps - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Tu parles": {
+    "title": "Tu parles",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/c0/ac/f7/c0acf7ef-6057-49d7-7e04-8f8357d79fbe/cover.jpg/100x100bb.jpg",
+    "album": "1 - EP",
+    "artist": "SARA’H",
+    "type": "song"
+  },
+  "Un monde à nous": {
+    "title": "Un monde à nous",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/4d/05/74/4d057485-1fe7-a8d0-06e0-d557d191c98b/cover.jpg/100x100bb.jpg",
+    "album": "Un monde à nous - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Viens avec moi": {
+    "title": "Viens avec moi",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/55/dc/e5/55dce59b-cc87-2ca6-8bc0-40176975affd/cover.jpg/100x100bb.jpg",
+    "album": "Viens avec moi - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "À la faveur de l'automne": {
+    "title": "À la faveur de l'automne",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/7a/93/b4/7a93b445-7773-fcc6-1906-754a081add5c/00602537065677.rgb.jpg/100x100bb.jpg",
+    "album": "À la faveur de l'automne - Single",
+    "artist": "Princess Sarah",
+    "type": "album"
+  },
+  "Ça va aller": {
+    "title": "Ça va aller",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d9/25/a2/d925a25c-b4fa-4403-d5d8-b79003d46ddc/cover.jpg/100x100bb.jpg",
+    "album": "Ça va aller - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Princess Sarah (album)": {
+    "title": "Princess Sarah",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "C'est mieux comme ça": {
+    "title": "C'est mieux comme ça",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Comme une évidence": {
+    "title": "Comme une évidence",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Emmène-moi": {
+    "title": "Emmène-moi",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Je me bats": {
+    "title": "Je me bats",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Je tombe": {
+    "title": "Je tombe",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Juste un rêve": {
+    "title": "Juste un rêve",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Nos rêves": {
+    "title": "Nos rêves",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Pleure": {
+    "title": "Pleure",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Pour toi": {
+    "title": "Pour toi",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Tant Qu'on Le Pourra": {
+    "title": "Tant Qu'on Le Pourra",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Tant qu'on le pourra": {
+    "title": "Tant qu'on le pourra",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Vu du ciel": {
+    "title": "Vu du ciel",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Juste une photo de moi (Réponse à M. Pokora)": {
+    "title": "Juste une photo de moi (Réponse à M. Pokora)",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Juste une photo de moi (Version originale 2011)": {
+    "title": "Juste une photo de moi (Version originale 2011)",
+    "artist": "Princess Sarah",
+    "album": "Princess Sarah",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/23/de/e9/23dee932-b144-606a-bdb1-c0f6f7864590/00602537440238.rgb.jpg/3000x3000bb.jpg"
+  },
+  "Les mots bleus": {
+    "title": "Les mots bleus",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/0b/ee/140beefd-f1d9-33e6-4ef1-84f9847a06dc/859748099384_cover.jpg/100x100bb.jpg",
+    "album": "Les mots bleus - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Chaque pas": {
+    "title": "Chaque pas",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5d/20/a5/5d20a5dc-a238-1218-05f8-192ae53540ef/cover.jpg/100x100bb.jpg",
+    "album": "Chaque pas - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Parce qu'on vient de loin": {
+    "title": "Parce qu'on vient de loin",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a5/0e/73/a50e7303-dbde-4ecc-69a5-b02c9f52efc7/859751492127_cover.jpg/100x100bb.jpg",
+    "album": "Parce qu'on vient de loin - Single",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Avec elle (avec lui)": {
+    "title": "Avec elle (avec lui)",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ae/1b/85/ae1b859f-50d9-4026-8d75-25243b5b1986/cover.jpg/100x100bb.jpg",
+    "album": "Avec elle ( avec lui ) - Single",
+    "artist": "SARA’H & Impar",
+    "type": "album"
+  },
+  "Mon Noël 2": {
+    "title": "Mon Noël 2",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/eb/dd/c4/ebddc4fe-351e-2748-8930-10daf0f633d3/859752331333_cover.jpg/100x100bb.jpg",
+    "album": "Mon Noël 2 - EP",
+    "artist": "SARA’H",
+    "type": "album"
+  },
+  "Libérée, délivrée (La Reine des Neiges)": {
+    "title": "Libérée, délivrée (La Reine des Neiges)",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/eb/dd/c4/ebddc4fe-351e-2748-8930-10daf0f633d3/859752331333_cover.jpg/100x100bb.jpg",
+    "album": "Mon Noël 2 - EP",
+    "artist": "SARA’H"
+  },
+  "Le bleu lumière (Vaiana)": {
+    "title": "Le bleu lumière (Vaiana)",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/eb/dd/c4/ebddc4fe-351e-2748-8930-10daf0f633d3/859752331333_cover.jpg/100x100bb.jpg",
+    "album": "Mon Noël 2 - EP",
+    "artist": "SARA’H"
+  },
+  "Partir là-bas (La Petite Sirène)": {
+    "title": "Partir là-bas (La Petite Sirène)",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/eb/dd/c4/ebddc4fe-351e-2748-8930-10daf0f633d3/859752331333_cover.jpg/100x100bb.jpg",
+    "album": "Mon Noël 2 - EP",
+    "artist": "SARA’H"
+  },
+  "Ne m'oublie pas (Coco)": {
+    "title": "Ne m'oublie pas (Coco)",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/eb/dd/c4/ebddc4fe-351e-2748-8930-10daf0f633d3/859752331333_cover.jpg/100x100bb.jpg",
+    "album": "Mon Noël 2 - EP",
+    "artist": "SARA’H"
+  }
+}
