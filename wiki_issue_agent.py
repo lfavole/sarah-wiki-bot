@@ -46,7 +46,11 @@ def run(cmd: str) -> str:
     """
     try:
         res = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=120)
-        return f"CODE: {res.returncode}\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}"[:8000]
+        # Fusion stdout + stderr dans une seule sortie
+        output = res.stdout
+        if res.stderr:
+            output += ("\n" if output else "") + res.stderr
+        return f"CODE: {res.returncode}\n{output}"[:8000]
     except Exception as e:
         return f"Erreur : {str(e)}"
 
@@ -241,17 +245,17 @@ def commit_and_push(message: str) -> str:
 # ==============================================================================
 MODELES_GRATUITS = [
     # 1. Google AI Studio (1M tokens de contexte, gratuit)
-    ("gemini/gemini-4-hydrogen", "GEMINI_API_KEY"),
-    ("gemini/gemini-3.8-flash", "GEMINI_API_KEY"),
-    ("gemini/gemini-3.5-flash-lite", "GEMINI_API_KEY"),
+    ("gemini/gemini-2.0-flash-exp", "GEMINI_API_KEY"),
+    ("gemini/gemini-1.5-flash", "GEMINI_API_KEY"),
+    ("gemini/gemini-1.5-flash-8b", "GEMINI_API_KEY"),
 
     # 2. OpenRouter (grands contextes 200k–1M, support Tools vérifié)
     ("openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "OPENROUTER_API_KEY"),
     ("openrouter/openrouter/free", "OPENROUTER_API_KEY"),
 
     # 3. Groq (ultra-rapide, modèles Production actifs)
-    ("groq/openai/gpt-oss-120b", "GROQ_API_KEY"),
-    ("groq/openai/gpt-oss-20b", "GROQ_API_KEY"),
+    ("groq/llama-3.3-70b-versatile", "GROQ_API_KEY"),
+    ("groq/llama-3.1-8b-instant", "GROQ_API_KEY"),
 ]
 
 instructions_agent = """

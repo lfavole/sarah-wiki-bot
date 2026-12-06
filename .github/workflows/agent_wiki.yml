@@ -128,7 +128,7 @@ jobs:
           ISSUE_TITLE: ${{ steps.pick_issue.outputs.title }}
           ISSUE_BODY: ${{ steps.pick_issue.outputs.body }}
           ISSUE_COMMENTS: ${{ steps.pick_issue.outputs.comments }}
-        run: python wiki_issue_agent.py
+        run: python wiki_issue_agent.py 2>&1
 
       - name: Sauvegarder le working tree (Commit & Push)
         if: steps.pick_issue.outputs.has_issue == 'true'
@@ -140,6 +140,7 @@ jobs:
           git commit -m "Progression Issue #${{ steps.pick_issue.outputs.number }}" || exit 0
           git pull --rebase
           git push
+        shell: bash
 
       - name: Poster le rapport et fermer l'Issue si terminée
         if: steps.pick_issue.outputs.has_issue == 'true'
