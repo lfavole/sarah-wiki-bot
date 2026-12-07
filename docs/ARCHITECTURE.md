@@ -33,7 +33,7 @@ Ce projet regroupe :
 - **Accueil / Wiki Sara'h** : mappé bidirectionnellement par `MAIN_PAGE_CANONICAL` dans `userscripts/client.py` et `userscripts/bidirectional_sync.py`.
 - **Anti-spam Fandom** : les URLs raccourcies `http(s)://bit.ly/...` déclenchent le filtre anti-spam Fandom et sont automatiquement retirées lors des écritures vers Fandom.
 - **Infoboxes & Modèles** :
-  - Chansons : `{{Infobox Chanson}}` / `{{Infobox Song}}` (avec `| cover = ...` pour les pochettes streaming HD 1200x1200+ et `<!-- AUTO_VIEWS_START -->...<!-- AUTO_VIEWS_END -->` pour les vues).
+  - Chansons : `{{Infobox Chanson}}` / `{{Infobox Song}}` (avec `| intro = oui` pour la phrase d'introduction standardisée, `| cover = ...` pour les pochettes streaming HD 1200x1200+ et `<!-- AUTO_VIEWS_START -->...<!-- AUTO_VIEWS_END -->` pour les vues).
   - Accueil modularisé : transclusion de `{{Modèle:Calendrier des sorties}}` (style GitHub par année avec `mw-collapsible` / `mw-customtoggle-*` sans `<thead>`/`<tbody>` orphelins) et `{{Modèle:Dernières sorties}}`.
   - Catalogue central (`Liste des chansons de Sara'h`) : sections automatisées encadrées par `<!-- AUTO_SECTION_START:stats -->...<!-- AUTO_SECTION_END:stats -->` et `<!-- AUTO_SECTION_START:catalogue -->...<!-- AUTO_SECTION_END:catalogue -->`.
 - **Scripts & Gadgets Fandom** :

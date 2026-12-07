@@ -311,9 +311,8 @@ def generate_song_page_wikitext(song: Dict, views_formatted: str) -> str:
 | deezer = {deezer_url}
 | youtube_clip = [https://www.youtube.com/watch?v={song['videoId']} ▶ Regarder le clip]
 | youtube_music = [https://music.youtube.com/watch?v={song['videoId']} ▶ Écouter sur YouTube Music]
+| intro = oui
 }}}}
-
-'''{title}''' est une œuvre musicale interprétée par la chanteuse française '''[[Sara'h]]''' (Sarah Hage Ali), produite et arrangée avec son collaborateur '''[[Nico Staf]]''' (Nicolas Stawski).
 
 == Fiche technique et vidéo ==
 La vidéo a été publiée le '''{song.get('datePublication', 'Non précisée')}''' sur la chaîne YouTube officielle de Sara'h.

@@ -27,9 +27,12 @@ LOCAL_API_URL = os.environ.get("WIKI_LOCAL_API_URL", "https://sarah-wiki.lfavole
 LOCAL_USER = os.environ.get("WIKI_LOCAL_USER", "Aistudio@Google_AI_Studio")
 LOCAL_PASS = os.environ.get("WIKI_LOCAL_PASS", "")
 
-FANDOM_API_URL = os.environ.get("WIKI_FANDOM_API_URL", "https://sarah.fandom.com/fr/api.php")
-FANDOM_USER = os.environ.get("WIKI_FANDOM_USER", "Lfavole@Google_AI_Studio")
-FANDOM_PASS = os.environ.get("WIKI_FANDOM_PASS", "")
+_fandom_domain = os.environ.get("FANDOM_DOMAIN", "sarah.fandom.com")
+_fandom_path = os.environ.get("FANDOM_PATH", "/fr")
+_default_fandom_api = f"https://{_fandom_domain}{_fandom_path}/api.php"
+FANDOM_API_URL = os.environ.get("WIKI_FANDOM_API_URL") or _default_fandom_api
+FANDOM_USER = os.environ.get("WIKI_FANDOM_USER") or os.environ.get("FANDOM_USER") or "Lfavole@Google_AI_Studio"
+FANDOM_PASS = os.environ.get("WIKI_FANDOM_PASS") or os.environ.get("FANDOM_PASS") or ""
 
 
 class EditConflictError(Exception):

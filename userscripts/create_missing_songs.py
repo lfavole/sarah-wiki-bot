@@ -49,9 +49,8 @@ def generate_song_wikitext(title: str, video_id: str, views_formatted: str, publ
 | youtube_views = <!-- AUTO_VIEWS_START -->👁️ {views_formatted} vues<!-- AUTO_VIEWS_END -->
 | youtube_clip = [{yt_url} ▶ Regarder le clip]
 | youtube_music = [{ytm_url} ▶ Écouter sur YouTube Music]
+| intro = oui
 }}}}
-
-'''{title}''' est une reprise interprétée par [[Sara'h]], publiée sur sa chaîne YouTube officielle.
 
 == Vidéo officielle ==
 * [{{{yt_url}}} Voir le clip sur la chaîne officielle de Sara'h]

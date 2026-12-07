@@ -5,3 +5,4 @@ litellm>=1.40.0
 ddgs>=1.0.0
 markdownify>=0.13.1
 pysocks>=1.7.1
+tenacity>=8.2.0

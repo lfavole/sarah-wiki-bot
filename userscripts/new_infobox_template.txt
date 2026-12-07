@@ -91,11 +91,13 @@
 {{!}} colspan="2" class="infobox-chanson-desc-container" {{!}}<div class="mw-collapsible mw-collapsed infobox-chanson-desc-collapsible"><div class="infobox-chanson-desc-header">📄 Description et crédits YouTube</div><div class="mw-collapsible-content infobox-chanson-desc-content">{{{youtube_description|{{{description_youtube}}}}}}</div></div>
 }}
 |}
-{{#ifeq: {{{intro|{{{auto_intro|{{{afficher_intro|1}}}}}}}}} | non || {{#ifeq: {{{intro|{{{auto_intro|{{{afficher_intro|1}}}}}}}}} | 0 || {{#ifeq: {{{no_intro|{{{hide_intro|0}}}}}} | 1 || {{#ifeq: {{{no_intro|{{{hide_intro|0}}}}}} | oui || '''{{{title|{{{titre|{{PAGENAME}}}}}}}}''' est une {{#if: {{{type|{{{genre|}}}}}} | {{#ifeq: {{{type|{{{genre}}}}}} | Chanson originale | chanson originale | {{#ifeq: {{{type|{{{genre}}}}}} | [[:Catégorie:Chanson originale|Chanson originale]] | chanson originale | {{#ifeq: {{{type|{{{genre}}}}}} | Reprise | reprise | adaptation en français }} }} }} | adaptation en français}} interprétée par {{{artist|{{{interprete|[[Sara'h]]}}}}}}{{#if: {{{original_title|{{{titre_original|}}}}}} |&#32;de la chanson ''{{{original_title|{{{titre_original}}}}}}''{{#if: {{{original_artist|{{{artiste_original|}}}}}} |&#32;de {{{original_artist|{{{artiste_original}}}}}} }} }}{{#if: {{{release_day|}}}{{{release_month|}}}{{{release_year|}}} |, publiée le {{{release_day|}}} {{{release_month|}}} {{{release_year|}}}|{{#if: {{{release_date|{{{date_sortie|{{{date_publication|}}}}}}}}} |, publiée le {{{release_date|{{{date_sortie|{{{date_publication}}}}}}}}}|{{#if: {{{release_start_date|}}} |, publiée entre le {{{release_start_date}}} et le {{{release_end_date|?}}} }}}} }}.}}}}}}}}<!-- Catégories automatiques générées par l'Infobox -->{{#if: {{{release_weekday|}}} | [[Catégorie:Chanson sortie un {{lc:{{{release_weekday}}}}}]] }}{{#if: {{{release_day|}}} | [[Catégorie:Chanson sortie un {{{release_day}}}]] }}{{#if: {{{release_month|}}} | [[Catégorie:Chanson sortie en {{lc:{{{release_month}}}}}]] }}{{#if: {{{release_year|}}} | [[Catégorie:Chanson de {{{release_year}}}]] }}</includeonly><noinclude>
+{{#ifeq: {{{intro|{{{auto_intro|{{{afficher_intro|1}}}}}}}}} | non || {{#ifeq: {{{intro|{{{auto_intro|{{{afficher_intro|1}}}}}}}}} | 0 || {{#ifeq: {{{no_intro|{{{hide_intro|0}}}}}} | 1 || {{#ifeq: {{{no_intro|{{{hide_intro|0}}}}}} | oui || '''{{{title|{{{titre|{{PAGENAME}}}}}}}}'''{{#if: {{{alt_title|{{{autre_titre|}}}}}} |&#32;(parfois intitulée '''{{{alt_title|{{{autre_titre}}}}}}''')}} est une {{#if: {{{intro_type|}}} | {{{intro_type}}} | {{#if: {{{type|{{{genre|}}}}}} | {{#ifeq: {{{type|{{{genre}}}}}} | Chanson originale | chanson originale | {{#ifeq: {{{type|{{{genre}}}}}} | [[:Catégorie:Chanson originale|Chanson originale]] | chanson originale | {{#ifeq: {{{type|{{{genre}}}}}} | Reprise | reprise | {{#ifeq: {{{type|{{{genre}}}}}} | [[:Catégorie:Reprise|Reprise]] | reprise | {{#ifeq: {{{type|{{{genre}}}}}} | Single original | chanson originale | {{#ifeq: {{{type|{{{genre}}}}}} | Réponse féminine | réponse féminine et adaptation en français | adaptation en français }} }} }} }} }} }} | adaptation en français}} }} interprétée par {{{artist|{{{interprete|[[Sara'h]]}}}}}}{{#if: {{{original_title|{{{titre_original|}}}}}} |&#32;de la chanson ''{{{original_title|{{{titre_original}}}}}}''{{#if: {{{original_artist|{{{artiste_original|}}}}}} |&#32;de {{{original_artist|{{{artiste_original}}}}}} }} }}{{#if: {{{release_day|}}} |, publiée le {{#ifeq: {{{release_day}}} | 1 | 1er | {{{release_day}}} }}{{#if: {{{release_month|}}} |&#32;{{lc:{{{release_month}}}}}}}{{#if: {{{release_year|}}} |&#32;{{{release_year}}}}}|{{#if: {{{release_month|}}} |, publiée en {{lc:{{{release_month}}}}}{{#if: {{{release_year|}}} |&#32;{{{release_year}}}}}|{{#if: {{{release_year|}}} |, publiée en {{{release_year}}}|{{#if: {{{release_date|{{{date_sortie|{{{date_publication|}}}}}}}}} |, publiée le {{{release_date|{{{date_sortie|{{{date_publication}}}}}}}}}|{{#if: {{{release_start_date|}}} |, publiée entre le {{{release_start_date}}} et le {{{release_end_date|?}}} }}}} }}}} }}{{#if: {{{album|}}} |&#32;(extraite de {{{album}}})}}{{#if: {{{intro_suffix|}}} |&#32;{{{intro_suffix}}}}}.
+}}}}}}}}<!-- Catégories automatiques générées par l'Infobox -->{{#if: {{{release_weekday|}}} | [[Catégorie:Chanson sortie un {{lc:{{{release_weekday}}}}}]] }}{{#if: {{{release_day|}}} | [[Catégorie:Chanson sortie un {{{release_day}}}]] }}{{#if: {{{release_month|}}} | [[Catégorie:Chanson sortie en {{lc:{{{release_month}}}}}]] }}{{#if: {{{release_year|}}} | [[Catégorie:Chanson de {{{release_year}}}]] }}</includeonly><noinclude>
 == Utilisation ==
 <pre>
 {{Infobox Chanson
 | title = 
+| alt_title = 
 | cover = 
 | cover_caption = 
 | image = 
@@ -114,6 +116,8 @@
 | release_end_date = 
 | release_end_time = 
 | type = Adaptation en français
+| intro_type = 
+| intro_suffix = 
 | album = 
 | adaptation = [[Sara'h]], [[Nico Staf]]
 | youtube_views = 
@@ -125,7 +129,7 @@
 | apple_music = 
 | deezer = 
 | youtube_description = 
-| intro = oui (ou non pour masquer la première phrase automatique)
+| intro = oui
 }}
 </pre>
 [[Catégorie:Modèle Infobox]]

@@ -34,6 +34,8 @@ jobs:
           FANDOM_PATH: ${{ vars.FANDOM_PATH }}
           FANDOM_USER: ${{ vars.FANDOM_USER }}
           FANDOM_PASS: ${{ secrets.FANDOM_PASS }}
+          WIKI_FANDOM_USER: ${{ vars.FANDOM_USER }}
+          WIKI_FANDOM_PASS: ${{ secrets.FANDOM_PASS }}
           YTPTUBE_URL: ${{ vars.YTPTUBE_URL }}
           YTPTUBE_USER: ${{ vars.YTPTUBE_USER }}
           YTPTUBE_API_KEY: ${{ secrets.YTPTUBE_API_KEY }}

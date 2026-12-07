@@ -100,8 +100,12 @@ def check_bg(task_name: str) -> str:
     """
     log_file = f"tache_{task_name}.log"
     etat = subprocess.run(f"ps aux | grep '{task_name}' | grep -v grep", shell=True, capture_output=True, text=True)
-    logs = subprocess.run(f"tail -n 30 {log_file}", shell=True, capture_output=True, text=True) if os.path.exists(log_file) else "Aucun log."
-    return f"PROCESSUS:\n{etat.stdout}\nDERNIERS LOGS ({log_file}):\n{logs.stdout}"
+    logs_txt = (
+        subprocess.run(["tail", "-n", "30", log_file], capture_output=True, text=True).stdout
+        if os.path.exists(log_file)
+        else "Aucun log."
+    )
+    return f"PROCESSUS:\n{etat.stdout}\nDERNIERS LOGS ({log_file}):\n{logs_txt}"
 
 @tool
 def sleep(seconds: int) -> str:
@@ -123,17 +127,22 @@ def wait_pid(pid: int, timeout_secondes: int = 300, task_name: str = "") -> str:
     """
     timeout_secondes = min(max(int(timeout_secondes), 1), 3600)
     log_file = f"tache_{task_name}.log" if task_name else "tache_fond.log"
+    if not task_name and not os.path.exists(log_file):
+        import glob as _glob
+        logs_candidates = sorted(_glob.glob("tache_*.log"), key=os.path.getmtime, reverse=True)
+        if logs_candidates:
+            log_file = logs_candidates[0]
     debut = time.time()
     while time.time() - debut < timeout_secondes:
-        etat = subprocess.run(f"ps -p {pid}", shell=True, capture_output=True, text=True)
+        etat = subprocess.run(["ps", "-p", str(pid)], capture_output=True, text=True)
         if str(pid) not in etat.stdout:
-            logs = subprocess.run(f"tail -n 40 {log_file}", shell=True, capture_output=True, text=True) if os.path.exists(log_file) else ""
+            logs_txt = subprocess.run(["tail", "-n", "40", log_file], capture_output=True, text=True).stdout if os.path.exists(log_file) else ""
             duree = int(time.time() - debut)
-            return f"TERMINÉ en {duree}s (PID {pid} arrêté).\nDERNIERS LOGS :\n{logs.stdout}"
+            return f"TERMINÉ en {duree}s (PID {pid} arrêté).\nDERNIERS LOGS ({log_file}) :\n{logs_txt}"
         time.sleep(5)
 
-    logs = subprocess.run(f"tail -n 30 {log_file}", shell=True, capture_output=True, text=True) if os.path.exists(log_file) else ""
-    return f"TIMEOUT : Le PID {pid} tourne encore après {timeout_secondes}s.\nLOGS ACTUELS :\n{logs.stdout}"
+    logs_txt = subprocess.run(["tail", "-n", "30", log_file], capture_output=True, text=True).stdout if os.path.exists(log_file) else ""
+    return f"TIMEOUT : Le PID {pid} tourne encore après {timeout_secondes}s.\nLOGS ACTUELS ({log_file}) :\n{logs_txt}"
 
 @tool
 def post_comment(message: str) -> str:
@@ -226,41 +235,52 @@ def commit_and_push(message: str) -> str:
         token = os.environ.get("ADMIN_PAT") or os.environ.get("GITHUB_PAT") or os.environ.get("GITHUB_TOKEN")
         repo = os.environ.get("GITHUB_REPOSITORY")
         if token and repo:
-            subprocess.run(f"git remote set-url origin https://x-access-token:{token}@github.com/{repo}.git", shell=True, capture_output=True)
+            subprocess.run(
+                ["git", "remote", "set-url", "origin", f"https://x-access-token:{token}@github.com/{repo}.git"],
+                capture_output=True,
+            )
 
-        subprocess.run(f"git config user.name '{uname}'", shell=True, check=True)
-        subprocess.run(f"git config user.email '{umail}'", shell=True, check=True)
-        subprocess.run("git add .", shell=True, check=True)
-        subprocess.run("git reset -- bilan_session.json || true", shell=True)
-        res_commit = subprocess.run(f"git commit -m '{message}'", shell=True, capture_output=True, text=True)
+        subprocess.run(["git", "config", "user.name", uname], check=True)
+        subprocess.run(["git", "config", "user.email", umail], check=True)
+        subprocess.run(["git", "add", "."], check=True)
+        subprocess.run(["git", "reset", "--", "bilan_session.json"], capture_output=True)
+        for _tmp_log in [f for f in os.listdir(".") if f.startswith("tache_") and f.endswith(".log")]:
+            subprocess.run(["git", "reset", "--", _tmp_log], capture_output=True)
+        res_commit = subprocess.run(["git", "commit", "-m", message], capture_output=True, text=True)
         if res_commit.returncode != 0 and "nothing to commit" not in res_commit.stdout:
-            return f"Commit échoué : {res_commit.stderr}"
-        subprocess.run("git push", shell=True, check=True)
+            return f"Commit échoué : {res_commit.stderr or res_commit.stdout}"
+        subprocess.run(["git", "pull", "--rebase"], capture_output=True, text=True)
+        subprocess.run(["git", "push"], check=True, capture_output=True, text=True)
         return f"Commit & Push réussis en tant que '{uname} <{umail}>'."
     except Exception as e:
         return f"Erreur git : {str(e)}"
+    finally:
+        if repo and not os.environ.get("GITHUB_ACTIONS"):
+            subprocess.run(
+                ["git", "remote", "set-url", "origin", f"https://github.com/{repo}.git"],
+                capture_output=True,
+            )
 
 # ==============================================================================
 # 2. MODÈLES & EXÉCUTION
 # ==============================================================================
 MODELES_GRATUITS = [
-    # 1. Google AI Studio (1M tokens de contexte, gratuit) - modèles actuels + anciens noms valides
-    ("gemini/gemini-2.0-flash-exp", "GEMINI_API_KEY"),
-    ("gemini/gemini-1.5-flash", "GEMINI_API_KEY"),
-    ("gemini/gemini-1.5-flash-8b", "GEMINI_API_KEY"),
+    # 1. Google AI Studio (1M tokens de contexte) — modèles récents prioritaires
     ("gemini/gemini-4-hydrogen", "GEMINI_API_KEY"),
     ("gemini/gemini-3.8-flash", "GEMINI_API_KEY"),
     ("gemini/gemini-3.5-flash-lite", "GEMINI_API_KEY"),
+    ("gemini/gemini-2.5-flash", "GEMINI_API_KEY"),
+    ("gemini/gemini-2.0-flash", "GEMINI_API_KEY"),
 
     # 2. OpenRouter (grands contextes 200k–1M, support Tools vérifié)
     ("openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "OPENROUTER_API_KEY"),
     ("openrouter/openrouter/free", "OPENROUTER_API_KEY"),
 
-    # 3. Groq (ultra-rapide, modèles Production actifs) - modèles actuels + anciens noms valides
-    ("groq/llama-3.3-70b-versatile", "GROQ_API_KEY"),
-    ("groq/llama-3.1-8b-instant", "GROQ_API_KEY"),
+    # 3. Groq (ultra-rapide)
     ("groq/openai/gpt-oss-120b", "GROQ_API_KEY"),
     ("groq/openai/gpt-oss-20b", "GROQ_API_KEY"),
+    ("groq/llama-3.3-70b-versatile", "GROQ_API_KEY"),
+    ("groq/llama-3.1-8b-instant", "GROQ_API_KEY"),
 ]
 
 instructions_agent = """
@@ -316,11 +336,13 @@ for model_id, env_var in MODELES_GRATUITS:
         if model_id.startswith("gemini/"):
             print("Délai de 10 secondes pour le modèle Gemini...")
             time.sleep(10)
+        # Éviter le blocage backoff exponentiel de 220s sur Groq (429 TPM)
+        retries = 0 if model_id.startswith("groq/") else 1
         model = LiteLLMModel(
             model_id=model_id,
             api_key=cle,
             timeout=60,
-            num_retries=2
+            num_retries=retries
         )
         agent = ToolCallingAgent(
             tools=[

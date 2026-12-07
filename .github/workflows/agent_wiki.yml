@@ -115,6 +115,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_PAT: ${{ secrets.GITHUB_PAT }}
           ADMIN_PAT: ${{ secrets.ADMIN_PAT }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           WIKI_LOCAL_API_URL: ${{ vars.WIKI_LOCAL_API_URL }}
@@ -124,6 +125,8 @@ jobs:
           FANDOM_PATH: ${{ vars.FANDOM_PATH }}
           FANDOM_USER: ${{ vars.FANDOM_USER }}
           FANDOM_PASS: ${{ secrets.FANDOM_PASS }}
+          WIKI_FANDOM_USER: ${{ vars.FANDOM_USER }}
+          WIKI_FANDOM_PASS: ${{ secrets.FANDOM_PASS }}
           ISSUE_NUMBER: ${{ steps.pick_issue.outputs.number }}
           ISSUE_TITLE: ${{ steps.pick_issue.outputs.title }}
           ISSUE_BODY: ${{ steps.pick_issue.outputs.body }}
@@ -136,9 +139,9 @@ jobs:
           git config user.name "Agent Wiki Autonome"
           git config user.email "bot@github.com"
           git add .
-          git reset -- bilan_session.json tache_fond.log || true
+          git reset -- bilan_session.json tache_*.log || true
           git commit -m "Progression Issue #${{ steps.pick_issue.outputs.number }}" || exit 0
-          git pull --rebase
+          git pull --rebase || true
           git push
         shell: bash
 

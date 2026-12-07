@@ -106,3 +106,12 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 0 3 * * * cd /chemin/vers/projet && python3 scripts/update_views.py >> logs_views.log 2>&1
 30 3 * * * cd /chemin/vers/projet && python3 userscripts/bidirectional_sync.py --namespaces 0,10 >> logs_sync.log 2>&1
 ```
+
+---
+
+## 5. Agent autonome & Workflows GitHub Actions
+
+- **`wiki_issue_agent.py`** : agent `ToolCallingAgent` (`smolagents` + `LiteLLMModel`) piloté par les Issues GitHub ouvertes (chaîne de secours Gemini → OpenRouter → Groq avec `num_retries=0` sur Groq pour éviter les blocages TPM, et commits git attribués au fournisseur IA).
+- **`.github/workflows/agent_wiki.yml`** : exécute `wiki_issue_agent.py` sur ouverture/commentaire (`continue`) d'Issue, cron (`0 8,14,20 * * *`) ou `workflow_dispatch`, pousse le working tree et publie le rapport dans l'Issue via `actions/github-script@v9`.
+- **`.github/workflows/recurring_tasks.yml`** : exécute quotidiennement `update_views_cache.py`, `update_accueil_calendar.py` et `userscripts/bidirectional_sync.py --namespaces 0,10` puis pousse `cache/`, `canonical_songs_ready.json` et `userscripts/sync_index.json`.
+

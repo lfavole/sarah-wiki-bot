@@ -4,6 +4,42 @@
 
 ---
 
+## 2026-12-07 — Standardisation `{{Infobox Chanson}}` (Issue #2), enrichissements factuels & correctifs Agent IA
+
+### 1. Standardisation des introductions via `Modèle:Infobox Chanson` (`300/300` chansons)
+- **`userscripts/new_infobox_template.txt` & `Modèle:Infobox Chanson`** (déployé sur Local & Fandom) :
+  - Prise en charge de `[[:Catégorie:Reprise|Reprise]]`, `Single original`, `Réponse féminine`, `intro_type`, `alt_title` (`autre_titre`), `album` (`(extraite de {{{album}}})`), `intro_suffix`, du ordinal `1er` pour `release_day=1`, et des dates partielles (`mois + année` ou `année` seule sans espace parasite).
+- **Normalisation intégrale des 300 fiches de chansons (Local ↔ Fandom)** :
+  - Passage explicite de `| intro = oui` sur **300/300** fiches (remplacement de `| intro = non` sur les 21 fiches concernées et ajout systématique sur les 279 autres).
+  - Suppression des phrases d'introduction codées en dur en doublon (y compris avant `{{Infobox Chanson}}` sur `Quelqu'un comme toi` et `Someone You Loved (French Version)`), tout en préservant les phrases de contexte utiles.
+  - Paramètres dédiés ajoutés : `alt_title = Moi sans toi` (`El Perdón (French Version)`), `intro_type`/`intro_suffix` (`T'aimerais trop (Réponse à Keen'V)`, `Pour me défendre`).
+  - Corrections ponctuelles : `| original_title = 2002` sur `2002 (French Version)`, saut de paragraphe sur `Réponds-moi`, formulation non redondante sur `Je me bats`, suppression des doublons `== Paroles de la chanson ==` / second `== Paroles ==` sur 7 fiches (`Boulbi`, `Celui (Réponse à Colonel Reyel)`, `Je tombe`, `Nos rêves`, `Pleure`, `Quelqu'un comme toi`, `Vu du ciel`).
+- **Scripts de création alignés** : `userscripts/create_missing_songs.py` et `scripts/verify_youtube_songs.py` mis à jour pour émettre `| intro = oui` sans phrase d'intro redondante.
+
+### 2. Mises à jour factuelles (sources primaires) & réorganisation chansons ↔ biographie
+- **Regain viral TikTok d'*Unstoppable* (juin 2026)** :
+  - `Unstoppable (French Version)` : ajout de `== Regain viral sur TikTok (Juin 2026) ==` (séminaire *Spartacus* de Michel Destruel à Toulouse du 11 au 14 juin 2026, détournements TikTok et reportages BFMTV/M6/RTL du 16 au 25 juin 2026, afflux sur le clip `>13 M` vues, et reprise acoustique publiée par Sara'h le 27 juin 2026 sur `@sara_hmusicoff` dépassant 26 500 likes).
+  - `Sara'h` : ajout du point d'actualité 2026 (regain viral *Unstoppable* juin 2026 et tournant vers les titres originaux mai–novembre 2026).
+- **Déplacement des mentions propres aux chansons** :
+  - `Despacito (French Version)` : ajout de `== Diffusion télévisée (Novembre 2026) ==` (*N'oubliez pas les paroles !* sur France 2 le 11 novembre 2026), retiré de la liste générale de `Sara'h`.
+  - `Confidences`, `Viens avec moi`, `Ça va aller` : ajout de `== Contexte ==` (tournant vers les créations originales mai–novembre 2026 ; mention de la cabine acoustique modulaire **Vicoustic** installée en janvier 2026 sur `Confidences`).
+  - `Je serai là` & `Je t'aimais, je t'aime, je t'aimerai` : ajout de `== Dédicace ==` précisant la dédicace explicite à sa fille `[[Layah]]`.
+  - `À la faveur de l'automne` : ajout de `== Historique ==` précisant qu'il s'agit de la plus ancienne vidéo encore publique sur `@SarahOfficiel` après le tri de 2015.
+- **Transition *Princess Sarah → Sara'h* (avril 2015) & tri YouTube 2015** :
+  - `Princess Sarah`, `Sara'h`, `Princess Sarah (album)` et les 8 fiches archivées (`Boulbi`, `Celui (Réponse à Colonel Reyel)`, `Je tombe`, `Nos rêves`, `Pleure`, `Pour toi`, `Quelqu'un comme toi`, `Vu du ciel`) corrigés d'après les sources primaires : annonce officielle sur Facebook en **avril 2015** (nouveau chapitre artistique vers la composition musicale, sans explication publique sur « Princess » ni l'apostrophe), retrait/passage en privé en 2015 des vidéos amateurs/riddims de 2010–2014 (hors clips officiels / *À la faveur de l'automne*, sans motif officiellement déclaré), et maintien du catalogue officiel *Princess Sarah* en streaming sous un profil distinct.
+
+### 3. Correctifs Agent IA autonome & Workflows GitHub Actions
+- **`requirements.txt`** : ajout de `tenacity>=8.2.0` (corrige le crash `No module named 'tenacity'` dans `litellm`).
+- **`userscripts/client.py` & `.github/workflows/agent_wiki.yml`, `recurring_tasks.yml`** : alignement complet des variables Fandom (`WIKI_FANDOM_*` et `FANDOM_*`), transmission de `GITHUB_PAT`, `git reset` des logs `tache_*.log`, `git pull --rebase` avant `git push`.
+- **`wiki_issue_agent.py`** : priorité des modèles Gemini (`gemini-4-hydrogen` → `3.8-flash` → `3.5-flash-lite` → `2.5-flash` → `2.0-flash`) puis OpenRouter puis Groq, `num_retries=0` sur Groq (évite les blocages 429 TPM), correction `check_bg` (quand le log est absent) et `commit_and_push` / `wait_pid` sans shell-quoting fragile (nettoyage de l'URL `origin` hors CI).
+
+### 4. Vérifications
+- `Liste des chansons de Sara'h` régénérée (`300` œuvres certifiées) et `bidirectional_sync.py --namespaces 0` validé (`Local=387, Fandom=387`, `0` différence).
+- Audit automatisé (`300/300` avec `| intro = oui`, `0` `intro = non`, `0` doublon `Paroles`, `0` mention erronée `2016`) + `action=parse` validé sur les pages modifiées.
+- `py_compile`, `compile_applet` (`npm run build`) et `lint_applet` (`npm run lint`) validés.
+
+---
+
 ## 2026-12-05 — Nettoyage, verrouillage optimiste et documentation modulaire
 
 ### 1. Grand ménage du dépôt
