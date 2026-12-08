@@ -3,16 +3,15 @@
 """
 userscripts/audit_lyrics_captions.py
 Vérifie la cohérence des paroles du wiki avec les sous-titres YouTube (manuels ou automatiques)
-en utilisant yt-dlp (exécutable localement ou via le workflow VPN GitHub Actions).
+en utilisant yt-dlp --dump-single-json (exécutable localement ou via le workflow VPN GitHub Actions).
 """
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import re
 import subprocess
 import sys
-import tempfile
-import unicodedata
 import urllib.parse
 import urllib.request
 
@@ -36,56 +35,97 @@ def extract_yt_ids_from_wikitext(wt: str):
     return ids
 
 
+def _pick_json3_url(tracks):
+    if not tracks:
+        return None
+    for tr in tracks:
+        if tr.get("ext") == "json3" and tr.get("url"):
+            return tr["url"]
+    for tr in tracks:
+        if tr.get("url"):
+            return tr["url"]
+    return None
+
+
+def _download_json3(url: str):
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+            "Accept-Language": "fr-FR,fr;q=0.9",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        raw = resp.read()
+    if not raw or raw.lstrip().startswith(b"<"):
+        raise ValueError("HTML_OR_EMPTY_CAPTION_RESPONSE")
+    return json.loads(raw.decode("utf-8"))
+
+
 def fetch_captions_via_ytdlp(vid: str):
-    """Récupère les sous-titres (fr manuel puis auto fr-orig/fr) et la durée via yt-dlp."""
+    """Récupère les sous-titres (fr manuel puis auto fr-orig/fr) et la durée via yt-dlp --dump-single-json."""
     url = f"https://www.youtube.com/watch?v={vid}"
-    with tempfile.TemporaryDirectory() as tmpdir:
-        out_tmpl = os.path.join(tmpdir, "%(id)s")
-        cmd = [
-            "yt-dlp",
-            "--skip-download",
-            "--write-subs",
-            "--write-auto-subs",
-            "--sub-langs",
-            "fr,fr-orig,fr-FR",
-            "--sub-format",
-            "json3",
-            "--no-warnings",
-            "--quiet",
-            "--print",
-            "%(duration)s",
-            "-o",
-            out_tmpl,
-            url,
-        ]
-        try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45)
-        except Exception as e:
-            return None, 180, f"YTDLP_ERR:{e}"
+    cmd = [
+        "yt-dlp",
+        "--skip-download",
+        "--dump-single-json",
+        "--no-warnings",
+        "--ignore-no-formats-error",
+        "--no-playlist",
+        url,
+    ]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45)
+    except Exception as e:
+        return None, 180, f"YTDLP_ERR:{e}"
 
-        duration_s = 180
-        for line in (proc.stdout or "").splitlines():
-            line = line.strip()
-            if line.isdigit():
-                duration_s = int(line)
-                break
+    if proc.returncode != 0 or not (proc.stdout or "").strip():
+        err = (proc.stderr or proc.stdout or "").strip().splitlines()
+        msg = err[-1][:140] if err else f"rc={proc.returncode}"
+        return None, 180, f"YTDLP_ERR:{msg}"
 
-        json3_files = sorted(f for f in os.listdir(tmpdir) if f.endswith(".json3"))
-        if not json3_files:
-            return None, duration_s, "NO_FR_CAPTIONS"
+    try:
+        info = json.loads(proc.stdout)
+    except Exception as e:
+        return None, 180, f"JSON_ERR:{e}"
 
-        # Prioriser fr exact (non auto) / fr-orig / fr
-        chosen = None
-        for pref in (f"{vid}.fr.json3", f"{vid}.fr-orig.json3", f"{vid}.fr-FR.json3"):
-            if pref in json3_files:
-                chosen = pref
-                break
-        if not chosen:
-            chosen = json3_files[0]
+    duration_s = int(info.get("duration") or 180)
+    subtitles = info.get("subtitles") or {}
+    auto_caps = info.get("automatic_captions") or {}
 
-        with open(os.path.join(tmpdir, chosen), "r", encoding="utf-8") as f:
-            data = json.load(f)
-        return data.get("events", []), duration_s, f"OK:{chosen}"
+    # 1. Sous-titres manuels FR
+    for lang in ("fr", "fr-FR", "fr-orig"):
+        if lang in subtitles:
+            cap_url = _pick_json3_url(subtitles[lang])
+            if cap_url:
+                try:
+                    data = _download_json3(cap_url)
+                    return data.get("events", []), duration_s, f"OK:manual:{lang}"
+                except Exception as e:
+                    return None, duration_s, f"CAP_DL_ERR:{e}"
+
+    # 2. Sous-titres automatiques FR natifs (sans tlang=)
+    for lang in ("fr-orig", "fr", "fr-FR"):
+        if lang in auto_caps:
+            cap_url = _pick_json3_url(auto_caps[lang])
+            if cap_url and "tlang=" not in cap_url:
+                try:
+                    data = _download_json3(cap_url)
+                    return data.get("events", []), duration_s, f"OK:auto:{lang}"
+                except Exception as e:
+                    return None, duration_s, f"CAP_DL_ERR:{e}"
+
+    # 3. Autres sous-titres manuels ou auto natifs disponibles (ex: en-orig, es-orig) pour diagnostic
+    native_auto = [
+        k
+        for k, tracks in auto_caps.items()
+        if k.endswith("-orig") or (_pick_json3_url(tracks) and "tlang=" not in (_pick_json3_url(tracks) or ""))
+    ]
+    avail = {
+        "manual": sorted(k for k in subtitles.keys() if k != "live_chat"),
+        "auto_orig": sorted(native_auto)[:5],
+    }
+    return None, duration_s, f"NO_FR_CAPTIONS:{json.dumps(avail, ensure_ascii=False)}"
 
 
 def events_to_text_words(events):
@@ -102,11 +142,74 @@ def events_to_text_words(events):
     return words, lines
 
 
+def _audit_one(item):
+    idx, total, title, vid, body = item
+    clean_body = re.sub(r"<[^>]+>|\[[0-9:.]+\]", "", body).strip()
+    is_placeholder = (
+        any(
+            k in clean_body.lower()
+            for k in (
+                "en cours d'indexation",
+                "attente de transcription",
+                "paroles officielles de ",
+            )
+        )
+        or len(clean_body) < 120
+    )
+    events, dur, status = fetch_captions_via_ytdlp(vid)
+    if not status.startswith("OK") or not events:
+        return idx, title, vid, {"title": title, "vid": vid, "status": status, "placeholder": is_placeholder}, None, None
+
+    cap_words, cap_lines = events_to_text_words(events)
+    if len(cap_words) < 25:
+        return idx, title, vid, {"title": title, "vid": vid, "status": "CAPTIONS_TOO_SHORT", "source": status, "cap_words": len(cap_words), "placeholder": is_placeholder}, None, None
+
+    if is_placeholder:
+        ph = {
+            "title": title,
+            "vid": vid,
+            "source": status,
+            "cap_words": len(cap_words),
+            "sample": " / ".join(cap_lines[:6]),
+        }
+        return idx, title, vid, {"title": title, "vid": vid, "status": "PLACEHOLDER_HAS_CAPTIONS", "source": status, "cap_words": len(cap_words)}, None, ph
+
+    raw_lines = [l.strip() for l in body.splitlines() if l.strip()]
+    wiki_words = [
+        clean_word(w)
+        for l in raw_lines
+        for w in re.sub(r"<[^>]+>|\[[0-9:.]+\]", "", l).split()
+        if clean_word(w)
+    ]
+    _, match_ratio = align_lyrics(raw_lines, events, dur)
+    cap_set = set(cap_words)
+    wiki_in_cap = sum(1 for w in wiki_words if w in cap_set) / max(1, len(wiki_words))
+    len_ratio = len(wiki_words) / max(1, len(cap_words))
+
+    entry = {
+        "title": title,
+        "vid": vid,
+        "status": "CHECKED",
+        "source": status,
+        "match_ratio": round(match_ratio or 0.0, 3),
+        "word_overlap": round(wiki_in_cap, 3),
+        "len_ratio": round(len_ratio, 3),
+        "wiki_words": len(wiki_words),
+        "cap_words": len(cap_words),
+        "cap_sample": " / ".join(cap_lines[:5]),
+    }
+    mismatch = entry if ((match_ratio or 0.0) < 0.50 or wiki_in_cap < 0.50 or len_ratio < 0.45) else None
+    return idx, title, vid, entry, mismatch, None
+
+
 def main():
     limit = 0
+    workers = 4
     for a in sys.argv[1:]:
         if a.startswith("--limit="):
             limit = int(a.split("=", 1)[1])
+        elif a.startswith("--workers="):
+            workers = max(1, int(a.split("=", 1)[1]))
 
     client = MediaWikiClient(dual_sync=False)
     canon_vids = {}
@@ -117,7 +220,6 @@ def main():
             if t and vid:
                 canon_vids[t] = vid
 
-    # Charger toutes les pages chansons du wiki local
     pages = []
     apcont = ""
     while True:
@@ -167,81 +269,65 @@ def main():
     if limit > 0:
         songs = songs[:limit]
 
-    print(f"Audit de cohérence paroles <-> sous-titres YouTube sur {len(songs)} chansons...")
-    results = []
+    print(f"Audit de cohérence paroles <-> sous-titres YouTube sur {len(songs)} chansons (workers={workers})...")
+    tasks = [(idx, len(songs), title, vid, body) for idx, (title, vid, body) in enumerate(songs, 1)]
+    results_map = {}
     mismatches = []
     placeholders_with_caps = []
+    errors_sample = []
 
-    for idx, (title, vid, body) in enumerate(songs, 1):
-        clean_body = re.sub(r"<[^>]+>|\[[0-9:.]+\]", "", body).strip()
-        is_placeholder = (
-            any(k in clean_body.lower() for k in ("en cours d'indexation", "attente de transcription", "paroles officielles de "))
-            or len(clean_body) < 120
-        )
-        events, dur, status = fetch_captions_via_ytdlp(vid)
-        if not status.startswith("OK") or not events:
-            results.append({"title": title, "vid": vid, "status": status, "placeholder": is_placeholder})
-            continue
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        futs = [ex.submit(_audit_one, t) for t in tasks]
+        for fut in as_completed(futs):
+            idx, title, vid, entry, mismatch, ph = fut.result()
+            results_map[idx] = entry
+            if mismatch:
+                mismatches.append(mismatch)
+                print(
+                    f"  [ALERTE {idx}/{len(songs)}] {title} ({vid}) : "
+                    f"align={mismatch['match_ratio']:.2f}, overlap={mismatch['word_overlap']:.2f}, "
+                    f"len_ratio={mismatch['len_ratio']:.2f} ({mismatch['wiki_words']} vs {mismatch['cap_words']} mots)"
+                )
+            elif ph:
+                placeholders_with_caps.append(ph)
+                print(f"  [PLACEHOLDER+CAPS {idx}/{len(songs)}] {title} ({vid}) : {ph['cap_words']} mots ({ph['source']})")
+            elif entry["status"].startswith(("YTDLP_ERR", "CAP_DL_ERR", "JSON_ERR")) and len(errors_sample) < 8:
+                errors_sample.append(entry)
+                print(f"  [ERR {idx}/{len(songs)}] {title} ({vid}) : {entry['status']}")
 
-        cap_words, cap_lines = events_to_text_words(events)
-        if len(cap_words) < 25:
-            results.append({"title": title, "vid": vid, "status": "CAPTIONS_TOO_SHORT", "placeholder": is_placeholder})
-            continue
-
-        if is_placeholder:
-            placeholders_with_caps.append(
-                {
-                    "title": title,
-                    "vid": vid,
-                    "cap_words": len(cap_words),
-                    "sample": " / ".join(cap_lines[:6]),
-                }
-            )
-            results.append({"title": title, "vid": vid, "status": "PLACEHOLDER_HAS_CAPTIONS", "cap_words": len(cap_words)})
-            continue
-
-        raw_lines = [l.strip() for l in body.splitlines() if l.strip()]
-        wiki_words = [clean_word(w) for l in raw_lines for w in re.sub(r"<[^>]+>|\[[0-9:.]+\]", "", l).split() if clean_word(w)]
-        _, match_ratio = align_lyrics(raw_lines, events, dur)
-        cap_set = set(cap_words)
-        wiki_in_cap = sum(1 for w in wiki_words if w in cap_set) / max(1, len(wiki_words))
-        len_ratio = len(wiki_words) / max(1, len(cap_words))
-
-        entry = {
-            "title": title,
-            "vid": vid,
-            "status": "CHECKED",
-            "match_ratio": round(match_ratio or 0.0, 3),
-            "word_overlap": round(wiki_in_cap, 3),
-            "len_ratio": round(len_ratio, 3),
-            "wiki_words": len(wiki_words),
-            "cap_words": len(cap_words),
-            "cap_sample": " / ".join(cap_lines[:5]),
-        }
-        results.append(entry)
-        if (match_ratio or 0.0) < 0.50 or wiki_in_cap < 0.50 or len_ratio < 0.45:
-            mismatches.append(entry)
-            print(
-                f"  [ALERTE {idx}/{len(songs)}] {title} ({vid}) : "
-                f"align={entry['match_ratio']:.2f}, overlap={entry['word_overlap']:.2f}, "
-                f"len_ratio={entry['len_ratio']:.2f} ({len(wiki_words)} vs {len(cap_words)} mots)"
-            )
+    results = [results_map[i] for i in sorted(results_map)]
+    mismatches.sort(key=lambda x: x["title"])
+    placeholders_with_caps.sort(key=lambda x: x["title"])
 
     summary = {
         "total_with_video": len(songs),
         "checked_real_lyrics": sum(1 for r in results if r["status"] == "CHECKED"),
-        "no_fr_captions": sum(1 for r in results if r["status"] == "NO_FR_CAPTIONS"),
+        "no_fr_captions": sum(1 for r in results if str(r["status"]).startswith("NO_FR_CAPTIONS")),
+        "errors_count": sum(1 for r in results if str(r["status"]).startswith(("YTDLP_ERR", "CAP_DL_ERR", "JSON_ERR"))),
+        "captions_too_short": sum(1 for r in results if r["status"] == "CAPTIONS_TOO_SHORT"),
         "placeholders_with_captions": len(placeholders_with_caps),
         "mismatch_alerts": len(mismatches),
         "mismatches": mismatches,
-        "placeholders_with_caps_list": placeholders_with_caps[:50],
+        "placeholders_with_caps_list": placeholders_with_caps,
+        "errors_sample": errors_sample,
+        "no_fr_sample": [r for r in results if str(r["status"]).startswith("NO_FR_CAPTIONS")][:20],
     }
     os.makedirs("cache", exist_ok=True)
     with open("cache/lyrics_captions_audit.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
 
     print("\n=== SYNTHÈSE AUDIT PAROLES <-> SOUS-TITRES ===")
-    print(json.dumps({k: v for k, v in summary.items() if k not in ("mismatches", "placeholders_with_caps_list")}, indent=2, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                k: v
+                for k, v in summary.items()
+                if k not in ("mismatches", "placeholders_with_caps_list", "errors_sample", "no_fr_sample")
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
     print(f"Alertes détectées ({len(mismatches)}) -> enregistrées dans cache/lyrics_captions_audit.json")
 
 

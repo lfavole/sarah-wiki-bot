@@ -154,7 +154,7 @@ def main():
         if existing_lines:
             lyrics_lines = existing_lines
         elif dataset_raw:
-            lyrics_lines = [l.strip() for l in dataset_raw.splitlines() if l.strip()]
+            lyrics_lines = [l.strip() for l in dataset_raw.splitlines()]
         else:
             lyrics_lines = [
                 f"Paroles officielles de {title} interprétée par Sara'h.",
