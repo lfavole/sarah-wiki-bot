@@ -204,7 +204,7 @@ class YouTubeVerifier:
             not re.search(r"(cover|french version)", clean, re.I)
         )
 
-        song_type = "Reprise (Cover)"
+        song_type = "Reprise"
         category_type = "Reprise"
         original_artist = ""
         original_title = ""

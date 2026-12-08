@@ -32,23 +32,72 @@ MONTH_MAP = {
 MONTH_NAMES = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"]
 DAY_NAMES_ABBR = ["Lun", "", "Mer", "", "Ven", "", "Dim"]
 
+EARLIEST_APPROX_DATES = {
+    "tant qu'on le pourra": "1 avr. 2010",
+    "juste une photo de moi (version originale 2011)": "1 sept. 2010",
+    "juste un rêve": "1 oct. 2010",
+    "pour me défendre": "21 janv. 2011",
+    "danser avec toi": "1 févr. 2011",
+    "juste une photo de moi (réponse à m. pokora)": "1 févr. 2011",
+    "réponds-moi": "1 mars 2011",
+    "libère-moi": "1 mai 2011",
+    "t'aimerais trop (réponse à keen'v)": "1 mai 2011",
+    "je me bats": "1 juin 2011",
+    "boulbi": "Entre le 1 octobre 2011 et le 30 novembre 2011",
+    "quelqu'un comme toi": "Entre le 1 novembre 2011 et le 31 décembre 2011",
+    "je tombe": "Entre le 1 juillet 2014 et le 31 juillet 2014",
+    "nos rêves": "Entre le 1 juillet 2014 et le 31 juillet 2014",
+    "pleure": "Entre le 1 juillet 2014 et le 31 juillet 2014",
+    "toi sans moi": "Entre le 1 juillet 2014 et le 31 juillet 2014",
+    "vu du ciel": "Entre le 1 juillet 2014 et le 31 juillet 2014",
+}
+
+def _strip_wiki_markup(text: str) -> str:
+    if not text:
+        return ""
+    s = re.sub(r'<!--.*?-->|<[^>]+>', ' ', text)
+    s = re.sub(r'\[\[[^|\]]+\|([^\]]+)\]\]|\[\[([^\]]+)\]\]', r'\1\2', s)
+    s = re.sub(r'\b1er\b', '1', s, flags=re.IGNORECASE)
+    return re.sub(r'\s+', ' ', s).strip()
+
 def parse_song_date(date_str: str) -> Optional[datetime.date]:
-    """Parse une date française comme '28 août 2026' ou '12 juil. 2019' en datetime.date."""
+    """Parse une date française (exacte, intervalle ou partielle) à la date la plus ancienne possible."""
     if not date_str or date_str == "Non précisée":
         return None
-    m = re.search(r'(\d{1,2})\s+([a-zéèêû\.]+)\s+(\d{4})', date_str.lower())
-    if not m:
+    clean = _strip_wiki_markup(date_str).lower()
+    if not clean or clean == "non précisée":
         return None
-    day = int(m.group(1))
-    month_key = m.group(2)
-    month = MONTH_MAP.get(month_key, 0)
-    year = int(m.group(3))
-    if month == 0:
-        return None
-    try:
-        return datetime.date(year, month, day)
-    except ValueError:
-        return None
+
+    # 1. Date complète JJ mois AAAA (pour "Entre le X et le Y", prend le 1er = le plus ancien)
+    m = re.search(r'(\d{1,2})\s+([a-zéèêû\.]+)\s+(\d{4})', clean)
+    if m:
+        day = int(m.group(1))
+        month = MONTH_MAP.get(m.group(2), 0)
+        year = int(m.group(3))
+        if month:
+            try:
+                return datetime.date(year, month, day)
+            except ValueError:
+                pass
+
+    # 2. Mois + Année (ex: "Fin janvier 2011", "Mi-mars 2011", "Février 2011", "Été 2011 (juin 2011)")
+    for m_my in re.finditer(r'(?:(fin|mi-|début)\s+)?([a-zéèêû\.]+)\s+(\d{4})', clean):
+        qual = (m_my.group(1) or "").strip()
+        month = MONTH_MAP.get(m_my.group(2), 0)
+        year = int(m_my.group(3))
+        if month:
+            day = 21 if qual == "fin" else (11 if qual == "mi-" else 1)
+            try:
+                return datetime.date(year, month, day)
+            except ValueError:
+                pass
+
+    # 3. Année seule (ex: "2010", "2013") -> 1er janvier de l'année
+    m_y = re.search(r'\b(19\d{2}|20\d{2})\b', clean)
+    if m_y:
+        return datetime.date(int(m_y.group(1)), 1, 1)
+
+    return None
 
 def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatted: str = "1 227 987 955") -> str:
     """Génère le wikitext complet de la section Calendrier des sorties avec onglets et cases cliquables."""
@@ -92,10 +141,11 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
     html_lines.append('</div>')
 
     # Grille pour chaque année (Architecture mono-onglet exclusive par transition d'état synchronisée)
+    default_year = years[0] if years else 2026
     for y in years:
         year_songs = songs_by_year.get(y, [])
         count = len(year_songs)
-        collapsible_class = "mw-collapsible" if y == 2026 else "mw-collapsible mw-collapsed"
+        collapsible_class = "mw-collapsible" if y == default_year else "mw-collapsible mw-collapsed"
         
         html_lines.append(f'<div class="{collapsible_class}" id="mw-customcollapsible-y{y}" style="margin-bottom: 20px;">')
         
@@ -315,6 +365,17 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
     return re.sub(r'<[a-zA-Z0-9]+(?:\s+[^>]*?)?>', _merge_tags, raw_wt)
 
 
+def _normalize_song_type(raw: str) -> str:
+    low = (raw or "").lower()
+    if "en français" in low or "adaptation" in low:
+        return "Adaptation en français"
+    if "originale" in low or "original" in low:
+        return "Chanson originale"
+    if "reprise" in low or "cover" in low:
+        return "Reprise"
+    return (raw or "Chanson").strip() or "Chanson"
+
+
 def load_merged_dated_songs(c: MediaWikiClient) -> Tuple[List[Dict[str, Any]], int]:
     """Fusionne canonical_songs_ready.json avec toutes les fiches Infobox Chanson du wiki."""
     with open("canonical_songs_ready.json", "r", encoding="utf-8") as f:
@@ -324,7 +385,9 @@ def load_merged_dated_songs(c: MediaWikiClient) -> Tuple[List[Dict[str, Any]], i
     for s in canon_list:
         t = s.get("canonicalTitle")
         if t:
-            by_title[t] = dict(s)
+            entry = dict(s)
+            entry["songType"] = _normalize_song_type(entry.get("songType", ""))
+            by_title[t] = entry
 
     # Lire les pages du namespace 0 pour inclure les sorties manquantes (Mon Noël 2, Princess Sarah, etc.)
     import urllib.request
@@ -364,20 +427,31 @@ def load_merged_dated_songs(c: MediaWikiClient) -> Tuple[List[Dict[str, Any]], i
             if "{{Infobox Chanson" not in wt and "{{Infobox Song" not in wt:
                 continue
             total_wiki_songs += 1
-            m_date = re.search(r"\|\s*(?:release_date|date_sortie)\s*=\s*([^\n|]+)", wt)
-            m_type = re.search(r"\|\s*(?:type|genre)\s*=\s*([^\n|]+)", wt)
-            d_str = m_date.group(1).strip() if m_date else ""
-            raw_type = re.sub(r"\[\[Catégorie:[^|\]]+\|([^\]]+)\]\]|\[\[([^\]]+)\]\]", r"\1\2", m_type.group(1).strip()) if m_type else "Chanson"
-            if "en français" in raw_type.lower():
-                stype = "Adaptation en français"
-            elif "originale" in raw_type.lower():
-                stype = "Chanson originale"
-            elif "reprise" in raw_type.lower():
-                stype = "Reprise"
-            else:
-                stype = raw_type or "Chanson"
+            m_date = re.search(r"^\|\s*(?:release_date|date_sortie)\s*=\s*(.+)$", wt, re.MULTILINE)
+            m_day = re.search(r"^\|\s*release_day\s*=\s*(.+)$", wt, re.MULTILINE)
+            m_month = re.search(r"^\|\s*release_month\s*=\s*(.+)$", wt, re.MULTILINE)
+            m_year = re.search(r"^\|\s*release_year\s*=\s*(.+)$", wt, re.MULTILINE)
+            m_type = re.search(r"^\|\s*(?:type|genre)\s*=\s*(.+)$", wt, re.MULTILINE)
+
+            d_str = _strip_wiki_markup(m_date.group(1)) if m_date else ""
+            if not parse_song_date(d_str):
+                parts = [
+                    _strip_wiki_markup(m.group(1))
+                    for m in (m_day, m_month, m_year)
+                    if m and _strip_wiki_markup(m.group(1))
+                ]
+                if parts:
+                    d_str = " ".join(parts)
+            if not parse_song_date(d_str):
+                approx = EARLIEST_APPROX_DATES.get(title.lower().strip(), "")
+                if approx:
+                    d_str = approx
+
+            raw_type = _strip_wiki_markup(m_type.group(1)) if m_type else "Chanson"
+            stype = _normalize_song_type(raw_type)
 
             if title in by_title:
+                by_title[title]["songType"] = _normalize_song_type(by_title[title].get("songType", stype))
                 if d_str and not parse_song_date(by_title[title].get("datePublication", "")):
                     by_title[title]["datePublication"] = d_str
             elif d_str and parse_song_date(d_str):

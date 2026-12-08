@@ -11,7 +11,7 @@ Liste ordonnée des chansons de référence (plus récentes en premier), utilis�
 [
   {
     "canonicalTitle": "Libérée, délivrée (La Reine des Neiges)",
-    "songType": "Reprise (Cover)",
+    "songType": "Reprise",
     "categoryType": "Reprise",
     "originalTitle": "Libérée, délivrée",
     "originalArtist": "La Reine des Neiges",
