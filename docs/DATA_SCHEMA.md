@@ -96,7 +96,7 @@ Export structuré des vidéos de la chaîne YouTube officielle `@SarahOfficiel`,
 ## 5. Bases de paroles (`covers_lyrics_cache.json`, `lyrics_paroles_net.json`, `master_lyrics.json`)
 - **`covers_lyrics_cache.json`** : dictionnaire plat `{ "<Titre de page>": "<Paroles brutes>" }` utilisé pour les reprises/adaptations (41 entrées propres).
 - **`lyrics_paroles_net.json`** : dictionnaire indexé par slug `{ "<slug>": { "url", "title", "lyrics" } }` (80 entrées assainies).
-- **`master_lyrics.json`** : consolidation des paroles par slug `{ "<slug>": { "title", "lyrics", "source" } }` (90 entrées assainies, sans erreurs JS ni textes étrangers erronés).
+- **`master_lyrics.json`** : consolidation des paroles par slug `{ "<slug>": { "title", "lyrics", "source" } }` (83 entrées assainies, sans erreurs JS ni textes étrangers ou attribués à une mauvaise chanson).
 
 ---
 
@@ -146,3 +146,23 @@ Cache local maintenu par `update_views_cache.py` (`scripts/update_views.py`).
   }
 }
 ```
+
+---
+
+## 8. `cache/lyrics_captions_audit.json`
+Rapport généré par `userscripts/audit_lyrics_captions.py` (via `.github/workflows/audit_lyrics_vpn.yml`) comparant les paroles des fiches wiki aux sous-titres YouTube (manuels ou automatiques) :
+
+```json
+{
+  "total_with_video": 272,
+  "checked_real_lyrics": 94,
+  "no_fr_captions": 82,
+  "errors_count": 0,
+  "captions_too_short": 0,
+  "placeholders_with_captions": 96,
+  "mismatch_alerts": 10,
+  "mismatches": [],
+  "placeholders_with_caps_list": []
+}
+```
+

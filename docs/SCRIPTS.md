@@ -49,8 +49,17 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 - Options : `--dry-run`, `--page="<Titre>"`.
 
 ### `userscripts/sync_lyrics_batch.py`
-- Récupère les sous-titres horodatés YouTube (YTPTube / TimedText) et aligne les paroles existantes de la section `== Paroles ==` au format `<span class="lrc-tag">[mm:ss.xx]</span>` si le ratio de correspondance >= 40%.
+- Récupère les sous-titres horodatés YouTube (YTPTube / TimedText) et aligne les paroles existantes de la section `== Paroles ==` au format `<span class="lrc-tag">[mm:ss.xx]</span>` sans `<br />` en fin de strophe si le ratio de correspondance >= 40%.
 - Usage : `python3 userscripts/sync_lyrics_batch.py "<Titre>" "<videoId>" [--dry-run] [--force]`.
+
+### `userscripts/normalize_lyrics_spacing.py`
+- Normalise tous les blocs `<div class="sarah-lyrics">` sur les deux wikis : supprime les lignes vides et `<br />` en début/fin ou avant un saut de strophe, et insère une ligne vide autour du refrain dans les textes compacts (`--dry-run`, `--offset=N`, `--limit=N`).
+
+### `userscripts/audit_lyrics_captions.py`
+- Audite en parallèle (`yt-dlp --dump-single-json`) la cohérence entre les paroles du wiki et les sous-titres YouTube (manuels ou automatiques) et enregistre le rapport dans `cache/lyrics_captions_audit.json`.
+
+### `userscripts/sync_photos.py`
+- Compare les fichiers (`ns=6`) présents sur le Wiki local et Fandom et téléverse les images manquantes vers Fandom avec gestion des en-têtes `Referer`/`Accept` et doublons insensibles à la casse (à exécuter sous VPN via `.github/workflows/sync_photos_vpn.yml`).
 
 ### `userscripts/create_missing_songs.py`
 - Scanne `sarah_videos.json` et crée toute page absente avec `create_only=True` (n'écrase jamais une page créée entre-temps).
@@ -73,14 +82,14 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 - `repair_all_lyrics.py` : restaure depuis les révisions saines historiques les paroles écrasées, corrige les doublons d'ouverture (`Libérée, délivrée (La Reine des Neiges)`), applique les LRC vérifiés et nettoie les mentions erronées (`--dry-run` supporté).
 
 ### `userscripts/setup_common_css.py`
-- Fusionne systématiquement les règles complètes de mise en page (`.accueil-hero`, `.accueil-grid`, `.accueil-cal-*`, `.infobox-chanson*`, `.infobox-bio*`, `.sarah-lyrics`, `.lrc-tag`, `.sarah-catalog-table`) avec la palette Bordeaux/Grenat (`Fandomdesktop.css`) et déploie vers Local (`MediaWiki:Common.css`) et Fandom (`MediaWiki:Common.css` + `MediaWiki:Fandomdesktop.css`) via `safe_update_page`.
+- Fusionne systématiquement les règles complètes de mise en page (`.accueil-hero`, `.accueil-grid`, `.accueil-cal-*`, `.infobox-chanson*`, `.infobox-bio*`, `.hatnote`, `.sarah-lyrics`, `.lrc-tag`, `.sarah-catalog-table`, contrastes thème sombre Fandom et empilement mobile `< 768px`) avec la palette Bordeaux/Grenat (`Fandomdesktop.css`) et déploie vers Local (`MediaWiki:Common.css`) et Fandom (`MediaWiki:Common.css` + `MediaWiki:Fandomdesktop.css`) via `safe_update_page`.
 
 ---
 
 ## 3. Scripts racine et `scripts/`
 
 ### `update_accueil_calendar.py`
-- Fusionne `canonical_songs_ready.json` avec toutes les fiches datées du wiki live (`Modèle:Infobox Chanson`) et génère le calendrier GitHub annuel interactif dans `Modèle:Calendrier des sorties` (avec tiroirs multi-sorties par date), les 6 dernières sorties dans `Modèle:Dernières sorties`, et l'assemblage modulaire dans `Accueil` (`Wiki Sara'h` sur Fandom).
+- Fusionne `canonical_songs_ready.json` avec toutes les fiches datées du wiki live (`Modèle:Infobox Chanson`) en plaçant les dates incertaines à leur date la plus ancienne possible, génère le calendrier GitHub annuel interactif dans `Modèle:Calendrier des sorties` (avec tiroirs multi-sorties par date), les 6 dernières sorties dans `Modèle:Dernières sorties`, et l'assemblage modulaire `<div class="accueil-grid">` dans `Accueil` (`Wiki Sara'h` sur Fandom).
 - Protégé par `expected_revid`, `expected_sha1`, `base_text`, `basetimestamp` et `starttimestamp`.
 
 ### `update_infobox_template.py`
@@ -112,6 +121,8 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 ## 5. Agent autonome & Workflows GitHub Actions
 
 - **`wiki_issue_agent.py`** : agent `ToolCallingAgent` (`smolagents` + `LiteLLMModel`) piloté par les Issues GitHub ouvertes (chaîne de secours Gemini → OpenRouter → Groq avec `num_retries=0` sur Groq pour éviter les blocages TPM, et commits git attribués au fournisseur IA).
-- **`.github/workflows/agent_wiki.yml`** : exécute `wiki_issue_agent.py` sur ouverture/commentaire (`continue`) d'Issue, cron (`0 8,14,20 * * *`) ou `workflow_dispatch`, pousse le working tree et publie le rapport dans l'Issue via `actions/github-script@v9`.
+- **`.github/workflows/agent_wiki.yml`** : exécute `wiki_issue_agent.py` sur ouverture/commentaire (`continue`) d'Issue (hors label `tracking`), cron (`0 8,14,20 * * *`) ou `workflow_dispatch`, pousse le working tree et publie le rapport dans l'Issue via `actions/github-script@v9`.
 - **`.github/workflows/recurring_tasks.yml`** : exécute quotidiennement `update_views_cache.py`, `update_accueil_calendar.py` et `userscripts/bidirectional_sync.py --namespaces 0,10` puis pousse `cache/`, `canonical_songs_ready.json` et `userscripts/sync_index.json`.
+- **`.github/workflows/sync_photos_vpn.yml` & `.github/workflows/audit_lyrics_vpn.yml`** : workflows manuels (`workflow_dispatch`) montant un tunnel WireGuard (`secrets.WIREGUARD_CONF`) afin d'exécuter `userscripts/sync_photos.py` vers Fandom et `userscripts/audit_lyrics_captions.py` sur YouTube.
+
 
