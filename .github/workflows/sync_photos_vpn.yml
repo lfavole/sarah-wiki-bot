@@ -43,7 +43,8 @@ jobs:
             sudo ip rule add to 10.0.0.0/8 lookup main priority 100 || true
             sudo ip rule add to 172.16.0.0/12 lookup main priority 100 || true
           fi
-          echo "$WIREGUARD_CONF" | sudo tee /etc/wireguard/wg0.conf > /dev/null
+          python3 -c 'import os; conf = os.environ["WIREGUARD_CONF"].replace("\\r\\n", "\n").replace("\\n", "\n").strip() + "\n"; open("/tmp/wg0.conf", "w").write(conf)'
+          sudo mv /tmp/wg0.conf /etc/wireguard/wg0.conf
           sudo chmod 600 /etc/wireguard/wg0.conf
           sudo wg-quick up wg0
           echo "IP publique via VPN : $(curl -s --max-time 10 https://api.ipify.org || echo 'inconnue')"

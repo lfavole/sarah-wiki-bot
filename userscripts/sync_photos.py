@@ -57,9 +57,16 @@ def get_all_images(inst) -> Dict[str, str]:
     return files
 
 
-def download_bytes(url: str, user_agent: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": user_agent})
-    with urllib.request.urlopen(req, timeout=45) as resp:
+def download_bytes(url: str, inst, referer: str) -> bytes:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": inst.user_agent,
+            "Referer": referer,
+            "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+        },
+    )
+    with inst.opener.open(req, timeout=45) as resp:
         return resp.read()
 
 
@@ -72,13 +79,20 @@ def main():
 
     loc_imgs = get_all_images(client.local)
     fan_imgs = get_all_images(client.fandom)
+    loc_lower = {k.lower() for k in loc_imgs}
+    fan_lower = {k.lower() for k in fan_imgs}
 
     print(f"Fichiers recensés — Local : {len(loc_imgs)} | Fandom : {len(fan_imgs)}")
 
-    missing_on_fandom = sorted(set(loc_imgs.keys()) - set(fan_imgs.keys()))
+    missing_on_fandom = sorted(
+        f for f in (set(loc_imgs.keys()) - set(fan_imgs.keys()))
+        if f.lower() not in fan_lower
+    )
     missing_on_local = sorted(
         f for f in (set(fan_imgs.keys()) - set(loc_imgs.keys()))
-        if not f.startswith(FANDOM_SYSTEM_PREFIXES) and f not in FANDOM_SYSTEM_FILES
+        if not f.startswith(FANDOM_SYSTEM_PREFIXES)
+        and f not in FANDOM_SYSTEM_FILES
+        and f.lower() not in loc_lower
     )
 
     print(f"Manquants sur Fandom : {len(missing_on_fandom)}")
@@ -92,7 +106,7 @@ def main():
         if dry_run:
             continue
         try:
-            img_bytes = download_bytes(src_url, client.local.user_agent)
+            img_bytes = download_bytes(src_url, client.local, "https://sarah-wiki.lfavole.fr/")
             ok = client.fandom.upload_file(fname, img_bytes, comment="Synchronisation photo depuis Wiki local")
             if not ok:
                 errors += 1
@@ -106,7 +120,7 @@ def main():
         if dry_run:
             continue
         try:
-            img_bytes = download_bytes(src_url, client.fandom.user_agent)
+            img_bytes = download_bytes(src_url, client.fandom, "https://sarah.fandom.com/")
             ok = client.local.upload_file(fname, img_bytes, comment="Synchronisation photo depuis Fandom")
             if not ok:
                 errors += 1
