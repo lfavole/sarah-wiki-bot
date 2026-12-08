@@ -19,7 +19,10 @@ import uuid
 from http.cookiejar import CookieJar
 from typing import Callable, Dict, Optional, Tuple
 
-from userscripts.dotenv_utils import load_dotenv
+try:
+    from userscripts.dotenv_utils import load_dotenv
+except ImportError:
+    from dotenv_utils import load_dotenv
 
 load_dotenv()
 
@@ -28,7 +31,8 @@ LOCAL_USER = os.environ.get("WIKI_LOCAL_USER", "Aistudio@Google_AI_Studio")
 LOCAL_PASS = os.environ.get("WIKI_LOCAL_PASS", "")
 
 _fandom_domain = os.environ.get("FANDOM_DOMAIN", "sarah.fandom.com")
-_fandom_path = os.environ.get("FANDOM_PATH", "/fr")
+_raw_fandom_path = os.environ.get("FANDOM_PATH", "/fr").strip("/")
+_fandom_path = f"/{_raw_fandom_path}" if _raw_fandom_path else ""
 _default_fandom_api = f"https://{_fandom_domain}{_fandom_path}/api.php"
 FANDOM_API_URL = os.environ.get("WIKI_FANDOM_API_URL") or _default_fandom_api
 FANDOM_USER = os.environ.get("WIKI_FANDOM_USER") or os.environ.get("FANDOM_USER") or "Lfavole@Google_AI_Studio"
@@ -226,26 +230,32 @@ class BaseWikiInstance:
             "sha1": None,
             "text": ""
         }
-        try:
-            with self.opener.open(req, timeout=20) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            state["curtimestamp"] = data.get("curtimestamp")
-            pages = data.get("query", {}).get("pages", {})
-            for pid, pdata in pages.items():
-                if pid == "-1" or "missing" in pdata:
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
+                with self.opener.open(req, timeout=45) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                state["curtimestamp"] = data.get("curtimestamp")
+                pages = data.get("query", {}).get("pages", {})
+                for pid, pdata in pages.items():
+                    if pid == "-1" or "missing" in pdata:
+                        return state
+                    revs = pdata.get("revisions", [])
+                    rev = revs[0] if revs else {}
+                    state["exists"] = True
+                    state["title"] = pdata.get("title", title)
+                    state["pageid"] = int(pid)
+                    state["revid"] = rev.get("revid")
+                    state["timestamp"] = rev.get("timestamp")
+                    state["sha1"] = rev.get("sha1")
+                    state["text"] = rev.get("*", "")
                     return state
-                revs = pdata.get("revisions", [])
-                rev = revs[0] if revs else {}
-                state["exists"] = True
-                state["title"] = pdata.get("title", title)
-                state["pageid"] = int(pid)
-                state["revid"] = rev.get("revid")
-                state["timestamp"] = rev.get("timestamp")
-                state["sha1"] = rev.get("sha1")
-                state["text"] = rev.get("*", "")
                 return state
-        except Exception as e:
-            print(f"[{self.name}] Erreur lecture état {title} : {e}")
+            except Exception as e:
+                if attempt == 2:
+                    print(f"[{self.name}] Erreur lecture état {title} : {e}")
+                else:
+                    time.sleep(1.5 * (attempt + 1))
         return state
 
     def get_revision_wikitext(self, revid: int) -> Optional[str]:
@@ -261,18 +271,24 @@ class BaseWikiInstance:
         })
         url = f"{self.api_url}?{params}"
         req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
-        try:
-            with self.opener.open(req, timeout=20) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            pages = data.get("query", {}).get("pages", {})
-            for pid, pdata in pages.items():
-                if pid == "-1":
-                    continue
-                revs = pdata.get("revisions", [])
-                if revs:
-                    return revs[0].get("*")
-        except Exception as e:
-            print(f"[{self.name}] Erreur lecture révision {revid} : {e}")
+        for attempt in range(2):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
+                with self.opener.open(req, timeout=45) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                pages = data.get("query", {}).get("pages", {})
+                for pid, pdata in pages.items():
+                    if pid == "-1":
+                        continue
+                    revs = pdata.get("revisions", [])
+                    if revs:
+                        return revs[0].get("*")
+                return None
+            except Exception as e:
+                if attempt == 1:
+                    print(f"[{self.name}] Erreur lecture révision {revid} : {e}")
+                else:
+                    time.sleep(1.5)
         return None
 
     def get_article_wikitext(self, title: str) -> str:

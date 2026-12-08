@@ -282,7 +282,7 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
 
     # Légende et guide d'utilisation
     html_lines.append('<div class="accueil-cal-footer" style="border-top: none;">')
-    html_lines.append('<div>💡 <b>Astuce :</b> Cliquez sur une case verte pour ouvrir directement la fiche de la chanson (ou pour choisir le titre s\'il y a eu plusieurs sorties ce jour-là).</div>')
+    html_lines.append('<div>💡 Astuce : Cliquez sur une case verte pour ouvrir directement la fiche de la chanson (ou pour choisir le titre s\'il y a eu plusieurs sorties ce jour-là).</div>')
     html_lines.append('<div class="accueil-cal-legend">')
     html_lines.append('<span>Moins</span>')
     html_lines.append('<span class="accueil-cal-legend-0" title="0 sortie"></span>')
@@ -343,14 +343,21 @@ def load_merged_dated_songs(c: MediaWikiClient) -> Tuple[List[Dict[str, Any]], i
             break
 
     total_wiki_songs = 0
-    for i in range(0, len(pages), 50):
-        batch = pages[i : i + 50]
+    for i in range(0, len(pages), 15):
+        batch = pages[i : i + 15]
         p = urllib.parse.urlencode({
             "action": "query", "prop": "revisions", "rvprop": "content",
             "titles": "|".join(batch), "format": "json"
         })
-        req = urllib.request.Request(f"{c.local.api_url}?{p}", headers={"User-Agent": c.local.user_agent})
-        res = json.loads(c.local.opener.open(req, timeout=20).read().decode("utf-8"))
+        res = {}
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(f"{c.local.api_url}?{p}", headers={"User-Agent": c.local.user_agent})
+                res = json.loads(c.local.opener.open(req, timeout=45).read().decode("utf-8"))
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
         for pid, pd in res.get("query", {}).get("pages", {}).items():
             title = pd.get("title", "")
             wt = pd.get("revisions", [{}])[0].get("*", "")
@@ -458,7 +465,7 @@ def update_accueil():
 {{| class="accueil-hero"
 | class="accueil-icon-valign" |
 <div class="accueil-hero-title">Wiki Officiel de Sara'h</div>
-<div class="accueil-hero-subtitle">L'encyclopédie de référence consacrée à la discographie, aux adaptations en français, aux reprises et aux compositions originales de la chanteuse '''[[Sara'h]]''' (Sarah Hage Ali) et de son producteur '''[[Nico Staf]]''' (Nicolas Stawski).</div>
+<div class="accueil-hero-subtitle">L'encyclopédie de référence consacrée à la discographie, aux adaptations en français, aux reprises et aux compositions originales de la chanteuse [[Sara'h]] (Sarah Hage Ali) et de son producteur [[Nico Staf]] (Nicolas Stawski).</div>
 |}}
 
 == 📅 Calendrier hebdomadaire des sorties ==
@@ -469,16 +476,16 @@ def update_accueil():
 |-
 | class="accueil-grid-col" |
 <div class="accueil-card-title">🎤 Biographies & Entourage</div>
-* '''[[Sara'h]]''' (Sarah Hage Ali)
-* '''[[Nico Staf]]''' (Nicolas Stawski)
-* '''[[Layah]]''' (Fille de Sara'h & Nico Staf, inspiratrice de ''Je serai là'')
-* '''[[Kenza Farah]]''' (''La Force d'y croire'')
-* '''[[Lenni-Kim]]''' (Duos ''Break Up...'' & ''Wolves'')
-* '''[[Annalisa]]''' (Collaboration franco-italienne ''Je me souviens de tout'')
-* '''[[Impar]]''' (Duo ''Avec elle (avec lui)'')
+* [[Sara'h]] (Sarah Hage Ali)
+* [[Nico Staf]] (Nicolas Stawski)
+* [[Layah]] (Fille de Sara'h & Nico Staf, inspiratrice de ''Je serai là'')
+* [[Kenza Farah]] (''La Force d'y croire'')
+* [[Lenni-Kim]] (Duos ''Break Up...'' & ''Wolves'')
+* [[Annalisa]] (Collaboration franco-italienne ''Je me souviens de tout'')
+* [[Impar]] (Duo ''Avec elle (avec lui)'')
 | class="accueil-grid-col" |
 <div class="accueil-card-title">📑 Discographie & Listes</div>
-* '''[[Liste des chansons de Sara'h|Catalogue complet ({total_catalog_count} œuvres)]]'''
+* [[Liste des chansons de Sara'h|Catalogue complet ({total_catalog_count} œuvres)]]
 * [[:Catégorie:Chansons par année|📅 Chansons par année]]
 * [[:Catégorie:Chansons par mois|🗓️ Chansons par mois]]
 * [[:Catégorie:Chansons par jour de la semaine|📆 Chansons par jour de la semaine]]

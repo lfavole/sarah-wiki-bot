@@ -123,10 +123,10 @@ jobs:
           WIKI_LOCAL_PASS: ${{ secrets.WIKI_LOCAL_PASS }}
           FANDOM_DOMAIN: ${{ vars.FANDOM_DOMAIN }}
           FANDOM_PATH: ${{ vars.FANDOM_PATH }}
-          FANDOM_USER: ${{ vars.FANDOM_USER }}
-          FANDOM_PASS: ${{ secrets.FANDOM_PASS }}
-          WIKI_FANDOM_USER: ${{ vars.FANDOM_USER }}
-          WIKI_FANDOM_PASS: ${{ secrets.FANDOM_PASS }}
+          FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
+          FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
+          WIKI_FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
+          WIKI_FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
           ISSUE_NUMBER: ${{ steps.pick_issue.outputs.number }}
           ISSUE_TITLE: ${{ steps.pick_issue.outputs.title }}
           ISSUE_BODY: ${{ steps.pick_issue.outputs.body }}

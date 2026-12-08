@@ -4,6 +4,30 @@
 
 ---
 
+## 2026-12-08 — Conformité typographique Wikipédia (suppression du gras hors sujet principal) & correctif workflow récurrent
+
+### 1. Suppression du gras non lié au sujet principal (`Local ↔ Fandom`)
+- **Règle appliquée (`Wikipédia:Mise en forme du texte` / `MOS:BOLD`)** : conservation du gras (`'''...'''`) exclusivement sur les mentions du sujet principal dans le résumé introductif (ou via `{{Infobox Chanson|...|intro=oui}}` sur les fiches de chansons).
+- **86 pages mises à jour via `safe_update_page`** (sur les deux wikis en parité stricte) :
+  - **73 fiches de chansons** : suppression du gras dans les listes à puces (`* Titre original de la vidéo :`, `* Interprète :`, etc.), dans les paragraphes de contexte (dates, labels, collaborateurs, *Wayback Machine*, mentions `[Sara'h]`/`[Impar]` dans les paroles d'*Avec elle (avec lui)*), ainsi que dans `| intro_suffix =` sur `Pour me défendre` et `T'aimerais trop (Réponse à Keen'V)`.
+  - **13 pages hors-chansons** (`1`, `Annalisa`, `Archives Wayback Machine`, `Impar`, `Kenza Farah`, `Layah`, `Lenni-Kim`, `Mon Noël`, `Mon Noël 2`, `Nico Staf`, `Princess Sarah`, `Princess Sarah (album)`, `Sara'h`) : conservation du seul sujet principal en introduction, suppression de tout gras dans le corps des articles, dates, chiffres et listes.
+- **Scripts alignés** :
+  - `update_accueil_calendar.py` : suppression du gras sur les liens de `Accueil`/`Wiki Sara'h` et de `<b>Astuce :</b>` dans `Modèle:Calendrier des sorties`.
+  - `userscripts/update_catalog_table.py` & `update_views_cache.py` : suppression du gras dans l'introduction de `Liste des chansons de Sara'h` (`[[Sara'h]]`, total de titres et cumul de vues).
+  - `scripts/verify_youtube_songs.py` : suppression du gras dans la section générée `== Fiche technique et vidéo ==`.
+
+### 2. Correctifs du workflow `recurring_tasks.yml` & résilience MediaWiki
+- **`.github/workflows/recurring_tasks.yml` & `.github/workflows/agent_wiki.yml`** : correction des secrets Fandom (`${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}` et `${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}`) — l'absence de secret `FANDOM_PASS` provoquait l'échec d'authentification Fandom sur `Tâches Récurrentes Wiki`.
+- **`userscripts/client.py`** : normalisation de `FANDOM_PATH` (évite `//api.php` quand `FANDOM_PATH=/fr/`), fallback d'import `dotenv_utils` pour exécution directe depuis `userscripts/`, et réessais (`timeout=45s`) dans `get_page_state` / `get_revision_wikitext`.
+- **`update_accueil_calendar.py`** : lecture des fiches par lots de 15 pages avec `timeout=45s` et réessais.
+
+### 3. Vérifications
+- `userscripts/bidirectional_sync.py --namespaces 0,10` : `Local=387 / Fandom=387` (`ns=0`) et `Local=125 / Fandom=125` (`ns=10`), `0` différence en dry-run.
+- Audit automatisé complet des 387 pages (`0` gras hors sujet principal, `0` guillemet orphelin) + `action=parse` validé.
+- `py_compile`, `compile_applet` et `lint_applet` validés.
+
+---
+
 ## 2026-12-07 — Standardisation `{{Infobox Chanson}}` (Issue #2), enrichissements factuels & correctifs Agent IA
 
 ### 1. Standardisation des introductions via `Modèle:Infobox Chanson` (`300/300` chansons)

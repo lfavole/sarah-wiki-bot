@@ -315,13 +315,13 @@ def generate_song_page_wikitext(song: Dict, views_formatted: str) -> str:
 }}}}
 
 == Fiche technique et vidéo ==
-La vidéo a été publiée le '''{song.get('datePublication', 'Non précisée')}''' sur la chaîne YouTube officielle de Sara'h.
+La vidéo a été publiée le {song.get('datePublication', 'Non précisée')} sur la chaîne YouTube officielle de Sara'h.
 
-* '''Interprète principale''' : [[Sara'h]] (Sarah Hage Ali)
-* '''Arrangements & Production musicale''' : [[Nico Staf]] (Nicolas Stawski)
-* '''Clip officiel''' : [https://www.youtube.com/watch?v={song['videoId']} Regarder sur YouTube]
-* '''Audio YouTube Music''' : [https://music.youtube.com/watch?v={song['videoId']} Écouter sur YouTube Music]
-* '''Compteur officiel''' : {views_formatted}
+* Interprète principale : [[Sara'h]] (Sarah Hage Ali)
+* Arrangements & Production musicale : [[Nico Staf]] (Nicolas Stawski)
+* Clip officiel : [https://www.youtube.com/watch?v={song['videoId']} Regarder sur YouTube]
+* Audio YouTube Music : [https://music.youtube.com/watch?v={song['videoId']} Écouter sur YouTube Music]
+* Compteur officiel : {views_formatted}
 
 <div class="sarah-description-box">
 {desc_escaped}

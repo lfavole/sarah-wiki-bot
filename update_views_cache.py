@@ -163,8 +163,8 @@ class MediaWikiClient(UnifiedMediaWikiClient):
                 return None
             # Mise à jour sûre du compteur global dans le texte / marqueurs sans écraser les colonnes existantes
             updated = re.sub(
-                r"cumulant plus de '''[0-9\s\u00a0]+ vues'''",
-                f"cumulant plus de '''{formatted_total} vues'''",
+                r"cumulant plus de (?:'{3})?[0-9\s\u00a0]+ vues(?:'{3})?",
+                f"cumulant plus de {formatted_total} vues",
                 latest_wt,
                 count=1
             )

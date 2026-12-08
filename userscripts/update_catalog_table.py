@@ -389,9 +389,9 @@ def build_table_and_stats(client: MediaWikiClient):
     total_songs = len(songs_data)
     total_views_fmt = f"{total_views:,}".replace(",", " ")
     stats_content = (
-        f"La chanteuse '''[[Sara'h]]''' (Sarah Hage Ali) a publié plus de '''{total_songs} titres''', "
+        f"La chanteuse [[Sara'h]] (Sarah Hage Ali) a publié plus de {total_songs} titres, "
         f"adaptations en français et compositions originales sur sa chaîne YouTube officielle et ses albums, "
-        f"cumulant plus de '''{total_views_fmt} vues'''.\n\n"
+        f"cumulant plus de {total_views_fmt} vues.\n\n"
         f"Ce catalogue répertorie l'intégralité de ses œuvres avec leurs fiches complètes, infoboxes, paroles, "
         f"titres et artistes originaux certifiés, compteurs de vues YouTube et marges de dates de publication."
     )
