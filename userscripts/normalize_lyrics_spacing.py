@@ -127,6 +127,14 @@ def format_sarah_lyrics(body: str) -> str:
 
 def main():
     dry_run = "--dry-run" in sys.argv
+    offset = 0
+    limit = 0
+    for a in sys.argv[1:]:
+        if a.startswith("--offset="):
+            offset = int(a.split("=", 1)[1])
+        elif a.startswith("--limit="):
+            limit = int(a.split("=", 1)[1])
+
     client = MediaWikiClient(dual_sync=not dry_run)
     if not client.login():
         print("[!] Échec d'authentification MediaWiki.")
@@ -184,7 +192,12 @@ def main():
             if new_inner != cur_inner:
                 to_update.append(title)
 
-    print(f"Pages <div class='sarah-lyrics'> à normaliser : {len(to_update)}")
+    to_update.sort()
+    total_found = len(to_update)
+    if offset or limit:
+        to_update = to_update[offset : (offset + limit if limit else None)]
+
+    print(f"Pages <div class='sarah-lyrics'> à normaliser : {len(to_update)} (sur {total_found})")
     if dry_run:
         print("Aperçu :", to_update[:20])
         return
