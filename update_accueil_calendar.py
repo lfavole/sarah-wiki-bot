@@ -546,10 +546,10 @@ def update_accueil():
 {{{{Modèle:Calendrier des sorties}}}}
 
 == 🔍 Explorer le Wiki ==
-{{| class="accueil-grid"
-|-
-| class="accueil-grid-col" |
+<div class="accueil-grid">
+<div class="accueil-grid-col">
 <div class="accueil-card-title">🎤 Biographies & Entourage</div>
+
 * [[Sara'h]] (Sarah Hage Ali)
 * [[Nico Staf]] (Nicolas Stawski)
 * [[Layah]] (Fille de Sara'h & Nico Staf, inspiratrice de ''Je serai là'')
@@ -557,8 +557,11 @@ def update_accueil():
 * [[Lenni-Kim]] (Duos ''Break Up...'' & ''Wolves'')
 * [[Annalisa]] (Collaboration franco-italienne ''Je me souviens de tout'')
 * [[Impar]] (Duo ''Avec elle (avec lui)'')
-| class="accueil-grid-col" |
+
+</div>
+<div class="accueil-grid-col">
 <div class="accueil-card-title">📑 Discographie & Listes</div>
+
 * [[Liste des chansons de Sara'h|Catalogue complet ({total_catalog_count} œuvres)]]
 * [[:Catégorie:Chansons par année|📅 Chansons par année]]
 * [[:Catégorie:Chansons par mois|🗓️ Chansons par mois]]
@@ -571,10 +574,15 @@ def update_accueil():
 * [[Archives Wayback Machine|📼 Archives Wayback Machine]]
 * [[Princess Sarah|👑 Période Princess Sarah (2010–2015)]]
 * [[1|💿 EP « 1 » (2022)]] • [[Mon Noël|🎄 EP « Mon Noël » (2020)]] • [[Mon Noël 2|❄️ EP « Mon Noël 2 » (2026)]]
-| class="accueil-grid-col" |
+
+</div>
+<div class="accueil-grid-col">
 <div class="accueil-card-title">✨ Dernières sorties</div>
+
 {{{{Modèle:Dernières sorties}}}}
-|}}
+
+</div>
+</div>
 
 == 🎧 Écouter et suivre Sara'h ==
 * [https://www.youtube.com/@SarahOfficiel YouTube officiel : @SarahOfficiel (+3,5M abonnés)]
