@@ -23,7 +23,7 @@ jobs:
       - name: Installer les dépendances système et Python
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq wireguard openresolv
+          sudo apt-get install -y -qq wireguard-tools resolvconf || sudo apt-get install -y -qq wireguard-tools
           pip install -r requirements.txt
 
       - name: Activer le tunnel VPN WireGuard
