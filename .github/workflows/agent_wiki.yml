@@ -44,8 +44,9 @@ jobs:
                 repo: context.repo.repo,
                 issue_number: context.payload.issue.number
               });
-              // Vérifie qu'elle est bien ouverte et créée par vous
-              if (targetIssue.state === 'open' && targetIssue.user.login === context.repo.owner) {
+              // Vérifie qu'elle est bien ouverte, créée par vous et non marquée "tracking"
+              const isTracking = (targetIssue.labels || []).some(l => l.name === 'tracking');
+              if (targetIssue.state === 'open' && targetIssue.user.login === context.repo.owner && !isTracking) {
                 issue = targetIssue;
               }
             }
@@ -59,10 +60,11 @@ jobs:
                 creator: context.repo.owner,
                 sort: 'created',
                 direction: 'asc',
-                per_page: 1
+                per_page: 20
               });
-              if (issues.length > 0) {
-                issue = issues[0];
+              const eligible = issues.filter(i => !(i.labels || []).some(l => l.name === 'tracking'));
+              if (eligible.length > 0) {
+                issue = eligible[0];
               }
             }
 

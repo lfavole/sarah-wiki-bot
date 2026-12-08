@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+userscripts/sync_photos.py
+Synchronise les fichiers images (Fichier:*) manquants entre le Wiki local et Fandom
+(téléchargement depuis le wiki source et téléversement via l'API MediaWiki).
+
+Note : Fandom bloque généralement les téléversements directs depuis des IP cloud (HTTP 403).
+Ce script est conçu pour être exécuté soit depuis une machine locale, soit via le workflow
+GitHub Actions `.github/workflows/sync_photos_vpn.yml` connecté au VPN WireGuard.
+"""
+
+import json
+import os
+import sys
+import urllib.parse
+import urllib.request
+from typing import Dict, Set
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.getcwd())
+
+try:
+    from client import MediaWikiClient
+except ImportError:
+    from userscripts.client import MediaWikiClient
+
+FANDOM_SYSTEM_PREFIXES = ("Site-",)
+FANDOM_SYSTEM_FILES = {"Wiki.png"}
+
+
+def get_all_images(inst) -> Dict[str, str]:
+    """Retourne {nom_fichier: url_directe} pour tous les fichiers du wiki."""
+    files: Dict[str, str] = {}
+    aicont = ""
+    while True:
+        params = {
+            "action": "query",
+            "list": "allimages",
+            "ailimit": "500",
+            "format": "json",
+        }
+        if aicont:
+            params["aicontinue"] = aicont
+        url = f"{inst.api_url}?{urllib.parse.urlencode(params)}"
+        req = urllib.request.Request(url, headers={"User-Agent": inst.user_agent})
+        with inst.opener.open(req, timeout=45) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for im in data.get("query", {}).get("allimages", []):
+            name = im.get("name", "")
+            im_url = im.get("url", "")
+            if name and im_url:
+                files[name] = im_url
+        aicont = data.get("continue", {}).get("aicontinue", "")
+        if not aicont:
+            break
+    return files
+
+
+def download_bytes(url: str, user_agent: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": user_agent})
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        return resp.read()
+
+
+def main():
+    dry_run = "--dry-run" in sys.argv
+    client = MediaWikiClient(dual_sync=True)
+    if not client.login():
+        print("[!] Échec d'authentification MediaWiki.")
+        sys.exit(1)
+
+    loc_imgs = get_all_images(client.local)
+    fan_imgs = get_all_images(client.fandom)
+
+    print(f"Fichiers recensés — Local : {len(loc_imgs)} | Fandom : {len(fan_imgs)}")
+
+    missing_on_fandom = sorted(set(loc_imgs.keys()) - set(fan_imgs.keys()))
+    missing_on_local = sorted(
+        f for f in (set(fan_imgs.keys()) - set(loc_imgs.keys()))
+        if not f.startswith(FANDOM_SYSTEM_PREFIXES) and f not in FANDOM_SYSTEM_FILES
+    )
+
+    print(f"Manquants sur Fandom : {len(missing_on_fandom)}")
+    print(f"Manquants sur Local  : {len(missing_on_local)}")
+
+    errors = 0
+
+    for fname in missing_on_fandom:
+        src_url = loc_imgs[fname]
+        print(f"-> [Local -> Fandom] {fname}")
+        if dry_run:
+            continue
+        try:
+            img_bytes = download_bytes(src_url, client.local.user_agent)
+            ok = client.fandom.upload_file(fname, img_bytes, comment="Synchronisation photo depuis Wiki local")
+            if not ok:
+                errors += 1
+        except Exception as e:
+            print(f"  [Erreur] {fname} : {e}")
+            errors += 1
+
+    for fname in missing_on_local:
+        src_url = fan_imgs[fname]
+        print(f"-> [Fandom -> Local] {fname}")
+        if dry_run:
+            continue
+        try:
+            img_bytes = download_bytes(src_url, client.fandom.user_agent)
+            ok = client.local.upload_file(fname, img_bytes, comment="Synchronisation photo depuis Fandom")
+            if not ok:
+                errors += 1
+        except Exception as e:
+            print(f"  [Erreur] {fname} : {e}")
+            errors += 1
+
+    if errors:
+        print(f"[!] Synchronisation terminée avec {errors} erreur(s).")
+        sys.exit(1)
+    print("✓ Synchronisation des photos terminée sans erreur.")
+
+
+if __name__ == "__main__":
+    main()
