@@ -195,15 +195,15 @@ def align_lyrics(lines, events, duration_s):
     empty_count = sum(1 for pl in parsed_lines if pl['is_empty'])
     mostly_double_spaced = empty_count > (len(parsed_lines) * 0.4)
 
-    # Reconstruct all lines including blank lines
-    synced_output = []
+    # Reconstruct all lines including blank lines (pas de <br /> juste avant une ligne vide ou en fin de bloc)
+    stanza_items = []
     ne_idx = 0
     prev_was_empty = False
 
     for pl in parsed_lines:
         if pl['is_empty']:
-            if not mostly_double_spaced and not prev_was_empty and len(synced_output) > 0:
-                synced_output.append('<br />')
+            if not mostly_double_spaced and not prev_was_empty and len(stanza_items) > 0:
+                stanza_items.append(None)
                 prev_was_empty = True
         else:
             prev_was_empty = False
@@ -216,33 +216,59 @@ def align_lyrics(lines, events, duration_s):
                     if word_sim(first_w, sw) > 0.6:
                         t_ms = ev['tStartMs'] + s.get('tOffsetMs', 0)
                         break
-            
+
             clean_text = pl['raw']
             time_tag = f'<span class="lrc-tag">{format_time(t_ms)}</span>'
-            synced_output.append(f'{time_tag} {clean_text}<br />')
+            stanza_items.append(f'{time_tag} {clean_text}')
             ne_idx += 1
+
+    while stanza_items and stanza_items[-1] is None:
+        stanza_items.pop()
+
+    synced_output = []
+    for i, item in enumerate(stanza_items):
+        if item is None:
+            synced_output.append('')
+        else:
+            next_is_line = (i + 1 < len(stanza_items) and stanza_items[i + 1] is not None)
+            synced_output.append(f'{item}<br />' if next_is_line else item)
 
     return synced_output, match_ratio
 
 def generate_fallback_synced_lines(raw_lines, duration_s=180):
     total_ms = duration_s * 1000 if duration_s else 180000
-    non_empty_indices = [i for i, l in enumerate(raw_lines) if l and l != '<br />' and '<span class="lrc-tag">' not in l]
-    n = len(non_empty_indices)
-    if n == 0:
-        return raw_lines, 1.0
+    items = []
+    for l in raw_lines:
+        s = re.sub(r'<br\s*/?>$', '', l.strip()).strip()
+        if not s:
+            if items and items[-1] is not None:
+                items.append(None)
+        else:
+            items.append(s)
+    while items and items[-1] is None:
+        items.pop()
+
+    non_empty_count = sum(1 for x in items if x is not None and '<span class="lrc-tag">' not in x)
+    if non_empty_count == 0:
+        return [x if x is not None else '' for x in items], 1.0
 
     synced = []
     ne_idx = 0
-    for l in raw_lines:
-        if not l or l == '<br />':
-            synced.append(l)
+    for i, l in enumerate(items):
+        if l is None:
+            synced.append('')
         else:
-            clean_l = re.sub(r'\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]', '', l).strip()
-            progress = ne_idx / max(1, n - 1)
-            t_ms = 5000 + int(progress * max(10000, total_ms - 15000))
-            time_tag = f'<span class="lrc-tag">{format_time(t_ms)}</span>'
-            synced.append(f'{time_tag} {clean_l}<br />')
-            ne_idx += 1
+            next_is_line = (i + 1 < len(items) and items[i + 1] is not None)
+            if '<span class="lrc-tag">' in l:
+                synced.append(f'{l}<br />' if next_is_line else l)
+            else:
+                clean_l = re.sub(r'\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]', '', l).strip()
+                progress = ne_idx / max(1, non_empty_count - 1)
+                t_ms = 5000 + int(progress * max(10000, total_ms - 15000))
+                time_tag = f'<span class="lrc-tag">{format_time(t_ms)}</span>'
+                line_str = f'{time_tag} {clean_l}'
+                synced.append(f'{line_str}<br />' if next_is_line else line_str)
+                ne_idx += 1
     return synced, 1.0
 
 def process_song(c, title, yt_id, dry_run=False, force=False):
