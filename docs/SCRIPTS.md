@@ -1,6 +1,6 @@
 # Guide des scripts de maintenance & Runbook d'exploitation
 
-Tous les scripts ci-dessous utilisent `userscripts/client.py` (verrouillage optimiste `basetimestamp`/`starttimestamp`, vérification de révision/SHA1, fusion en cas de conflit, et purge automatique `action=purge` avec `forcelinkupdate=1` sur le Wiki local pour invalider le cache statique `mod_rewrite`). Ils doivent être exécutés depuis la racine du projet.
+Tous les scripts ci-dessous utilisent `userscripts/client.py` (verrouillage optimiste `basetimestamp`/`starttimestamp`, vérification de révision/SHA1, fusion en cas de conflit, et purge automatique `action=purge` avec `forcelinkupdate=1` en User-Agent bureau et mobile sur le Wiki local pour invalider le cache statique `mod_rewrite`). Ils doivent être exécutés depuis la racine du projet.
 
 ---
 

@@ -661,6 +661,13 @@ class BaseWikiInstance:
             if not self.login():
                 return False
 
+        user_agents = [self.user_agent]
+        if self.name == "Local":
+            user_agents.append(
+                "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) "
+                "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
+            )
+
         all_ok = True
         for i in range(0, len(titles), 30):
             batch = titles[i : i + 30]
@@ -672,15 +679,16 @@ class BaseWikiInstance:
                 "format": "json"
             }).encode("utf-8")
 
-            req = urllib.request.Request(self.api_url, data=data, headers={"User-Agent": self.user_agent})
-            try:
-                with self.opener.open(req, timeout=30) as resp:
-                    res = json.loads(resp.read().decode("utf-8"))
-                    if "purge" not in res:
-                        all_ok = False
-            except Exception as e:
-                print(f"[{self.name}] Erreur purge : {e}")
-                all_ok = False
+            for ua in user_agents:
+                req = urllib.request.Request(self.api_url, data=data, headers={"User-Agent": ua})
+                try:
+                    with self.opener.open(req, timeout=30) as resp:
+                        res = json.loads(resp.read().decode("utf-8"))
+                        if "purge" not in res:
+                            all_ok = False
+                except Exception as e:
+                    print(f"[{self.name}] Erreur purge : {e}")
+                    all_ok = False
         return all_ok
 
 
