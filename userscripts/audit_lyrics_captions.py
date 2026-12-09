@@ -204,7 +204,7 @@ def _audit_one(item):
 
 def main():
     limit = 0
-    workers = 4
+    workers = 2
     for a in sys.argv[1:]:
         if a.startswith("--limit="):
             limit = int(a.split("=", 1)[1])
@@ -299,15 +299,27 @@ def main():
     mismatches.sort(key=lambda x: x["title"])
     placeholders_with_caps.sort(key=lambda x: x["title"])
 
+    checked_songs = sorted(
+        [r for r in results if r["status"] == "CHECKED"],
+        key=lambda x: min(x.get("match_ratio", 1.0), x.get("word_overlap", 1.0), x.get("len_ratio", 1.0)),
+    )
+    warnings_list = [
+        r for r in checked_songs
+        if r.get("match_ratio", 1.0) < 0.72 or r.get("word_overlap", 1.0) < 0.72 or r.get("len_ratio", 1.0) < 0.72
+    ]
+
     summary = {
         "total_with_video": len(songs),
-        "checked_real_lyrics": sum(1 for r in results if r["status"] == "CHECKED"),
+        "checked_real_lyrics": len(checked_songs),
         "no_fr_captions": sum(1 for r in results if str(r["status"]).startswith("NO_FR_CAPTIONS")),
         "errors_count": sum(1 for r in results if str(r["status"]).startswith(("YTDLP_ERR", "CAP_DL_ERR", "JSON_ERR"))),
         "captions_too_short": sum(1 for r in results if r["status"] == "CAPTIONS_TOO_SHORT"),
         "placeholders_with_captions": len(placeholders_with_caps),
         "mismatch_alerts": len(mismatches),
+        "warning_alerts": len(warnings_list),
         "mismatches": mismatches,
+        "warnings": warnings_list,
+        "checked_songs": checked_songs,
         "placeholders_with_caps_list": placeholders_with_caps,
         "errors_sample": errors_sample,
         "no_fr_sample": [r for r in results if str(r["status"]).startswith("NO_FR_CAPTIONS")][:20],
@@ -322,7 +334,7 @@ def main():
             {
                 k: v
                 for k, v in summary.items()
-                if k not in ("mismatches", "placeholders_with_caps_list", "errors_sample", "no_fr_sample")
+                if k not in ("mismatches", "warnings", "checked_songs", "placeholders_with_caps_list", "errors_sample", "no_fr_sample")
             },
             indent=2,
             ensure_ascii=False,

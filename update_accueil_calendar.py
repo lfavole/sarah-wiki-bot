@@ -557,6 +557,7 @@ def update_accueil():
 * [[Lenni-Kim]] (Duos ''Break Up...'' & ''Wolves'')
 * [[Annalisa]] (Collaboration franco-italienne ''Je me souviens de tout'')
 * [[Impar]] (Duo ''Avec elle (avec lui)'')
+* [[Livio Alidor]] (Pianiste sur ''Confidences'' & ''Viens avec moi'')
 
 </div>
 <div class="accueil-grid-col">

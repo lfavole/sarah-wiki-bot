@@ -479,6 +479,8 @@ class BaseWikiInstance:
                     print(f"[{self.name}] Erreur API lors de l'édition de {title}: {err}")
                     return False
 
+                if self.name == "Local":
+                    self.purge_cache([title])
                 return True
             except Exception as e:
                 rate_attempt += 1
@@ -536,6 +538,8 @@ class BaseWikiInstance:
                 if "error" in data:
                     print(f"[{self.name}] Erreur API lors de la suppression de {title}: {data['error']}")
                     return False
+                if self.name == "Local":
+                    self.purge_cache([title])
                 return True
         except Exception as e:
             print(f"[{self.name}] Exception lors de la suppression de {title}: {e}")
@@ -651,25 +655,33 @@ class BaseWikiInstance:
         return pages_dict
 
     def purge_cache(self, titles: list) -> bool:
+        if not titles:
+            return True
         if not self.csrf_token:
             if not self.login():
                 return False
 
-        titles_str = "|".join(titles)
-        data = urllib.parse.urlencode({
-            "action": "purge",
-            "titles": titles_str,
-            "format": "json"
-        }).encode("utf-8")
+        all_ok = True
+        for i in range(0, len(titles), 30):
+            batch = titles[i : i + 30]
+            titles_str = "|".join(batch)
+            data = urllib.parse.urlencode({
+                "action": "purge",
+                "titles": titles_str,
+                "forcelinkupdate": "1",
+                "format": "json"
+            }).encode("utf-8")
 
-        req = urllib.request.Request(self.api_url, data=data, headers={"User-Agent": self.user_agent})
-        try:
-            with self.opener.open(req, timeout=30) as resp:
-                res = json.loads(resp.read().decode("utf-8"))
-                return "purge" in res
-        except Exception as e:
-            print(f"[{self.name}] Erreur purge : {e}")
-            return False
+            req = urllib.request.Request(self.api_url, data=data, headers={"User-Agent": self.user_agent})
+            try:
+                with self.opener.open(req, timeout=30) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+                    if "purge" not in res:
+                        all_ok = False
+            except Exception as e:
+                print(f"[{self.name}] Erreur purge : {e}")
+                all_ok = False
+        return all_ok
 
 
 class MediaWikiClient:
