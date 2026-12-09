@@ -2,6 +2,11 @@ name: Audit Paroles vs Sous-titres YouTube (VPN WireGuard)
 
 on:
   workflow_dispatch:
+    inputs:
+      videos:
+        description: "IDs YouTube séparés par des virgules pour dump ciblé (vide = audit complet)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -59,7 +64,13 @@ jobs:
           FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
           WIKI_FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
           WIKI_FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
-        run: python3 userscripts/audit_lyrics_captions.py
+          TARGET_VIDEOS: ${{ inputs.videos }}
+        run: |
+          if [ -n "$TARGET_VIDEOS" ]; then
+            python3 userscripts/audit_lyrics_captions.py --dump-vids="$TARGET_VIDEOS"
+          else
+            python3 userscripts/audit_lyrics_captions.py
+          fi
 
       - name: Fermer et nettoyer le tunnel VPN WireGuard
         if: always()
@@ -71,7 +82,7 @@ jobs:
         run: |
           git config user.name "Agent Wiki Autonome"
           git config user.email "bot@github.com"
-          git add cache/lyrics_captions_audit.json
+          git add -f cache/lyrics_captions_audit.json cache/targeted_captions_dump.json 2>/dev/null || git add cache/lyrics_captions_audit.json
           git commit -m "Rapport audit paroles vs sous-titres YouTube [skip ci]" || exit 0
           git pull --rebase || true
           git push

@@ -202,14 +202,93 @@ def _audit_one(item):
     return idx, title, vid, entry, mismatch, None
 
 
+def dump_targeted_videos(vids_csv: str):
+    vids = [v.strip() for v in vids_csv.split(",") if v.strip()]
+    out = {}
+    for vid in vids:
+        url = f"https://www.youtube.com/watch?v={vid}"
+        cmd = [
+            "yt-dlp",
+            "--skip-download",
+            "--dump-single-json",
+            "--no-warnings",
+            "--ignore-no-formats-error",
+            "--no-playlist",
+            url,
+        ]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45)
+            if proc.returncode != 0 or not (proc.stdout or "").strip():
+                out[vid] = {"error": (proc.stderr or proc.stdout or "").strip()[-200:]}
+                continue
+            info = json.loads(proc.stdout)
+        except Exception as e:
+            out[vid] = {"error": str(e)}
+            continue
+
+        subs = info.get("subtitles") or {}
+        auto = info.get("automatic_captions") or {}
+        entry = {
+            "title": info.get("title"),
+            "duration": info.get("duration"),
+            "description": info.get("description") or "",
+            "sub_langs": sorted(k for k in subs.keys() if k != "live_chat"),
+            "auto_orig_langs": sorted(
+                k for k, tracks in auto.items()
+                if k.endswith("-orig") or (_pick_json3_url(tracks) and "tlang=" not in (_pick_json3_url(tracks) or ""))
+            ),
+            "tracks": {},
+        }
+        # Collect manual fr/en and native auto tracks (fr-orig, fr, en-orig, etc.)
+        candidates = []
+        for l in ("fr", "fr-FR", "fr-orig", "en", "en-orig"):
+            if l in subs:
+                candidates.append((f"manual:{l}", subs[l]))
+        for l in ("fr-orig", "fr", "fr-FR", "en-orig", "en"):
+            if l in auto:
+                candidates.append((f"auto:{l}", auto[l]))
+        for label, tracks in candidates:
+            j3 = _pick_json3_url(tracks)
+            if not j3:
+                continue
+            if label.startswith("auto:") and "tlang=" in j3:
+                continue
+            try:
+                data = _download_json3(j3)
+                evs = data.get("events", [])
+                lines = []
+                for ev in evs:
+                    txt = "".join(s.get("utf8", "") for s in ev.get("segs", [])).strip()
+                    if txt:
+                        lines.append({"tStartMs": ev.get("tStartMs", 0), "text": txt})
+                entry["tracks"][label] = lines
+            except Exception as e:
+                entry["tracks"][label] = {"error": str(e)}
+        out[vid] = entry
+        print(f"  [DUMP] {vid} ({entry['title']}): dur={entry['duration']}s, tracks={list(entry['tracks'].keys())}")
+
+    os.makedirs("cache", exist_ok=True)
+    with open("cache/targeted_captions_dump.json", "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=2)
+    print("Dump enregistré dans cache/targeted_captions_dump.json")
+
+
 def main():
     limit = 0
     workers = 2
+    dump_vids = ""
     for a in sys.argv[1:]:
         if a.startswith("--limit="):
             limit = int(a.split("=", 1)[1])
         elif a.startswith("--workers="):
             workers = max(1, int(a.split("=", 1)[1]))
+        elif a.startswith("--dump-vids="):
+            dump_vids = a.split("=", 1)[1].strip()
+
+    if dump_vids:
+        print(f"Dump ciblé sur {dump_vids}...")
+        dump_targeted_videos(dump_vids)
+        return
 
     client = MediaWikiClient(dual_sync=False)
     canon_vids = {}
