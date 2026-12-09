@@ -2,6 +2,7 @@
 
 L'historique détaillé de chaque intervention est conservé dans `docs/taches/` :
 
+- [2026-12-09 — Paroles Disney officielles, audit/corrections paroles & LRC, page Livio Alidor & purge auto cache mod_rewrite](taches/2026-12-09-tache.md)
 - [2026-12-08 — Conformité Wikipédia, VPN photos Fandom, normalisation Reprise/calendrier, contrastes, mobile, bannières d'homonymie & audit paroles](taches/2026-12-08-tache.md)
 - [2026-12-07 — Standardisation Infobox (Issue #2), mises à jour factuelles 2015/2026 et correctifs Agent IA](taches/2026-12-07-tache.md)
 - [2026-12-06 — Réparation complète post-régressions, séparation audio/vidéo et nettoyage intégral](taches/2026-12-06-tache.md)

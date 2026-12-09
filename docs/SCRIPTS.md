@@ -1,6 +1,6 @@
 # Guide des scripts de maintenance & Runbook d'exploitation
 
-Tous les scripts ci-dessous utilisent `userscripts/client.py` (verrouillage optimiste `basetimestamp`/`starttimestamp`, vérification de révision/SHA1 et fusion en cas de conflit). Ils doivent être exécutés depuis la racine du projet.
+Tous les scripts ci-dessous utilisent `userscripts/client.py` (verrouillage optimiste `basetimestamp`/`starttimestamp`, vérification de révision/SHA1, fusion en cas de conflit, et purge automatique `action=purge` avec `forcelinkupdate=1` sur le Wiki local pour invalider le cache statique `mod_rewrite`). Ils doivent être exécutés depuis la racine du projet.
 
 ---
 
@@ -56,7 +56,7 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 - Normalise tous les blocs `<div class="sarah-lyrics">` sur les deux wikis : supprime les lignes vides et `<br />` en début/fin ou avant un saut de strophe, et insère une ligne vide autour du refrain dans les textes compacts (`--dry-run`, `--offset=N`, `--limit=N`).
 
 ### `userscripts/audit_lyrics_captions.py`
-- Audite en parallèle (`yt-dlp --dump-single-json`) la cohérence entre les paroles du wiki et les sous-titres YouTube (manuels ou automatiques) et enregistre le rapport dans `cache/lyrics_captions_audit.json`.
+- Audite en parallèle (`yt-dlp --dump-single-json`) la cohérence entre les paroles du wiki et les sous-titres YouTube (manuels ou automatiques) et enregistre `mismatches`, `warnings` (`< 0.72`) et `checked_songs` dans `cache/lyrics_captions_audit.json` (mode `--dump-vids=ID1,ID2` disponible pour extraction ciblée via `.github/workflows/audit_lyrics_vpn.yml`).
 
 ### `userscripts/sync_photos.py`
 - Compare les fichiers (`ns=6`) présents sur le Wiki local et Fandom et téléverse les images manquantes vers Fandom avec gestion des en-têtes `Referer`/`Accept` et doublons insensibles à la casse (à exécuter sous VPN via `.github/workflows/sync_photos_vpn.yml`).
