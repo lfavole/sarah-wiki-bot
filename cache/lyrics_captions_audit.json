@@ -1,12 +1,37 @@
 {
   "total_with_video": 272,
-  "checked_real_lyrics": 63,
-  "no_fr_captions": 153,
+  "checked_real_lyrics": 96,
+  "no_fr_captions": 69,
   "errors_count": 0,
   "captions_too_short": 0,
-  "placeholders_with_captions": 56,
-  "mismatch_alerts": 1,
+  "placeholders_with_captions": 107,
+  "mismatch_alerts": 3,
+  "warning_alerts": 24,
   "mismatches": [
+    {
+      "title": "APT. (French Version)",
+      "vid": "AL-H9uyKnEQ",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.489,
+      "word_overlap": 0.466,
+      "len_ratio": 1.35,
+      "wiki_words": 324,
+      "cap_words": 240,
+      "cap_sample": "Un / [Musique] / pas ah. Ah pas terre pat. Ah pas ter / pas ah. Tu m'embrasses juste là par / téléphone mais moi je veux t'embrasser"
+    },
+    {
+      "title": "Formidable (Stromae Cover)",
+      "vid": "uP6Z9MWH-tg",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.642,
+      "word_overlap": 0.46,
+      "len_ratio": 2.845,
+      "wiki_words": 276,
+      "cap_words": 97,
+      "cap_sample": "comme ça c'est régl et au aussi en / vousvez à 167 ans il a vous rés / formidable / formidable tu étais formidable j'étais / formidable"
+    },
     {
       "title": "Loyal (Toi et moi)",
       "vid": "r-56FTTpiHc",
@@ -20,13 +45,1793 @@
       "cap_sample": "There is something on my mind something / you / [Musique] / [Musique] / should ma. Dis-moi que ce n'est pas un"
     }
   ],
+  "warnings": [
+    {
+      "title": "Loyal (Toi et moi)",
+      "vid": "r-56FTTpiHc",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.417,
+      "word_overlap": 0.528,
+      "len_ratio": 1.853,
+      "wiki_words": 265,
+      "cap_words": 143,
+      "cap_sample": "There is something on my mind something / you / [Musique] / [Musique] / should ma. Dis-moi que ce n'est pas un"
+    },
+    {
+      "title": "Formidable (Stromae Cover)",
+      "vid": "uP6Z9MWH-tg",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.642,
+      "word_overlap": 0.46,
+      "len_ratio": 2.845,
+      "wiki_words": 276,
+      "cap_words": 97,
+      "cap_sample": "comme ça c'est régl et au aussi en / vousvez à 167 ans il a vous rés / formidable / formidable tu étais formidable j'étais / formidable"
+    },
+    {
+      "title": "APT. (French Version)",
+      "vid": "AL-H9uyKnEQ",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.489,
+      "word_overlap": 0.466,
+      "len_ratio": 1.35,
+      "wiki_words": 324,
+      "cap_words": 240,
+      "cap_sample": "Un / [Musique] / pas ah. Ah pas terre pat. Ah pas ter / pas ah. Tu m'embrasses juste là par / téléphone mais moi je veux t'embrasser"
+    },
+    {
+      "title": "Parce qu'on vient de loin",
+      "vid": "37GU4bCjhGI",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.914,
+      "len_ratio": 0.479,
+      "wiki_words": 116,
+      "cap_words": 242,
+      "cap_sample": "[musique] / Nous sommes nos propres pères. / Si jeunes et pourtant si vieux, ça / [musique] me fait penser / tu sais."
+    },
+    {
+      "title": "This Is Me (Je suis moi) (French Version)",
+      "vid": "LbL_V8Ztv2c",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.5,
+      "word_overlap": 0.653,
+      "len_ratio": 2.012,
+      "wiki_words": 326,
+      "cap_words": 162,
+      "cap_sample": "[Musique] / je ne me sens si bien dans le noir il / veut me cacher les blessures ils ne / veulent pas les voir / ils m'ont appris à voir once de la zone"
+    },
+    {
+      "title": "Loin de toi",
+      "vid": "eorLPv_7zGU",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.523,
+      "word_overlap": 0.582,
+      "len_ratio": 1.426,
+      "wiki_words": 194,
+      "cap_words": 136,
+      "cap_sample": "1 / [Musique] / on / seul dans ses rues plus rien ne m'avait / vraiment"
+    },
+    {
+      "title": "Je me souviens de tout (feat. Annalisa)",
+      "vid": "L9-2-JnC8GU",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.592,
+      "word_overlap": 0.535,
+      "len_ratio": 1.576,
+      "wiki_words": 301,
+      "cap_words": 191,
+      "cap_sample": "[Musique] / j'aimerais juste pour avouer tout ce que / je n'ai pas humain / qu'ils achètent / j'suis trop de poids tendance à notre"
+    },
+    {
+      "title": "Puisque tu pars",
+      "vid": "VtQicTJe9hk",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.541,
+      "word_overlap": 0.814,
+      "len_ratio": 1.859,
+      "wiki_words": 355,
+      "cap_words": 191,
+      "cap_sample": "Puisque l'ombre gagne, / puisqu'il [musique] n'est pas de / montagne / au-delà des fonds [musique] plus hautes / que les marches de l'li [musique]"
+    },
+    {
+      "title": "Unstoppable (French Version)",
+      "vid": "_QD3t_pMBuE",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.565,
+      "word_overlap": 0.757,
+      "len_ratio": 2.074,
+      "wiki_words": 338,
+      "cap_words": 163,
+      "cap_sample": "[Musique] / sourire si ce qu'il faut faire pour se / cacher tous ces maux qui peuvent abîmer / et je le ferai / je vais te dire ce que tu veux"
+    },
+    {
+      "title": "Comme une évidence",
+      "vid": "Xfsxlxq5fKI",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.584,
+      "word_overlap": 0.891,
+      "len_ratio": 1.182,
+      "wiki_words": 358,
+      "cap_words": 303,
+      "cap_sample": "[Musique] / cela faisait bien longtemps que je / n'étais / résolu je n'espéé plus temp ce qui / m'avait tant"
+    },
+    {
+      "title": "L'Amour brille sous les étoiles (Le Roi Lion)",
+      "vid": "BLTiJ8kL_gY",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.75,
+      "word_overlap": 0.586,
+      "len_ratio": 0.952,
+      "wiki_words": 157,
+      "cap_words": 165,
+      "cap_sample": "[Musique] / c'est terrible c'est affreux il se / manque de tout l'amour ça mais ne nous / ont pas / fripouille eux ils nous jettent tous les"
+    },
+    {
+      "title": "Savage Love (French Version)",
+      "vid": "y_uU340Zyls",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.614,
+      "word_overlap": 0.702,
+      "len_ratio": 1.307,
+      "wiki_words": 302,
+      "cap_words": 231,
+      "cap_sample": "[Musique] / non / si je me rêvais il sans toi je ne / saurais pas quoi faire avant toi je / pensais pouvoir et essayer matière"
+    },
+    {
+      "title": "Say You Won't Let Go (French Version)",
+      "vid": "UlTY8R0Cakc",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.886,
+      "word_overlap": 0.636,
+      "len_ratio": 1.25,
+      "wiki_words": 280,
+      "cap_words": 224,
+      "cap_sample": "à / à / 1 / 1 / je t'ai vu dans le noir tupin"
+    },
+    {
+      "title": "Mad World (French Version)",
+      "vid": "sLsHWJYTDnI",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.75,
+      "word_overlap": 0.647,
+      "len_ratio": 1.237,
+      "wiki_words": 167,
+      "cap_words": 135,
+      "cap_sample": "bon / [Musique] / autant de mois des visages famille et / tes rues vie / des cars et puis c"
+    },
+    {
+      "title": "On va s'aimer",
+      "vid": "MLu7js3nSe4",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.654,
+      "word_overlap": 0.783,
+      "len_ratio": 1.682,
+      "wiki_words": 323,
+      "cap_words": 192,
+      "cap_sample": "[Musique] / on va s'aimer / a touché le ciel se séparer / un vrai / noël se retrouver comme les hirondelles"
+    },
+    {
+      "title": "À la faveur de l'automne",
+      "vid": "MKq6DycH2SE",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.659,
+      "word_overlap": 0.717,
+      "len_ratio": 0.822,
+      "wiki_words": 152,
+      "cap_words": 185,
+      "cap_sample": "[Musique] / passer devant la fenêtre jequettete les / c'estelé à la fin de / l'automne / poster devant la fenêtre je regrette de"
+    },
+    {
+      "title": "Ça va aller",
+      "vid": "ICx9J5e8u6U",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.95,
+      "len_ratio": 0.665,
+      "wiki_words": 220,
+      "cap_words": 331,
+      "cap_sample": "[chant] / Ce [musique] soir, je mets un sourire / comme on porterait un beau manteau. / J'ai pas [musique] grand-chose à dire, / juste assez pour cacher ce qu'il faut."
+    },
+    {
+      "title": "Tu parles",
+      "vid": "K2hde6LONyM",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.692,
+      "word_overlap": 0.669,
+      "len_ratio": 1.809,
+      "wiki_words": 293,
+      "cap_words": 162,
+      "cap_sample": "[Musique] / tous / j'ai passé trop de temps vos lois le / père s'est trop souvent j'ai voulu / et je me suis sentie gg temps"
+    },
+    {
+      "title": "Dans la vie",
+      "vid": "Ab2eaOygt68",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.889,
+      "word_overlap": 0.673,
+      "len_ratio": 1.494,
+      "wiki_words": 263,
+      "cap_words": 176,
+      "cap_sample": "[Musique] / j'y ai cru j'en ai même rêver / je n'ai pas voulu me rêvais j'ai d'abord / écouter tout ce qu'on me disait mais / quelques choses en main me guider je me"
+    },
+    {
+      "title": "Girls Like You (French Version)",
+      "vid": "nXupaZbaams",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.68,
+      "word_overlap": 0.743,
+      "len_ratio": 1.423,
+      "wiki_words": 303,
+      "cap_words": 213,
+      "cap_sample": "[Musique] / on a passé un jour ensemble je veux plus / que ça et toulouse 15 tu t'en ailles / j'ai pris ma main va essayer de se / parler"
+    },
+    {
+      "title": "La force d'y croire",
+      "vid": "FQgaO7XWXhY",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.692,
+      "word_overlap": 0.802,
+      "len_ratio": 1.179,
+      "wiki_words": 323,
+      "cap_words": 274,
+      "cap_sample": "[Musique] / il disent qu'on ne fait pas ce que l'on / veut et qu'il ne faut faire que ce que / l'on veut dis à quoi ça / sert je ne veux pas me dire un jour"
+    },
+    {
+      "title": "C'est écrit",
+      "vid": "BVpet7JZFw0",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.696,
+      "word_overlap": 0.862,
+      "len_ratio": 1.251,
+      "wiki_words": 269,
+      "cap_words": 215,
+      "cap_sample": "Elle te fera changer [musique][chant] / la course des nuages. / Balayer [musique] / tes projets, vieillir bien avant l'âge. / [musique]"
+    },
+    {
+      "title": "Aïcha",
+      "vid": "g1jtFD5kN8c",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.784,
+      "word_overlap": 0.7,
+      "len_ratio": 0.969,
+      "wiki_words": 190,
+      "cap_words": 196,
+      "cap_sample": "[Musique] / comme si je n'existais pas / elle est passée à côté de / moi sans un regard reine de / sabat j'ai dit prend tout pour"
+    },
+    {
+      "title": "Tout ça pour ça",
+      "vid": "RjQBS14vaPw",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.741,
+      "word_overlap": 0.716,
+      "len_ratio": 1.539,
+      "wiki_words": 257,
+      "cap_words": 167,
+      "cap_sample": "tu as vraiment m'a dit si mauvais / balançant même jour voyaient déjà je / recherchais mais je ne trouve pas ce qui / a bien pu mentir et chez toi disait / j'aurai tout oublié"
+    }
+  ],
+  "checked_songs": [
+    {
+      "title": "Loyal (Toi et moi)",
+      "vid": "r-56FTTpiHc",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.417,
+      "word_overlap": 0.528,
+      "len_ratio": 1.853,
+      "wiki_words": 265,
+      "cap_words": 143,
+      "cap_sample": "There is something on my mind something / you / [Musique] / [Musique] / should ma. Dis-moi que ce n'est pas un"
+    },
+    {
+      "title": "Formidable (Stromae Cover)",
+      "vid": "uP6Z9MWH-tg",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.642,
+      "word_overlap": 0.46,
+      "len_ratio": 2.845,
+      "wiki_words": 276,
+      "cap_words": 97,
+      "cap_sample": "comme ça c'est régl et au aussi en / vousvez à 167 ans il a vous rés / formidable / formidable tu étais formidable j'étais / formidable"
+    },
+    {
+      "title": "APT. (French Version)",
+      "vid": "AL-H9uyKnEQ",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.489,
+      "word_overlap": 0.466,
+      "len_ratio": 1.35,
+      "wiki_words": 324,
+      "cap_words": 240,
+      "cap_sample": "Un / [Musique] / pas ah. Ah pas terre pat. Ah pas ter / pas ah. Tu m'embrasses juste là par / téléphone mais moi je veux t'embrasser"
+    },
+    {
+      "title": "Parce qu'on vient de loin",
+      "vid": "37GU4bCjhGI",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.914,
+      "len_ratio": 0.479,
+      "wiki_words": 116,
+      "cap_words": 242,
+      "cap_sample": "[musique] / Nous sommes nos propres pères. / Si jeunes et pourtant si vieux, ça / [musique] me fait penser / tu sais."
+    },
+    {
+      "title": "This Is Me (Je suis moi) (French Version)",
+      "vid": "LbL_V8Ztv2c",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.5,
+      "word_overlap": 0.653,
+      "len_ratio": 2.012,
+      "wiki_words": 326,
+      "cap_words": 162,
+      "cap_sample": "[Musique] / je ne me sens si bien dans le noir il / veut me cacher les blessures ils ne / veulent pas les voir / ils m'ont appris à voir once de la zone"
+    },
+    {
+      "title": "Loin de toi",
+      "vid": "eorLPv_7zGU",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.523,
+      "word_overlap": 0.582,
+      "len_ratio": 1.426,
+      "wiki_words": 194,
+      "cap_words": 136,
+      "cap_sample": "1 / [Musique] / on / seul dans ses rues plus rien ne m'avait / vraiment"
+    },
+    {
+      "title": "Je me souviens de tout (feat. Annalisa)",
+      "vid": "L9-2-JnC8GU",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.592,
+      "word_overlap": 0.535,
+      "len_ratio": 1.576,
+      "wiki_words": 301,
+      "cap_words": 191,
+      "cap_sample": "[Musique] / j'aimerais juste pour avouer tout ce que / je n'ai pas humain / qu'ils achètent / j'suis trop de poids tendance à notre"
+    },
+    {
+      "title": "Puisque tu pars",
+      "vid": "VtQicTJe9hk",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.541,
+      "word_overlap": 0.814,
+      "len_ratio": 1.859,
+      "wiki_words": 355,
+      "cap_words": 191,
+      "cap_sample": "Puisque l'ombre gagne, / puisqu'il [musique] n'est pas de / montagne / au-delà des fonds [musique] plus hautes / que les marches de l'li [musique]"
+    },
+    {
+      "title": "Unstoppable (French Version)",
+      "vid": "_QD3t_pMBuE",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.565,
+      "word_overlap": 0.757,
+      "len_ratio": 2.074,
+      "wiki_words": 338,
+      "cap_words": 163,
+      "cap_sample": "[Musique] / sourire si ce qu'il faut faire pour se / cacher tous ces maux qui peuvent abîmer / et je le ferai / je vais te dire ce que tu veux"
+    },
+    {
+      "title": "Comme une évidence",
+      "vid": "Xfsxlxq5fKI",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.584,
+      "word_overlap": 0.891,
+      "len_ratio": 1.182,
+      "wiki_words": 358,
+      "cap_words": 303,
+      "cap_sample": "[Musique] / cela faisait bien longtemps que je / n'étais / résolu je n'espéé plus temp ce qui / m'avait tant"
+    },
+    {
+      "title": "L'Amour brille sous les étoiles (Le Roi Lion)",
+      "vid": "BLTiJ8kL_gY",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.75,
+      "word_overlap": 0.586,
+      "len_ratio": 0.952,
+      "wiki_words": 157,
+      "cap_words": 165,
+      "cap_sample": "[Musique] / c'est terrible c'est affreux il se / manque de tout l'amour ça mais ne nous / ont pas / fripouille eux ils nous jettent tous les"
+    },
+    {
+      "title": "Savage Love (French Version)",
+      "vid": "y_uU340Zyls",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.614,
+      "word_overlap": 0.702,
+      "len_ratio": 1.307,
+      "wiki_words": 302,
+      "cap_words": 231,
+      "cap_sample": "[Musique] / non / si je me rêvais il sans toi je ne / saurais pas quoi faire avant toi je / pensais pouvoir et essayer matière"
+    },
+    {
+      "title": "Say You Won't Let Go (French Version)",
+      "vid": "UlTY8R0Cakc",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.886,
+      "word_overlap": 0.636,
+      "len_ratio": 1.25,
+      "wiki_words": 280,
+      "cap_words": 224,
+      "cap_sample": "à / à / 1 / 1 / je t'ai vu dans le noir tupin"
+    },
+    {
+      "title": "Mad World (French Version)",
+      "vid": "sLsHWJYTDnI",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.75,
+      "word_overlap": 0.647,
+      "len_ratio": 1.237,
+      "wiki_words": 167,
+      "cap_words": 135,
+      "cap_sample": "bon / [Musique] / autant de mois des visages famille et / tes rues vie / des cars et puis c"
+    },
+    {
+      "title": "On va s'aimer",
+      "vid": "MLu7js3nSe4",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.654,
+      "word_overlap": 0.783,
+      "len_ratio": 1.682,
+      "wiki_words": 323,
+      "cap_words": 192,
+      "cap_sample": "[Musique] / on va s'aimer / a touché le ciel se séparer / un vrai / noël se retrouver comme les hirondelles"
+    },
+    {
+      "title": "À la faveur de l'automne",
+      "vid": "MKq6DycH2SE",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.659,
+      "word_overlap": 0.717,
+      "len_ratio": 0.822,
+      "wiki_words": 152,
+      "cap_words": 185,
+      "cap_sample": "[Musique] / passer devant la fenêtre jequettete les / c'estelé à la fin de / l'automne / poster devant la fenêtre je regrette de"
+    },
+    {
+      "title": "Ça va aller",
+      "vid": "ICx9J5e8u6U",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.95,
+      "len_ratio": 0.665,
+      "wiki_words": 220,
+      "cap_words": 331,
+      "cap_sample": "[chant] / Ce [musique] soir, je mets un sourire / comme on porterait un beau manteau. / J'ai pas [musique] grand-chose à dire, / juste assez pour cacher ce qu'il faut."
+    },
+    {
+      "title": "Tu parles",
+      "vid": "K2hde6LONyM",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.692,
+      "word_overlap": 0.669,
+      "len_ratio": 1.809,
+      "wiki_words": 293,
+      "cap_words": 162,
+      "cap_sample": "[Musique] / tous / j'ai passé trop de temps vos lois le / père s'est trop souvent j'ai voulu / et je me suis sentie gg temps"
+    },
+    {
+      "title": "Dans la vie",
+      "vid": "Ab2eaOygt68",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.889,
+      "word_overlap": 0.673,
+      "len_ratio": 1.494,
+      "wiki_words": 263,
+      "cap_words": 176,
+      "cap_sample": "[Musique] / j'y ai cru j'en ai même rêver / je n'ai pas voulu me rêvais j'ai d'abord / écouter tout ce qu'on me disait mais / quelques choses en main me guider je me"
+    },
+    {
+      "title": "Girls Like You (French Version)",
+      "vid": "nXupaZbaams",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.68,
+      "word_overlap": 0.743,
+      "len_ratio": 1.423,
+      "wiki_words": 303,
+      "cap_words": 213,
+      "cap_sample": "[Musique] / on a passé un jour ensemble je veux plus / que ça et toulouse 15 tu t'en ailles / j'ai pris ma main va essayer de se / parler"
+    },
+    {
+      "title": "La force d'y croire",
+      "vid": "FQgaO7XWXhY",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.692,
+      "word_overlap": 0.802,
+      "len_ratio": 1.179,
+      "wiki_words": 323,
+      "cap_words": 274,
+      "cap_sample": "[Musique] / il disent qu'on ne fait pas ce que l'on / veut et qu'il ne faut faire que ce que / l'on veut dis à quoi ça / sert je ne veux pas me dire un jour"
+    },
+    {
+      "title": "C'est écrit",
+      "vid": "BVpet7JZFw0",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.696,
+      "word_overlap": 0.862,
+      "len_ratio": 1.251,
+      "wiki_words": 269,
+      "cap_words": 215,
+      "cap_sample": "Elle te fera changer [musique][chant] / la course des nuages. / Balayer [musique] / tes projets, vieillir bien avant l'âge. / [musique]"
+    },
+    {
+      "title": "Aïcha",
+      "vid": "g1jtFD5kN8c",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.784,
+      "word_overlap": 0.7,
+      "len_ratio": 0.969,
+      "wiki_words": 190,
+      "cap_words": 196,
+      "cap_sample": "[Musique] / comme si je n'existais pas / elle est passée à côté de / moi sans un regard reine de / sabat j'ai dit prend tout pour"
+    },
+    {
+      "title": "Tout ça pour ça",
+      "vid": "RjQBS14vaPw",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.741,
+      "word_overlap": 0.716,
+      "len_ratio": 1.539,
+      "wiki_words": 257,
+      "cap_words": 167,
+      "cap_sample": "tu as vraiment m'a dit si mauvais / balançant même jour voyaient déjà je / recherchais mais je ne trouve pas ce qui / a bien pu mentir et chez toi disait / j'aurai tout oublié"
+    },
+    {
+      "title": "Dusk Till Dawn (French Version)",
+      "vid": "IENKntbmFi4",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.732,
+      "word_overlap": 0.756,
+      "len_ratio": 1.409,
+      "wiki_words": 348,
+      "cap_words": 247,
+      "cap_sample": "en / [Musique] / j'te pâtre indépendante je n'essaie pas / d'être coup / je veux juste être vivant sans me perdre"
+    },
+    {
+      "title": "For You (French Version)",
+      "vid": "mmBe6zYoUHo",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.786,
+      "word_overlap": 0.749,
+      "len_ratio": 1.269,
+      "wiki_words": 255,
+      "cap_words": 201,
+      "cap_sample": "[Musique] / e / et / et / dans tes yeux je revis celui-ci vaut de"
+    },
+    {
+      "title": "You Broke Me First (French Version)",
+      "vid": "PMmcDjafyQE",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.881,
+      "word_overlap": 0.765,
+      "len_ratio": 1.196,
+      "wiki_words": 293,
+      "cap_words": 245,
+      "cap_sample": "peut-être que tu n'aime pas parler de / tes sentiments / oui mais tu aurais dû me dire qui tu / pensais vraiment que tu métrobus cette / soirée autres ça je l'entends quand elle"
+    },
+    {
+      "title": "Lonely (French Version)",
+      "vid": "lZjMizdkVrY",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.824,
+      "word_overlap": 0.778,
+      "len_ratio": 1.034,
+      "wiki_words": 180,
+      "cap_words": 174,
+      "cap_sample": "oh / tout le monde connaît mon prénom ça me / fait une drôle d'impression / comme si dans le miroir s'était pas / vraiment je ne me reconnais pas"
+    },
+    {
+      "title": "Control (French Version)",
+      "vid": "X4ZVuU-gAB4",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.875,
+      "word_overlap": 0.784,
+      "len_ratio": 1.375,
+      "wiki_words": 231,
+      "cap_words": 168,
+      "cap_sample": "[Musique] / oh / tu es le matin je me réveille je me sens / un peu nerveux / j'essaie de contrôler ma peine et se"
+    },
+    {
+      "title": "Dans le noir",
+      "vid": "aEwH0I6ykfo",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.931,
+      "word_overlap": 0.948,
+      "len_ratio": 0.786,
+      "wiki_words": 173,
+      "cap_words": 220,
+      "cap_sample": "[musique] / Oh ah / Que reste-t-il encore de ? / [musique] / Je te crie mon amour tout bas."
+    },
+    {
+      "title": "Désenchantée",
+      "vid": "guncF7J-pfY",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.786,
+      "word_overlap": 0.963,
+      "len_ratio": 1.215,
+      "wiki_words": 243,
+      "cap_words": 200,
+      "cap_sample": "Nager [musique] / dans les eaux troubles, tu es lentement / tendre [grognement] / ici [chant][musique] / la fin."
+    },
+    {
+      "title": "Avec elle (avec lui)",
+      "vid": "i0wY5HBK0zU",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.882,
+      "word_overlap": 0.905,
+      "len_ratio": 0.787,
+      "wiki_words": 211,
+      "cap_words": 268,
+      "cap_sample": "[musique] / Je me dis [chant] / moi qu'il en faut du courage [musique] / après tout ça. [chant] / J'ai souvent voulu tourner la page"
+    },
+    {
+      "title": "Echo",
+      "vid": "AeW2Z69FRhs",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.905,
+      "len_ratio": 0.792,
+      "wiki_words": 285,
+      "cap_words": 360,
+      "cap_sample": "[musique] / [musique] / Parfois je ne sais [chant] / plus quoi faire / quand la nuit devient [chant] sombre,"
+    },
+    {
+      "title": "Arcade (French Version)",
+      "vid": "c3XiBoWtSmE",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.821,
+      "word_overlap": 0.793,
+      "len_ratio": 1.087,
+      "wiki_words": 174,
+      "cap_words": 160,
+      "cap_sample": "[Musique] / 1 / en / il ne reste plus qu'un coeur brisé / j'aurais pas encore ce qui est cassé"
+    },
+    {
+      "title": "Back to You (French Version)",
+      "vid": "Ih8Mx1LXMpg",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.8,
+      "word_overlap": 0.824,
+      "len_ratio": 1.246,
+      "wiki_words": 324,
+      "cap_words": 260,
+      "cap_sample": "et / je vais faire tes bras pensons que la / soirée vous raté face et laissons les / années noyer tout ce que je ressens pour / toi chaque fois que l'on tard je ressens"
+    },
+    {
+      "title": "L'Air du vent (Pocahontas)",
+      "vid": "vaV98JeL06I",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.811,
+      "word_overlap": 0.875,
+      "len_ratio": 0.866,
+      "wiki_words": 271,
+      "cap_words": 313,
+      "cap_sample": "Tu crois que la [chant] terre / t'appartient au temps entière ? / Pour toi, ce n'est qu'un tapis de / poussière. / Moi je sais que la pierre, [chant]"
+    },
+    {
+      "title": "Mistral Gagnant",
+      "vid": "u4nRbF5BwKU",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.973,
+      "word_overlap": 0.827,
+      "len_ratio": 1.033,
+      "wiki_words": 278,
+      "cap_words": 269,
+      "cap_sample": "[Musique] / on / ans / me soir sur un banc cinq minutes avec / toi regardez les gens tendent gens non"
+    },
+    {
+      "title": "2002 (French Version)",
+      "vid": "OVH9iagwqI8",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.909,
+      "word_overlap": 0.836,
+      "len_ratio": 1.226,
+      "wiki_words": 336,
+      "cap_words": 274,
+      "cap_sample": "je me souviendrai toujours quand tu m'a / embrassé le soleil ses contours parce / que ça s'est passé ça n'a jamais été / mieux que cet été en 2002 nous avions / juste 15 ans mais vivions comme des"
+    },
+    {
+      "title": "Libérée, délivrée (La Reine des Neiges)",
+      "vid": "3aXBl8Puy10",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.983,
+      "len_ratio": 0.836,
+      "wiki_words": 230,
+      "cap_words": 275,
+      "cap_sample": "[musique] / L'hiver s'installe [chant] / doucement dans la nuit, la [musique] / neige est reine à son tour. / Royaume de [chant] solitude,"
+    },
+    {
+      "title": "SOS d'un terrien en détresse",
+      "vid": "EnHQE-YkVGk",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.842,
+      "word_overlap": 0.858,
+      "len_ratio": 1.011,
+      "wiki_words": 183,
+      "cap_words": 181,
+      "cap_sample": "Pourquoi / je ? / Pourquoi je ? / [musique] / Pourquoi je ?"
+    },
+    {
+      "title": "Sous le ciel de Noël",
+      "vid": "TV-Xj13XRrk",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.966,
+      "len_ratio": 0.844,
+      "wiki_words": 119,
+      "cap_words": 141,
+      "cap_sample": "[musique] / Tente [musique] souvenir / de nous de / le ciel qui [musique] s'endort dans tes / yeux"
+    },
+    {
+      "title": "A Thousand Years (French Version)",
+      "vid": "n276hg0R_sY",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.845,
+      "len_ratio": 1.019,
+      "wiki_words": 161,
+      "cap_words": 158,
+      "cap_sample": "mon cœur se / tresse / colorer / comment être forte comment aimer quand / on craint de"
+    },
+    {
+      "title": "Viens avec moi",
+      "vid": "EGkGxMgv-fE",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.854,
+      "word_overlap": 0.915,
+      "len_ratio": 0.987,
+      "wiki_words": 235,
+      "cap_words": 238,
+      "cap_sample": "On m'a dit / ne t'en fais [musique] pas l'amour est / plus fort que ça. / Dans [musique] la vie / la seule voix réside au plus profond de"
+    },
+    {
+      "title": "Donne-moi le temps",
+      "vid": "bT_Z0yK5c1Q",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.857,
+      "word_overlap": 0.868,
+      "len_ratio": 1.164,
+      "wiki_words": 234,
+      "cap_words": 201,
+      "cap_sample": "[Musique] / tellement de gens veulent tellement être / aimé pour se donner peuent tout / abandonner tellement d'erreurs qu'on / pourrait s'éviter"
+    },
+    {
+      "title": "Il avait les mots",
+      "vid": "1ABt5vEOpVo",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.917,
+      "word_overlap": 0.861,
+      "len_ratio": 1.017,
+      "wiki_words": 296,
+      "cap_words": 291,
+      "cap_sample": "[Musique] / il était / vraiment plus iné que moi je suis tout / bêtement tombé dans ses bras par lui / j'ai"
+    },
+    {
+      "title": "Confidences",
+      "vid": "bm_4DdlM2bA",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.929,
+      "len_ratio": 0.867,
+      "wiki_words": 170,
+      "cap_words": 196,
+      "cap_sample": "[musique] / Ça fait plus de 10 ans [musique] que je / reprends les chansons des autres. / [chant] / Peut-être pour [musique] me cacher, ça"
+    },
+    {
+      "title": "Je tombe",
+      "vid": "928mXiO7gOc",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.873,
+      "word_overlap": 0.874,
+      "len_ratio": 1.051,
+      "wiki_words": 286,
+      "cap_words": 272,
+      "cap_sample": "[Musique] / pour tout le tort que l'on se fait / l'vitence sé gager je ne veux plus me / battre contre toi contre moi on se dit / du mal pour se blesser on trouve normal"
+    },
+    {
+      "title": "Réponds-moi",
+      "vid": "FmFNtVJYS3k",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.873,
+      "len_ratio": 0.982,
+      "wiki_words": 165,
+      "cap_words": 168,
+      "cap_sample": "[Musique] / dans mes nuits j'entends ta voix qui / semble m / Peeler ton souffle sur / moi comme pour me"
+    },
+    {
+      "title": "Les mots bleus",
+      "vid": "VzKQjS8yJcY",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.875,
+      "word_overlap": 0.95,
+      "len_ratio": 1.016,
+      "wiki_words": 262,
+      "cap_words": 258,
+      "cap_sample": "[musique] / Il est 6h [chant] au clocher de / l'église. Dans le [musique] square, les / fleurs poétisent. Une fille va sortir de / la mairie. [chant]"
+    },
+    {
+      "title": "Subeme la Radio (French Version)",
+      "vid": "30MR3Lkdf0s",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.904,
+      "word_overlap": 0.882,
+      "len_ratio": 1.0,
+      "wiki_words": 440,
+      "cap_words": 440,
+      "cap_sample": "Alleze la / [Musique] / radio ser-moi en / ver / allez la radio quand c'est ma chanson"
+    },
+    {
+      "title": "Juste un rêve",
+      "vid": "Wrkibn15gII",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.957,
+      "word_overlap": 0.884,
+      "len_ratio": 1.092,
+      "wiki_words": 319,
+      "cap_words": 292,
+      "cap_sample": "[Musique] / je pense à lui je pense à moi je pense à / nous et vers où on va j'ouvre mes yeux / et si ce n'était qu'un / rêve je laisse faire le temps même si ça"
+    },
+    {
+      "title": "Libère-moi",
+      "vid": "n2A1jRKceSM",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.972,
+      "word_overlap": 0.908,
+      "len_ratio": 0.885,
+      "wiki_words": 239,
+      "cap_words": 270,
+      "cap_sample": "[Musique] / tout ce que tu me donnes tout ce que / j'abandonne ces promesses faites bien / trop / tôt tout ce que tu me dis ton sourire"
+    },
+    {
+      "title": "Happier (French Version)",
+      "vid": "PWZl7HI1Brc",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.889,
+      "word_overlap": 0.924,
+      "len_ratio": 1.026,
+      "wiki_words": 238,
+      "cap_words": 232,
+      "cap_sample": "[Musique] / je marchais seul dans le parc / et je t'ai vu dans d'autres bras / on sait pas il vient moi / [Musique]"
+    },
+    {
+      "title": "Je t'aimais, je t'aime, je t'aimerai",
+      "vid": "8lHGP2hzKfQ",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.892,
+      "word_overlap": 0.933,
+      "len_ratio": 1.087,
+      "wiki_words": 224,
+      "cap_words": 206,
+      "cap_sample": "mon enfant nu sur les / galet le vent dans tes cheveux / défit comme un printemps sur mon / [Musique] / trajet un diamant tombé d'un"
+    },
+    {
+      "title": "M'en aller",
+      "vid": "Kyk-8_bXv8w",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.958,
+      "len_ratio": 0.893,
+      "wiki_words": 167,
+      "cap_words": 187,
+      "cap_sample": "dans ma tête j'ai des / images je pensais avoir tourné la page / je me sens comme / enfermé par ce passé qui me garde en / cage je veux oublierer"
+    },
+    {
+      "title": "J'envoie valser",
+      "vid": "u5WuJ6wFX2c",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.895,
+      "len_ratio": 0.994,
+      "wiki_words": 171,
+      "cap_words": 172,
+      "cap_sample": "[Musique] / J'envoie des kistan donne des bijoux / dans le coup c'est beau mais quand même / ce ne sont que des cailloux / des bières qui vous roulent roulent et"
+    },
+    {
+      "title": "Lose Control (French Version)",
+      "vid": "vTpt5SzStXU",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.899,
+      "len_ratio": 0.967,
+      "wiki_words": 296,
+      "cap_words": 306,
+      "cap_sample": "[Musique] / il y a une chose qui s'empare de moi non / je ne me reconnais / pas c'est comme si tous les murs se / refermer car ma porte le diable"
+    },
+    {
+      "title": "Tant qu'on le pourra",
+      "vid": "SV9uH0DOB5c",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.904,
+      "len_ratio": 1.059,
+      "wiki_words": 448,
+      "cap_words": 423,
+      "cap_sample": "[Musique] / tant de fois qu'on le pourra je tes bras / autour de moi je veux pouvoir en / profiter jusqu'à la fin de ma vie trop / de chens re ça mais bébé ne t'inquiète"
+    },
+    {
+      "title": "Tant qu'on le pourra (Version acoustique)",
+      "vid": "SV9uH0DOB5c",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.904,
+      "len_ratio": 1.059,
+      "wiki_words": 448,
+      "cap_words": 423,
+      "cap_sample": "[Musique] / tant de fois qu'on le pourra je tes bras / autour de moi je veux pouvoir en / profiter jusqu'à la fin de ma vie trop / de chens re ça mais bébé ne t'inquiète"
+    },
+    {
+      "title": "Aime-moi comme tu es (French Version)",
+      "vid": "FtFboemwgck",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.908,
+      "len_ratio": 0.968,
+      "wiki_words": 239,
+      "cap_words": 247,
+      "cap_sample": "[Musique] / mon soleil dans la nuit tu es la couleur / de ma voix le remède à ma vie la se à / qui vraiment je / crois sans savoir qu'un jour se serit"
+    },
+    {
+      "title": "Pleure",
+      "vid": "XHVldyczNZg",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.971,
+      "word_overlap": 0.913,
+      "len_ratio": 1.09,
+      "wiki_words": 218,
+      "cap_words": 200,
+      "cap_sample": "[Musique] / [Applaudissements] / pleur personne ne te voit personne ne / t'entendra et les murs ne se manqueront / pas"
+    },
+    {
+      "title": "Le Paradis blanc",
+      "vid": "ANB7u_wGjdg",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.932,
+      "word_overlap": 0.914,
+      "len_ratio": 0.953,
+      "wiki_words": 221,
+      "cap_words": 232,
+      "cap_sample": "Il [musique] y a tant de vagues et de / fumé / [musique] / qu'on n'arrive plus à distinguer / le plan [musique] du noir"
+    },
+    {
+      "title": "Sorry (French Version)",
+      "vid": "XyK0GqC1op0",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.917,
+      "len_ratio": 0.964,
+      "wiki_words": 266,
+      "cap_words": 276,
+      "cap_sample": "[Musique] / tu veux partir sans me laisser le temps / de tout / expliquer tu vois que je sais mais j'ai / vraiment du mal à"
+    },
+    {
+      "title": "Ceux qu'on était",
+      "vid": "Bw92RAAg1zI",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.956,
+      "word_overlap": 0.918,
+      "len_ratio": 1.077,
+      "wiki_words": 281,
+      "cap_words": 261,
+      "cap_sample": "[Musique] / je sais ce que tu vens / dire que c'est pas à cause de / moi mais tu es prêt à / partir et tout est rangé"
+    },
+    {
+      "title": "On ne change pas",
+      "vid": "TExv3PYznG4",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.964,
+      "word_overlap": 0.919,
+      "len_ratio": 0.922,
+      "wiki_words": 272,
+      "cap_words": 295,
+      "cap_sample": "[musique] / On ne change [musique] pas, / on met juste les [chant] costumes / d'autres sur [musique] soi. / On ne change [musique]"
+    },
+    {
+      "title": "Chaque pas",
+      "vid": "2EBYnAd5CDY",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.972,
+      "len_ratio": 0.921,
+      "wiki_words": 281,
+      "cap_words": 305,
+      "cap_sample": "J'ai tant cherché [musique] des / réponses, couru après des évidences dans / les regards et dans le bruit. / [musique] / Souvent, j'ai fui."
+    },
+    {
+      "title": "Je t'aime",
+      "vid": "jbnTJGMU8So",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.921,
+      "word_overlap": 0.959,
+      "len_ratio": 1.095,
+      "wiki_words": 241,
+      "cap_words": 220,
+      "cap_sample": "[musique] / [musique] / D'accord, [chant] il existait / d'autres façons de se quitter. [musique] / Quelques éclats [chant] de vert auraient"
+    },
+    {
+      "title": "Et si c'était lui",
+      "vid": "CrmncOpGIow",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.977,
+      "word_overlap": 0.922,
+      "len_ratio": 1.009,
+      "wiki_words": 231,
+      "cap_words": 229,
+      "cap_sample": "[Musique] / aujourd'hui mon cœur se troule est-ce / qu'un ange m'aurait touché j'ai senti / sur moi un / souffle mes"
+    },
+    {
+      "title": "Mon Essentiel",
+      "vid": "rAavmmF86Ww",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.922,
+      "len_ratio": 0.986,
+      "wiki_words": 218,
+      "cap_words": 221,
+      "cap_sample": "[Musique] / je sais ton / amour je sais l' ver sur mon corps / sentir son / coujour après jour j'ai remonté les"
+    },
+    {
+      "title": "Despacito (French Version)",
+      "vid": "Nf6UCfL_xCc",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.985,
+      "word_overlap": 0.925,
+      "len_ratio": 1.014,
+      "wiki_words": 494,
+      "cap_words": 487,
+      "cap_sample": "[Musique] / oui tu sais que je te regarde depuis un / moment je veux danser avec toi / maintenant / j'ai déjà remarqué comment tes yeux"
+    },
+    {
+      "title": "Some Say (French Version)",
+      "vid": "NWJVXJtKOzQ",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.925,
+      "word_overlap": 0.925,
+      "len_ratio": 1.197,
+      "wiki_words": 279,
+      "cap_words": 233,
+      "cap_sample": "[Musique] / je trouverai le temps et le meilleur / moment parce que je pense à toi je ne / sais pas faire autrement / tu sais que je te veux tu sais que je te"
+    },
+    {
+      "title": "Aller plus haut",
+      "vid": "_lhvWj4ZVdU",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.939,
+      "word_overlap": 0.927,
+      "len_ratio": 1.071,
+      "wiki_words": 151,
+      "cap_words": 141,
+      "cap_sample": "[Musique] / J'ai tant caché mes / différences sous tes héros des faux / semblants. J'ai cru que d'autres pas de / danseur me cacheraiit aux yeux des"
+    },
+    {
+      "title": "Brisé",
+      "vid": "o8HJ9LgPUcU",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.927,
+      "len_ratio": 1.035,
+      "wiki_words": 381,
+      "cap_words": 368,
+      "cap_sample": "[Musique] / ma / vie / et ma / vie. Encore une fois, j'ai dû"
+    },
+    {
+      "title": "X (Equis) (French Version)",
+      "vid": "VcnCmOZ7haA",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.961,
+      "word_overlap": 0.929,
+      "len_ratio": 0.983,
+      "wiki_words": 238,
+      "cap_words": 242,
+      "cap_sample": "ce jour-là j'ai vu j'ai senti ton / énergie depuis je sais que je te veux / dans ma vie / un connard / et quoi qu'on pourrait te dire la vérité"
+    },
+    {
+      "title": "It Ain't Me (French Version)",
+      "vid": "TVeNoC4yBpw",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.974,
+      "word_overlap": 0.93,
+      "len_ratio": 1.151,
+      "wiki_words": 328,
+      "cap_words": 285,
+      "cap_sample": "[Musique] / j'ai fait un rêve où nous étions réunis / sur les toits du B j'étais / enivré avec le temps on ne se regardait / plus comme deux êtres inconnus j'en"
+    },
+    {
+      "title": "Reine",
+      "vid": "z44bbshyokQ",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.931,
+      "len_ratio": 1.01,
+      "wiki_words": 204,
+      "cap_words": 202,
+      "cap_sample": "[Musique] / il est 5 heures et je n'arrive plus à / dormir / il y a la peur des vagues de fleurs et / de"
+    },
+    {
+      "title": "Je m'en vais",
+      "vid": "w6KX_e_wQo4",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.94,
+      "len_ratio": 0.992,
+      "wiki_words": 251,
+      "cap_words": 253,
+      "cap_sample": "[Musique] / j'ai trop qu'aimé cliquer mes claques / contre des cloques et des flaques / un sac à dos pour oublier / qu'avant c'est toi qui me pesait"
+    },
+    {
+      "title": "Tout de moi (French Version)",
+      "vid": "GI4kelY32VE",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.94,
+      "len_ratio": 1.009,
+      "wiki_words": 233,
+      "cap_words": 231,
+      "cap_sample": "[Musique] / comment oublie ton douce sourire quand / tu me regardes je ne réponds plus de moi / je / voyage dans des"
+    },
+    {
+      "title": "Quelqu'un comme toi",
+      "vid": "GO0TK-kp2fw",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.941,
+      "len_ratio": 0.973,
+      "wiki_words": 287,
+      "cap_words": 295,
+      "cap_sample": "je / sais que / tu déposé ta trop V quelqu'un et tu t'es / marié / tu as"
+    },
+    {
+      "title": "Love Yourself (French Version)",
+      "vid": "OgrYVj3u7eI",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.942,
+      "len_ratio": 0.998,
+      "wiki_words": 399,
+      "cap_words": 400,
+      "cap_sample": "pour toutes ces fois où tu as tout / gâché tu VV ces soirée en prenant mon / nom tu pensais m'avoir brisé le cœur / au tu crois que je pleure mais c'est une / illusion je ne voulais pas écrire de"
+    },
+    {
+      "title": "Sans toi",
+      "vid": "94WUmS3Q84A",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.977,
+      "word_overlap": 0.944,
+      "len_ratio": 0.988,
+      "wiki_words": 248,
+      "cap_words": 251,
+      "cap_sample": "[Musique] / j'attends dans l'obscurité et tout le / reste / s'fface je te veux à mes côtés les / autres n'ont plus leur"
+    },
+    {
+      "title": "Last Christmas (French Version)",
+      "vid": "YHxgHMXf4Tc",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.966,
+      "word_overlap": 0.945,
+      "len_ratio": 1.044,
+      "wiki_words": 310,
+      "cap_words": 297,
+      "cap_sample": "je t'ai donné mon cœur mais dès le jour / d'après tu la rejeté / cette fois je le donnerai à quelqu'un / qui veut mon bonheur / [Musique]"
+    },
+    {
+      "title": "Vu du ciel",
+      "vid": "twNaxjSi6cs",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.946,
+      "len_ratio": 1.042,
+      "wiki_words": 297,
+      "cap_words": 285,
+      "cap_sample": "[Musique] / J'ai payé le prix de mes erreurs passées / dans ces faux pas. Je me perdais. Les / mains ne se tendaient que pour me / repousser. J'ai su me"
+    },
+    {
+      "title": "Pour que tu m'aimes encore",
+      "vid": "ye5X9nBlbqk",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.948,
+      "len_ratio": 1.127,
+      "wiki_words": 310,
+      "cap_words": 275,
+      "cap_sample": "[Musique] / j'ai compris tous les mots j'ai bien / compris / merci raisonnable et nouveau c'est ainsi / par"
+    },
+    {
+      "title": "Danser avec toi",
+      "vid": "tDXJ320czFE",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.969,
+      "word_overlap": 0.95,
+      "len_ratio": 1.01,
+      "wiki_words": 317,
+      "cap_words": 314,
+      "cap_sample": "[Musique] / He / [Applaudissements] / a je veux danser avec toi toute la nuit / dans tes bras. A"
+    },
+    {
+      "title": "L'amour existe encore",
+      "vid": "Duu9P9XnhXg",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.95,
+      "len_ratio": 1.013,
+      "wiki_words": 159,
+      "cap_words": 157,
+      "cap_sample": "Quand / je m'endors contre ton corps, / alors je n'ai plus de doutes. / L'amour existe encore. / Toutes mes années d'interroutes,"
+    },
+    {
+      "title": "Je serai là",
+      "vid": "-qW4mnO4hdI",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.955,
+      "len_ratio": 0.981,
+      "wiki_words": 202,
+      "cap_words": 206,
+      "cap_sample": "[Musique] / je ne connais pas / encore tes rêves / oui mais je les devine au fond de / moi si jamais tu tombes et te"
+    },
+    {
+      "title": "L'Encre de tes yeux",
+      "vid": "v3a47X4hG2o",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.97,
+      "len_ratio": 0.955,
+      "wiki_words": 169,
+      "cap_words": 177,
+      "cap_sample": "[Musique] / puisqu'on ne vivra jamais tous les / deux puisqu'on est fou puisqu'on est / seul puisqu'ils sont si / nombreux même la morale parle pour"
+    },
+    {
+      "title": "Mon cœur s'emballe",
+      "vid": "YZZkXDAPi3g",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.963,
+      "word_overlap": 0.957,
+      "len_ratio": 1.141,
+      "wiki_words": 299,
+      "cap_words": 262,
+      "cap_sample": "[Musique] / quand je te vois c'est une nouvelle vie / je veux / l'inventer reste là près de moi je n'ai / pas envie de me"
+    },
+    {
+      "title": "Duele El Corazon (French Version)",
+      "vid": "vggRKu1ob1c",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 0.975,
+      "word_overlap": 0.958,
+      "len_ratio": 1.015,
+      "wiki_words": 406,
+      "cap_words": 400,
+      "cap_sample": "[Musique] / Il n'y a que sur ta bouche que je veux / mourir. / Et tous ces longs baisés / que je veux t'offrir."
+    },
+    {
+      "title": "Mon Amour",
+      "vid": "TOEB0Oplwpk",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.959,
+      "len_ratio": 0.99,
+      "wiki_words": 197,
+      "cap_words": 199,
+      "cap_sample": "mon / amour dis-moi à quoi tu / penses si tout ça un / sens désolé si je te / dérange mon"
+    },
+    {
+      "title": "Changer",
+      "vid": "9tlwNWZkxWQ",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.966,
+      "len_ratio": 1.003,
+      "wiki_words": 319,
+      "cap_words": 318,
+      "cap_sample": "[Musique] / j'ai cru toutes ces années je te voyais / comme je voulais te voir j'ai croyais / comme je voulais y / croire et le temps est passé toutes les"
+    },
+    {
+      "title": "El Perdón (French Version)",
+      "vid": "F7UcZek8Nn0",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.97,
+      "len_ratio": 0.976,
+      "wiki_words": 370,
+      "cap_words": 379,
+      "cap_sample": "[Musique] / dis-moi si c'est vrai on m'a dit / récemment que tu / l'épousais depuis j'ai l'impression / d'étouffer j'ai besoin de te le"
+    },
+    {
+      "title": "Dernière danse",
+      "vid": "i9zxwSOV5Bc",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.971,
+      "len_ratio": 1.034,
+      "wiki_words": 243,
+      "cap_words": 235,
+      "cap_sample": "[Musique] / J'ai longtemps parcouru son corps et / fleuré sans fois son visage. J'ai trouvé / de l'or et même quelques étoiles. En / essuyant ses larmes, j'ai pris par cœur."
+    },
+    {
+      "title": "Je l'aime à mourir",
+      "vid": "r3zNrPkigQI",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.976,
+      "len_ratio": 1.003,
+      "wiki_words": 291,
+      "cap_words": 290,
+      "cap_sample": "Moi, je n'étais rien et voilà / qu'aujourd'hui je suis le gardien du / sommeil de ces nuits. Je l'aime à / mourir. / Vous pouvez détruire tout ce qu'il vous"
+    },
+    {
+      "title": "Willow (French Version)",
+      "vid": "4kPYq_8s0Fw",
+      "status": "CHECKED",
+      "source": "OK:auto:fr-orig",
+      "match_ratio": 1.0,
+      "word_overlap": 0.982,
+      "len_ratio": 1.0,
+      "wiki_words": 328,
+      "cap_words": 328,
+      "cap_sample": "Je suis comme l'eau qui dort sous ton / bateau. / Mon cœur à la surface que tu as tranché / comme un couteau. / Si c'était déjà écrit nous deux, je ne"
+    }
+  ],
   "placeholders_with_caps_list": [
+    {
+      "title": "A Thousand Miles (French Version)",
+      "vid": "-ualQaJ8fpc",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 218,
+      "sample": "[musique] / Je traverse la ville en [musique][chant] / marchant vite. Je croise des visages du / passé. / Je regarde dans le vide. Je suis mon / chemin toujours plus loin [musique] pour"
+    },
+    {
+      "title": "A un Paso de la Luna (French Version)",
+      "vid": "P3wAA9oPk84",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 462,
+      "sample": "[Musique] / je regarde le ciel et je vois une étoile / il est encore temps que nos corps se / dévoilent ne sois pas / non il n'est jamais trop tard on s'est / trouvé c'est sûr il n'y a pas de hasard"
+    },
+    {
+      "title": "Acróstico (French Version)",
+      "vid": "MKUhyjCSjk0",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 289,
+      "sample": "[Musique] / tu m'as appris que l'amour n'est pas une / arnaque que quand il est vrai ne finit / pas j'essaie de ne pas pleurer devant / toi / mais faiblesses je veux pas que tu les"
+    },
+    {
+      "title": "Ain't Nobody (French Version)",
+      "vid": "eFasPN6Wkm8",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 245,
+      "sample": "[Musique] / capturer aisément sans trop le savoir / c'est / naturellement sans vraiment y croire / j'ai perçu tant de choses passé par tes / yeux avant que ma tête explose j'ai joué"
+    },
+    {
+      "title": "Apologize (French Version)",
+      "vid": "QjuP49xhboM",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 157,
+      "sample": "[Musique] / suspendu sans bruit tes pieds au-dessus / du sol / j'entends ce que tu me dis mais j'ai / perdu la parole / tu dis que c'est un besoin de moi tu"
+    },
+    {
+      "title": "Baila Conmigo (French Version)",
+      "vid": "3sYEREd0kv4",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 353,
+      "sample": "[Musique] / bb je ne sais pas si je suis par / l'espagnol si tu comprends quand je te / dis bien de moi j'avais tellement de te / le dire quand on dort on doit apprécier / chaque moment tu veux que je cède à la"
+    },
+    {
+      "title": "Bam Bam (French Version)",
+      "vid": "iDOjQeaqgT4",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 241,
+      "sample": "tu détestais l'océan mais tu surfes / maintenant / c'est aimer pour la vie mais je vends / notre maison / on était jeunes individus mais adultes à / présent"
+    },
+    {
+      "title": "Beautiful Things (French Version)",
+      "vid": "Rme9ZsslXh8",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 233,
+      "sample": "[Musique] / pendant mon j'ai souffert mais / maintenant je me sens mieux que les / descembbr si froid dont je me / souviens je vois ma famille tous les moi / et j'ai trouvé un homme qu'ils aiment je"
+    },
+    {
+      "title": "Beauty and a Beat (French Version)",
+      "vid": "kJS7mJm8rBQ",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 216,
+      "sample": "[musique] / Montre-toi / ce [musique] soir, je veux te voir / sourire. [chant] / Ce que tu as, / personne ne [musique][chant] pourra"
+    },
+    {
+      "title": "Because of You (French Version)",
+      "vid": "JXwgpMjM2nk",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 302,
+      "sample": "[Musique] / je ne ferai / jamais les mêmes erreurs que toi ça je / le sais je peux réparer mon cœur de tout / ce qu'il n'a pas / mérité je ne craquerai pas"
+    },
+    {
+      "title": "Before You Go (French Version)",
+      "vid": "JgCD_jN29D4",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 223,
+      "sample": "[Musique] / tu m'a mise de côté / sans que je ne le vois / et je te gt gt et mais c'est bien fait / pour moi c'est tous nous souvenir qu'il / faut remplacer parce que maintenant que"
+    },
+    {
+      "title": "Birds of a Feather (French Version)",
+      "vid": "nTdQiCvZm3A",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 238,
+      "sample": "[Musique] / je veux que tu / restes tant que je / respire chacun de tes gestes me saute la / vie il font que je / m'accroche à tout prix si jamais tu t'en"
+    },
+    {
+      "title": "Bleeding Love (French Version)",
+      "vid": "1Rxuu1gFp9E",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 293,
+      "sample": "[Musique] / blessé par l'amour je connais la douleur / j'ai compris la leçon aujourd'hui j'ai / trop peur car le temps c'est sans temps / rentre comp tout / s'arrête"
+    },
+    {
+      "title": "Bring Me to Life (French Version)",
+      "vid": "dIvKV_CCsdA",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 201,
+      "sample": "[Musique] / tu as su lire en moi comme dans S livre / vert je me suis perdu en / navigant au milieu de la mer / je n'ai plus / d'âme mon esprit s'ort dans les larmes"
+    },
+    {
+      "title": "Calm Down (French Version)",
+      "vid": "JcHPx-of4qU",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 443,
+      "sample": "[Musique] / bébé calme-toi calme-toi c'est ton cœur / qui a verrouillé mon cœur et je ne pense / qu'à ça je ne pense qu'à ça je ne pense / qu'à ça je veux te garder près de moi / près de moi j'aimerais se dire je t'aime"
+    },
+    {
+      "title": "Cheap Thrills (French Version)",
+      "vid": "zdY1Uhqcfy4",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 299,
+      "sample": "[Musique] / Allez, allez, allume la radio vendredi / soir. C'est ce qu'il me faut. Je dois me / coiffer et me maquiller toute la / semaine, j'ai rêvé. Enfin, pouvoir / danser et me lâcher. Ça d j'ai envie."
+    },
+    {
+      "title": "Come Back Home (French Version)",
+      "vid": "buZqWS9Wayo",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 265,
+      "sample": "[Musique] / on se noie dans nos yeux est-ce qu'on se / reverra / toi t'enfuir ou se battre ça je ne le / sais pas on fait semblant de ne pas s'en / faire la tension monte je peux plus me"
+    },
+    {
+      "title": "Courage to Change (French Version)",
+      "vid": "i0rAo-W0XNU",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 288,
+      "sample": "[Musique] / moi je veux partir / apaiser je peux que ma vie et compter / j'ai peur de ne plus rien à voir / les infos à la télé mais à ne plus y / penser j'ai peur de te laisser voir qui"
+    },
+    {
+      "title": "Crazy in Love (French Version)",
+      "vid": "mJRae2q6TRI",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 204,
+      "sample": "[Musique] / je regarde plus profonde des yeux je te / touche un peu plus sans que je le peux / quand tu perds je te supplie / et en montant deux fois 5 / trop étrange pour que je puisse me"
+    },
+    {
+      "title": "Creepin' (French Version)",
+      "vid": "vhQd27C1Bc4",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 200,
+      "sample": "[Musique] / on m'a dit qu'on t'avait / vu celle que tu embrassais n'était pas / moi je l'ai gardé tant que j'ai pu / je ne te le demanderai pas je ne veux / pas savoir"
+    },
+    {
+      "title": "Dance the Night (French Version)",
+      "vid": "cuqydhxRqpQ",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 355,
+      "sample": "[Musique] / tu peux me trouver dans la lumière / des diamants sous les yeux / accélère le rythme n'est pas suis-moi si / tu le peux et même dans le noir tu peux / sentir mon cœur ce soir je peux tout"
+    },
+    {
+      "title": "Danza Kuduro (French Version)",
+      "vid": "xTVLDLAbpzg",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 306,
+      "sample": "Je veux danser avec toi toute la nuit / dans tes bras. / Je me laisse guider par ta voix et le / rythme de tes pas. / Je peux tout oublier quand je suis avec / toi. Tu me donnes des ailes."
+    },
+    {
+      "title": "Die with a Smile (French Version)",
+      "vid": "k0GEzobr_uE",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 219,
+      "sample": "[Musique] / [Applaudissements] / [Musique] / moi je me réveille d'un / rêve où toi et moi on doit se dire au / revoir et lorsque la nuit"
+    },
+    {
+      "title": "Drivers License (French Version)",
+      "vid": "1wUiS8tzU5c",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 327,
+      "sample": "je viens d'avoir mon père me conduire / tout comme on en parlait souvent t'étais / si impatient de me dire ramène-moi / à la maison aujourd'hui j'ai roulé vers / chez toi en pleurant car tu n'étais pas / là"
+    },
+    {
+      "title": "Droit devant",
+      "vid": "h4s696iVJNM",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 306,
+      "sample": "[Musique] / c'est Mme si tu me crois plus / Rê ch / PL ce / qu regarde droit devant sans jamais / baisser les bras fixer l'horizon sans"
+    },
+    {
+      "title": "Espresso (French Version)",
+      "vid": "xoP2RmuuWak",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 359,
+      "sample": "[Musique] / je sais qu' pense à moi toutes les nuits / non' dis pas un mot tu ne dors pas pour / toi je suis un peu comme un expresso de / gauche à droite de pasas en haut jolou / comme sur Nintendo tu ne dors pas pour"
+    },
+    {
+      "title": "Everytime We Touch (French Version)",
+      "vid": "vxFZKWVxbUA",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 246,
+      "sample": "[Musique] / j'entends toujours ta voix quand tu dors / près de / moi je sens toujours tes bras dans mes / mes / rêves"
+    },
+    {
+      "title": "Eyes Closed (French Version)",
+      "vid": "hEtnnOmmgwU",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 358,
+      "sample": "[Musique] / c'est une mauvaise idée je sais mais / qu'est-ce que j'y peux je suis restée / enfermé je pensais qu'il me fallait un / verre ou deux ça fait bien trop / longtemps je me laisse aller maintenant"
+    },
+    {
+      "title": "Faded (French Version)",
+      "vid": "ZZZEj_Hiza0",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 207,
+      "sample": "[Musique] / nous étions l'ombre et la lumière et tu / le / sais nouveau départ tu disparais comme / emporté par le courant je veux n / voir vivant"
+    },
+    {
+      "title": "Flowers (French Version)",
+      "vid": "YAI59W1MbOA",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 211,
+      "sample": "[Musique] / on était bien / et si beau comme dans un rêve c'était / trop on sait mais puis déchiré / j'ai vu une autre maison / [Musique]"
+    },
+    {
+      "title": "Ghost (French Version)",
+      "vid": "WslNWznr6h0",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 152,
+      "sample": "[Musique] / il y aura toujours des lendemains / [Musique] / tes caresses moment quand j'étais bien / je traverse en tant que je ne peux pas / suivre"
+    },
+    {
+      "title": "Gimme Love (French Version)",
+      "vid": "aAaBrs34iIU",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 191,
+      "sample": "tu ne veux pas danser avec moi j'en ai / tellement / besoin juste pour cette fois allez / prends-moi la main tu ne veux pas / chanter avec moi pour cette fois je t'en / prie je veux entendre ta voix mon"
+    },
+    {
+      "title": "Girls Like Us (French Version)",
+      "vid": "zB1J7aDZ-mE",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 184,
+      "sample": "mais pour les filles de nous / c'est de faire confiance même ceux que / nous aimons ne savent pas / je suis là comme figé dans le temps / j'ai mal à l'estomac / que quelqu'un est en jeu"
+    },
+    {
+      "title": "Give Me Everything (Bridgerton Version) (French Version)",
+      "vid": "lWrUB3cGTGY",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 207,
+      "sample": "[Musique] / ce / soir avec toi je veux y croire donne-moi / tout de toi ce / soir n'attendons pas demain il sera trop / tard faisons-le ce"
+    },
+    {
+      "title": "Glimpse of Us (French Version)",
+      "vid": "e_IYbCL2_R4",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 228,
+      "sample": "[Musique] / qui pourrait tout prendre sur ses / épaules si je ne pouvais plus bouger / il ferait de la pluie un arc-en-ciel / je sentais que je m'effondrai / pourquoi est-il aussi parfait j'aimerais"
+    },
+    {
+      "title": "God Is a Woman (French Version)",
+      "vid": "uWQm_NYOJJk",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 355,
+      "sample": "Tu, / aimes comme je te fais bouger, ma façon / de te toucher, oui toi. / Quand tout est dit et fait, tu croiras / que Dieu est une / femme."
+    },
+    {
+      "title": "Golden (Briller) (French Version)",
+      "vid": "-KmkB8BBueA",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 236,
+      "sample": "[Musique] / Dans le silence depuis l'enfance, / je me cache, / je m'efface. / Mise en lumière, comment me faire / cette place ? Moi qui suis né pour que"
+    },
+    {
+      "title": "Halo (French Version)",
+      "vid": "Mc-TQm6lQk8",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 228,
+      "sample": "[Applaudissements] / [Musique] / [Applaudissements] / 1 / tous les murs que j'ai construit sans en / train de s'écrouler"
+    },
+    {
+      "title": "Heaven Baby (French Version)",
+      "vid": "iH0U_JFegN4",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 259,
+      "sample": "Je pourrais [chant][musique] / aller n'importe où pour toi. / Si je te le [chant] disais, tu ne me / croirais pas. / Aujourd'hui, [musique] / je sais"
+    },
+    {
+      "title": "Hijo de la Luna (French Version)",
+      "vid": "t6DRiF6t87s",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 164,
+      "sample": "[Musique] / Et Dieu qui ne comprend pas / la légende qui est comme ça / [Musique] / qu'une gitane / implora la lune jusqu'au lever du jour."
+    },
+    {
+      "title": "Hold My Hand (French Version)",
+      "vid": "GPIrPStk1No",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 153,
+      "sample": "prend en main / bien sûr tout ira bien / je sais que tu n'as pas toujours / [Applaudissements] / m / en veulent un point que tes bras"
+    },
+    {
+      "title": "Hold on (French Version)",
+      "vid": "5rIwLTiZUNY",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 216,
+      "sample": "[Musique] / je n'imagine pas un monde sans toi la / joie le chaos les démons dans la peau je / serai perdu si tu ne laisses là tu / t'enferme dans la salle de bain / allongé au sol tu ne dis plus rien je"
+    },
+    {
+      "title": "How Long (French Version)",
+      "vid": "s-nyq3YwCM4",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 163,
+      "sample": "1 / [Musique] / je donnerai j'avais tant est que / pourrais je dire si ce mois là tes / tripes à manquer j'avais bu j'étais loin / incitant mais dire je me connais"
+    },
+    {
+      "title": "Hurt (French Version)",
+      "vid": "7JYi2YtYBbI",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 193,
+      "sample": "[musique] / [musique] / C'est comme si c'était hier. Là, je te / revois. / Tu m'as dicté. été si fier [musique] / mais je n'étais plus là."
+    },
     {
       "title": "I Don't Care (French Version)",
       "vid": "b6_Zg3M7hE4",
       "source": "OK:auto:fr-orig",
       "cap_words": 478,
       "sample": "Dans cette soirée où [musique] je n'ai / pas envie d'être, je n'ai pas l'habitude / de porter des talents. [chant] / Je pourrais juste m'en fui par la / fenêtre. Et si personne ne me regarde / vraiment, tu prends [musique] ma main,"
+    },
+    {
+      "title": "I Don't Want to Wait (French Version)",
+      "vid": "T9hzPO0FPKE",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 210,
+      "sample": "Ouvre la lumière du [chant] matin, fais / une prière [musique] pour moi enfin. Tu / sais que si on peut rester vivants, il / faut voir la paix [chant] dans [musique] / les yeux des gens. / [chant]"
+    },
+    {
+      "title": "I Hate U, I Love U (French Version)",
+      "vid": "Wh0Q3JCFlj8",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 356,
+      "sample": "[Musique] / sentiments usés mais tu me manques tu / sais je n'envoie plus la fin je veux / sentir tes lèvres sur les miennes et là / tout ce temps qu'on voit passer pourtant / j'ai peur de t'avouer que à chaque fois"
+    },
+    {
+      "title": "I Want It That Way (French Version)",
+      "vid": "sMzAS0mYUuk",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 156,
+      "sample": "[Musique] / yeah tu / es comme un feu le / seul que je veux / crois-mi quand je dis je te veux dans ma / vie de monde"
+    },
+    {
+      "title": "I'll Be There for You (French Version)",
+      "vid": "78KVGtdSJJg",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 149,
+      "sample": "Personne ne t'a dit que ta vie serait / comme ça. / Tu n'aimes pas ton travail. En clair, / plus rien ne va. / Comme si tout autour de toi se figeait. / Mais ce n'était pas ton jour, ta"
     },
     {
       "title": "I'm Alive (French Version)",
@@ -55,6 +1860,27 @@
       "source": "OK:auto:fr-orig",
       "cap_words": 138,
       "sample": "[Musique] / s'il n'y avait pas de parti / ESS / [Musique] / d'imaginer aucun enfer aucun cri / juste le ciel"
+    },
+    {
+      "title": "Impossible (French Version)",
+      "vid": "SV0gP8FI6s8",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 252,
+      "sample": "1 / [Musique] / 1 / je me souviens et bien longtemps lundi 2 / mai fier lorsque l'on parle d'amour je / rêvais tu étais forme et pas moi ni"
+    },
+    {
+      "title": "In My Blood (French Version)",
+      "vid": "Nn3okgGYYwo",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 168,
+      "sample": "aide moi / c'est comme si les murs s'effondrent / elles / parfois j'ai un / mais je ne peux pas ça ne me ressemble / pas"
+    },
+    {
+      "title": "Issues (French Version)",
+      "vid": "GowUC19DMUo",
+      "source": "OK:auto:fr-orig",
+      "cap_words": 296,
+      "sample": "[Musique] / je suis jalouse excessif parfois quand / je mal je suis au plus bas quand je / m'envole je descends pas je m'emporte oh / bébé / crois-moi je pourrais t'aimer comme ça"
     },
     {
       "title": "It's You (French Version)",
@@ -417,12 +2243,6 @@
   "errors_sample": [],
   "no_fr_sample": [
     {
-      "title": "2002 (French Version)",
-      "vid": "OVH9iagwqI8",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": false
-    },
-    {
       "title": "2U (French Version)",
       "vid": "b8LBC6RB8SE",
       "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
@@ -431,43 +2251,7 @@
     {
       "title": "A New Day Has Come (French Version)",
       "vid": "li0Io-V8FW4",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": true
-    },
-    {
-      "title": "A Thousand Miles (French Version)",
-      "vid": "-ualQaJ8fpc",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": true
-    },
-    {
-      "title": "A Thousand Years (French Version)",
-      "vid": "n276hg0R_sY",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": false
-    },
-    {
-      "title": "A un Paso de la Luna (French Version)",
-      "vid": "P3wAA9oPk84",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": true
-    },
-    {
-      "title": "APT. (French Version)",
-      "vid": "AL-H9uyKnEQ",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": false
-    },
-    {
-      "title": "Acróstico (French Version)",
-      "vid": "MKUhyjCSjk0",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": true
-    },
-    {
-      "title": "Ain't Nobody (French Version)",
-      "vid": "eFasPN6Wkm8",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"en\", \"en-orig\"]}",
       "placeholder": true
     },
     {
@@ -475,12 +2259,6 @@
       "vid": "-CbWjKBnUDo",
       "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
       "placeholder": true
-    },
-    {
-      "title": "Aller plus haut",
-      "vid": "_lhvWj4ZVdU",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": false
     },
     {
       "title": "Alors on danse (Stromae Cover)",
@@ -491,49 +2269,97 @@
     {
       "title": "Always Remember Us This Way (French Version)",
       "vid": "pHdPmqURqPo",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": false
-    },
-    {
-      "title": "Apologize (French Version)",
-      "vid": "QjuP49xhboM",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": true
-    },
-    {
-      "title": "Arcade (French Version)",
-      "vid": "c3XiBoWtSmE",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"es\", \"es-orig\"]}",
       "placeholder": false
     },
     {
       "title": "Attention (French Version)",
       "vid": "71dOmDTE-Oo",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": false
-    },
-    {
-      "title": "Avec elle (avec lui)",
-      "vid": "i0wY5HBK0zU",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": false
-    },
-    {
-      "title": "Aïcha",
-      "vid": "g1jtFD5kN8c",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
-      "placeholder": false
-    },
-    {
-      "title": "Back to You (French Version)",
-      "vid": "Ih8Mx1LXMpg",
-      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"tr\", \"tr-orig\"]}",
       "placeholder": false
     },
     {
       "title": "Bad Habits (French Version)",
       "vid": "jHscxHnQXF8",
       "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
+      "placeholder": true
+    },
+    {
+      "title": "Bad Liar (French Version)",
+      "vid": "eXs6xXU72j8",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"en\", \"en-orig\"]}",
+      "placeholder": false
+    },
+    {
+      "title": "Bandido",
+      "vid": "hIcDOeAVwVc",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
+      "placeholder": true
+    },
+    {
+      "title": "Break Up with Your Girlfriend, I'm Bored (French Version)",
+      "vid": "6haPMod7xH0",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
+      "placeholder": true
+    },
+    {
+      "title": "Breaking Me (French Version)",
+      "vid": "yFHyHekj-Gg",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
+      "placeholder": true
+    },
+    {
+      "title": "C'est mieux comme ça",
+      "vid": "1URtWv4DD2w",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"en\", \"en-orig\"]}",
+      "placeholder": false
+    },
+    {
+      "title": "Calma (Remix) (French Version)",
+      "vid": "yKjp3rv8drQ",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"es\", \"es-orig\"]}",
+      "placeholder": true
+    },
+    {
+      "title": "Ce rêve bleu (Aladdin)",
+      "vid": "TVQUsLJY8Ec",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"en\", \"en-orig\"]}",
+      "placeholder": false
+    },
+    {
+      "title": "Ce soir",
+      "vid": "LyjbiAfXToA",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": []}",
+      "placeholder": false
+    },
+    {
+      "title": "Celui (Réponse à Colonel Reyel)",
+      "vid": "bZmtI4MhYhQ",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"en\", \"en-orig\"]}",
+      "placeholder": false
+    },
+    {
+      "title": "Easy on Me (French Version)",
+      "vid": "bTRokuUOM0M",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"en\", \"en-orig\"]}",
+      "placeholder": true
+    },
+    {
+      "title": "Everytime (French Version)",
+      "vid": "aSJqnUsk2aU",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"en\", \"en-orig\"]}",
+      "placeholder": true
+    },
+    {
+      "title": "Feminine Riddim (Version française 2010)",
+      "vid": "2O3U7-0zgt4",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"en\", \"en-orig\"]}",
+      "placeholder": true
+    },
+    {
+      "title": "Havana (French Version)",
+      "vid": "xqFXcQIjWj8",
+      "status": "NO_FR_CAPTIONS:{\"manual\": [], \"auto_orig\": [\"en\", \"en-orig\"]}",
       "placeholder": true
     }
   ]
