@@ -33,6 +33,7 @@ from dotenv_utils import load_dotenv
 from normalize_lyrics_spacing import format_sarah_lyrics
 from sync_lyrics_batch import clean_word, format_time
 
+os.environ.setdefault("OMP_THREAD_LIMIT", "1")
 load_dotenv()
 
 CANONICAL_SONGS_FILE = os.path.join(os.path.dirname(__file__), "..", "canonical_songs_ready.json")
@@ -168,16 +169,18 @@ def fetch_missing_songs(client: MediaWikiClient, canon_vids: dict):
 
 
 def download_video_for_ocr(vid: str, work_dir: str):
-    """Télécharge la vidéo (<=720p MP4 sans flux audio inutile si disponible) et récupère sa durée."""
+    """Télécharge la vidéo (<=480p MP4 sans flux audio inutile si disponible) et récupère sa durée."""
     out_tmpl = os.path.join(work_dir, f"{vid}.%(ext)s")
     url = f"https://www.youtube.com/watch?v={vid}"
     cmd = [
         "yt-dlp",
         "--no-playlist",
         "--no-warnings",
+        "--socket-timeout",
+        "20",
         "--write-info-json",
         "-f",
-        "bestvideo[height<=720][ext=mp4]/best[height<=720][ext=mp4]/bestvideo[height<=720]/best[height<=720]/best",
+        "bestvideo[height<=480][ext=mp4]/best[height<=480][ext=mp4]/bestvideo[height<=720][ext=mp4]/best[height<=720]/best",
         "-o",
         out_tmpl,
         url,
@@ -211,7 +214,7 @@ def download_video_for_ocr(vid: str, work_dir: str):
     return video_path, duration_s, yt_title
 
 
-def extract_frames(video_path: str, frames_dir: str, fps: float = 1.0):
+def extract_frames(video_path: str, frames_dir: str, fps: float = 0.67):
     os.makedirs(frames_dir, exist_ok=True)
     out_pattern = os.path.join(frames_dir, "frame_%05d.jpg")
     cmd = [
@@ -222,9 +225,9 @@ def extract_frames(video_path: str, frames_dir: str, fps: float = 1.0):
         "-i",
         video_path,
         "-vf",
-        f"fps={fps},scale='min(1280,iw)':-2",
+        f"fps={fps},scale='min(960,iw)':-2",
         "-q:v",
-        "2",
+        "3",
         out_pattern,
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
@@ -243,7 +246,6 @@ def _clean_ocr_line(line: str) -> str:
     alnum = re.findall(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9]", line)
     if len(alnum) < 2:
         return ""
-    # Filtrer lignes très bruitées (beaucoup de symboles ou lettres isolées)
     if len(alnum) / max(1, len(line.replace(" ", ""))) < 0.55:
         return ""
     tokens = line.split()
@@ -256,7 +258,12 @@ def _clean_ocr_line(line: str) -> str:
 
 
 def _ocr_single_image(pil_img: Image.Image) -> str:
-    return pytesseract.image_to_string(pil_img, lang="fra+eng", config="--oem 3 --psm 6")
+    return pytesseract.image_to_string(
+        pil_img,
+        lang="fra",
+        config="--oem 1 --psm 6",
+        timeout=10,
+    )
 
 
 def ocr_frame_file(args):
@@ -264,15 +271,15 @@ def ocr_frame_file(args):
     t_ms = int(round((idx / fps) * 1000))
     img = Image.open(path).convert("RGB")
     w, h = img.size
-    if w < 1000:
-        scale = 1280.0 / w
-        img = img.resize((int(w * scale), int(h * scale)), Image.Resampling.BICUBIC)
+    if w < 720:
+        scale = 960.0 / w
+        img = img.resize((int(w * scale), int(h * scale)), Image.Resampling.BILINEAR)
 
     arr = np.asarray(img, dtype=np.uint8)
     gray = np.dot(arr[..., :3], [0.299, 0.587, 0.114]).astype(np.uint8)
 
     # Passe 1 : masque texte blanc/clair (très fréquent dans les lyric videos)
-    white_mask = ((gray >= 200) & (np.max(arr, axis=2) - np.min(arr, axis=2) <= 55)).astype(np.uint8) * 255
+    white_mask = ((gray >= 195) & (np.max(arr, axis=2) - np.min(arr, axis=2) <= 60)).astype(np.uint8) * 255
     white_ratio = float(np.mean(white_mask > 0))
     lines_best = []
 
@@ -282,8 +289,8 @@ def ocr_frame_file(args):
         lines1 = [c for c in (_clean_ocr_line(x) for x in raw1.splitlines()) if c]
         lines_best = lines1
 
-    # Passe 2 : niveaux de gris améliorés (autocontraste), utile si texte coloré ou sombre sur fond clair
-    if len(" ".join(lines_best)) < 12:
+    # Passe 2 uniquement si fond plutôt clair ou si passe 1 n'a rien capté et image non quasi noire
+    if len(" ".join(lines_best)) < 10 and float(np.mean(gray)) > 95.0:
         pil_gray = ImageOps.autocontrast(Image.fromarray(gray, mode="L"), cutoff=2)
         raw2 = _ocr_single_image(pil_gray)
         lines2 = [c for c in (_clean_ocr_line(x) for x in raw2.splitlines()) if c]
@@ -293,7 +300,7 @@ def ocr_frame_file(args):
     return {"idx": idx, "t_ms": t_ms, "lines": lines_best}
 
 
-def filter_static_frames(frame_paths, mad_threshold: float = 1.4):
+def filter_static_frames(frame_paths, mad_threshold: float = 1.6):
     """Évite de lancer Tesseract sur des images consécutives quasi identiques."""
     kept = []
     prev_thumb = None
@@ -331,7 +338,6 @@ def deduplicate_timeline_lines(frame_results, title: str):
     sans répétitions dues au maintien ou au défilement multi-images des mêmes vers.
     """
     norm_title = _norm_for_dedup(re.sub(r"\([^)]*\)", "", title))
-    # 1. Regrouper d'abord les captures consécutives quasi identiques
     merged_frames = []
     for fr in frame_results:
         lines = []
@@ -344,14 +350,12 @@ def deduplicate_timeline_lines(frame_results, title: str):
             continue
         joined = "\n".join(lines)
         if merged_frames and SequenceMatcher(None, _norm_for_dedup(merged_frames[-1]["joined"]), _norm_for_dedup(joined)).ratio() >= 0.88:
-            # Garder la version la plus riche/longue avec le timestamp initial
             if len(joined) > len(merged_frames[-1]["joined"]):
                 merged_frames[-1]["lines"] = lines
                 merged_frames[-1]["joined"] = joined
             continue
         merged_frames.append({"t_ms": fr["t_ms"], "lines": lines, "joined": joined})
 
-    # 2. Extraire les nouvelles lignes par fenêtre glissante (évite les doublons lors du scroll 2-3 lignes)
     recent_lines = []
     extracted = []
     for mf in merged_frames:
@@ -393,30 +397,37 @@ def build_wikitext_lyrics(extracted_lines) -> str:
 
 
 def process_one_song(title: str, vid: str, fps: float, workers: int):
+    import time
     work_dir = tempfile.mkdtemp(prefix=f"ocr_{vid}_")
     try:
+        t0 = time.time()
         video_path, dur_s, dl_meta = download_video_for_ocr(vid, work_dir)
+        t_dl = time.time() - t0
         if not video_path:
             return {
                 "title": title,
                 "vid": vid,
                 "status": "DOWNLOAD_FAILED",
                 "error": dl_meta,
+                "timing": {"dl_s": round(t_dl, 1)},
             }
 
+        t1 = time.time()
         frames_dir = os.path.join(work_dir, "frames")
         all_frames = extract_frames(video_path, frames_dir, fps=fps)
-        # Libérer immédiatement la vidéo du disque
+        t_ff = time.time() - t1
         try:
             os.remove(video_path)
         except OSError:
             pass
 
+        t2 = time.time()
         kept_frames = filter_static_frames(all_frames)
         tasks = [(idx, path, fps) for idx, path in kept_frames]
         with ThreadPoolExecutor(max_workers=workers) as ex:
             frame_results = list(ex.map(ocr_frame_file, tasks))
         frame_results.sort(key=lambda x: x["idx"])
+        t_ocr = time.time() - t2
 
         extracted, merged_frames = deduplicate_timeline_lines(frame_results, title)
         quality = score_ocr_quality(extracted)
@@ -429,6 +440,7 @@ def process_one_song(title: str, vid: str, fps: float, workers: int):
             "total_frames": len(all_frames),
             "ocr_frames_run": len(kept_frames),
             "merged_captures": len(merged_frames),
+            "timing": {"dl_s": round(t_dl, 1), "ffmpeg_s": round(t_ff, 1), "ocr_s": round(t_ocr, 1)},
             "quality": quality,
             "status": "OCR_OK" if quality["is_valid_lyrics"] else "NO_ONSCREEN_LYRICS",
             "extracted_lines": extracted,
@@ -448,7 +460,7 @@ def main():
     apply_changes = "--apply" in sys.argv
     offset = 0
     limit = 0
-    fps = 1.0
+    fps = 0.67
     workers = 4
     titles_filter = []
 
@@ -503,15 +515,19 @@ def main():
         except Exception:
             pass
 
+    os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
     batch_results = []
     updated_wiki = 0
     for i, (title, vid) in enumerate(missing, 1):
         print(f"[{i}/{len(missing)}] {title} ({vid})...", flush=True)
         res = process_one_song(title, vid, fps=fps, workers=workers)
         q = res.get("quality", {})
+        tm = res.get("timing", {})
         print(
             f"  -> {res['status']} | frames={res.get('ocr_frames_run', 0)}/{res.get('total_frames', 0)} "
-            f"| lines={q.get('line_count', 0)} | words={q.get('word_count', 0)} | fr={q.get('fr_word_ratio', 0)}"
+            f"| lines={q.get('line_count', 0)} | words={q.get('word_count', 0)} | fr={q.get('fr_word_ratio', 0)} "
+            f"| t(dl={tm.get('dl_s', 0)}s, ff={tm.get('ffmpeg_s', 0)}s, ocr={tm.get('ocr_s', 0)}s)",
+            flush=True,
         )
 
         if apply_changes and res["status"] == "OCR_OK":
@@ -541,20 +557,19 @@ def main():
         existing_cache[title] = res
         batch_results.append(res)
 
-    merged_list = [existing_cache[k] for k in sorted(existing_cache.keys())]
-    summary = {
-        "total_missing_with_video": total_missing,
-        "cached_results_count": len(merged_list),
-        "last_batch_count": len(batch_results),
-        "last_batch_ocr_ok": sum(1 for r in batch_results if r["status"] == "OCR_OK"),
-        "last_batch_no_onscreen": sum(1 for r in batch_results if r["status"] == "NO_ONSCREEN_LYRICS"),
-        "last_batch_failed": sum(1 for r in batch_results if r["status"] in ("DOWNLOAD_FAILED", "ERROR")),
-        "applied_to_wiki_count": updated_wiki,
-        "results": merged_list,
-    }
-    os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(summary, f, ensure_ascii=False, indent=2)
+        merged_list = [existing_cache[k] for k in sorted(existing_cache.keys())]
+        summary = {
+            "total_missing_with_video": total_missing,
+            "cached_results_count": len(merged_list),
+            "last_batch_count": len(batch_results),
+            "last_batch_ocr_ok": sum(1 for r in batch_results if r["status"] == "OCR_OK"),
+            "last_batch_no_onscreen": sum(1 for r in batch_results if r["status"] == "NO_ONSCREEN_LYRICS"),
+            "last_batch_failed": sum(1 for r in batch_results if r["status"] in ("DOWNLOAD_FAILED", "ERROR")),
+            "applied_to_wiki_count": updated_wiki,
+            "results": merged_list,
+        }
+        with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+            json.dump(summary, f, ensure_ascii=False, indent=2)
 
     print(
         f"\n=== BILAN OCR ===\n"

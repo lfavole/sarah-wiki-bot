@@ -16,9 +16,9 @@ on:
         required: false
         default: ""
       fps:
-        description: "Images capturées par seconde (ex: 1.0 ou 0.75)"
+        description: "Images capturées par seconde (ex: 0.67 ou 1.0)"
         required: false
-        default: "1.0"
+        default: "0.67"
       apply:
         description: "Publier les paroles valides sur les deux wikis"
         type: boolean
@@ -98,7 +98,7 @@ jobs:
           OCR_FPS: ${{ inputs.fps }}
           OCR_APPLY: ${{ inputs.apply }}
         run: |
-          ARGS=(--limit="${OCR_LIMIT:-5}" --offset="${OCR_OFFSET:-0}" --fps="${OCR_FPS:-1.0}" --workers=4)
+          ARGS=(--limit="${OCR_LIMIT:-5}" --offset="${OCR_OFFSET:-0}" --fps="${OCR_FPS:-0.67}" --workers=4)
           if [ -n "$OCR_TITLES" ]; then
             ARGS+=(--titles="$OCR_TITLES")
           fi
