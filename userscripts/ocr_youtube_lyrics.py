@@ -1,0 +1,568 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+userscripts/ocr_youtube_lyrics.py
+Télécharge les vidéos YouTube des chansons sans paroles (via yt-dlp sous tunnel WireGuard),
+extrait des captures régulières via ffmpeg, lance Tesseract OCR (fra+eng) avec prétraitement
+adaptatif texte clair/sombre, déduplique les trames et reconstruit les paroles (avec timecodes).
+
+Par défaut (sans --apply), enregistre uniquement les résultats dans cache/ocr_lyrics_results.json.
+"""
+
+from concurrent.futures import ThreadPoolExecutor
+from difflib import SequenceMatcher
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unicodedata
+import urllib.parse
+import urllib.request
+
+import numpy as np
+from PIL import Image, ImageOps
+import pytesseract
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.getcwd())
+from client import MediaWikiClient
+from dotenv_utils import load_dotenv
+from normalize_lyrics_spacing import format_sarah_lyrics
+from sync_lyrics_batch import clean_word, format_time
+
+load_dotenv()
+
+CANONICAL_SONGS_FILE = os.path.join(os.path.dirname(__file__), "..", "canonical_songs_ready.json")
+OUTPUT_FILE = os.path.join(os.path.dirname(__file__), "..", "cache", "ocr_lyrics_results.json")
+
+PLACEHOLDER_MARKERS = (
+    "en cours d'indexation",
+    "paroles officielles de ",
+    "en attente de transcription",
+    "à compléter",
+    "paroles manquantes",
+)
+
+NOISE_LINE_PATTERNS = [
+    re.compile(r"^\s*https?://", re.I),
+    re.compile(r"\b(abonnez[- ]?vous|s['’]abonner|subscribe|cliquez|cloche|playlist|rejoignez)\b", re.I),
+    re.compile(r"\b(instagram|tiktok|snapchat|facebook|twitter|spotify|deezer|apple music|soundcloud|itunes)\b", re.I),
+    re.compile(r"@[a-z0-9_.\-]{3,}", re.I),
+    re.compile(r"^\s*(sara['’]?h(\s+officiel)?|princess\s+sarah)\s*$", re.I),
+    re.compile(r"^\s*(paroles|lyrics|adaptation|instrumental|reprise|cover)\s*[:\-]?\s*$", re.I),
+    re.compile(r"^\s*french\s+version\s*$", re.I),
+]
+
+COMMON_FR_WORDS = {
+    "je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles",
+    "le", "la", "les", "un", "une", "des", "du", "de", "d", "l",
+    "et", "ou", "mais", "donc", "que", "qui", "quoi", "quand", "comme",
+    "mon", "ton", "son", "ma", "ta", "sa", "mes", "tes", "ses", "notre", "votre",
+    "dans", "sur", "sous", "avec", "sans", "pour", "par", "vers", "chez",
+    "ne", "pas", "plus", "jamais", "rien", "tout", "tous", "toute",
+    "est", "suis", "es", "sommes", "etes", "sont", "ai", "as", "a", "avons", "ont",
+    "ce", "cet", "cette", "ces", "ca", "moi", "toi", "lui", "eux",
+    "si", "bien", "mal", "encore", "toujours", "monde", "vie", "coeur", "amour",
+    "nuit", "jour", "yeux", "temps", "peur", "faut", "veux", "peux", "sais", "vois",
+}
+
+
+def strip_accents_lower(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s.lower())
+    return "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
+
+
+def is_placeholder_lyrics(wt: str) -> bool:
+    m = re.search(r'<div\s+class=["\']sarah-lyrics["\'][^>]*>(.*?)</div>', wt, re.S)
+    if not m:
+        m = re.search(r"==+\s*Paroles\s*==+(.*?)(?:\n==[^=]|\[\[Catégorie:|$)", wt, re.S | re.I)
+    if not m:
+        return True
+    body = m.group(1)
+    clean = re.sub(r"<[^>]+>|\[[0-9:.]+\]", "", body).strip()
+    if len(clean) < 100:
+        return True
+    low = clean.lower()
+    return any(marker in low for marker in PLACEHOLDER_MARKERS)
+
+
+def extract_yt_id(wt: str, title: str, canon_vids: dict) -> str:
+    for pat in (
+        r"\|\s*youtube_clip\s*=\s*\[?https?://(?:www\.)?(?:youtube\.com/watch\?v=|youtu\.be/)([A-Za-z0-9_-]{11})",
+        r"\|\s*youtube_music\s*=\s*\[?https?://(?:music\.)?youtube\.com/watch\?v=([A-Za-z0-9_-]{11})",
+        r"(?:youtube\.com/watch\?v=|youtu\.be/)([A-Za-z0-9_-]{11})",
+    ):
+        m = re.search(pat, wt)
+        if m:
+            return m.group(1)
+    return canon_vids.get(title, "")
+
+
+def fetch_missing_songs(client: MediaWikiClient, canon_vids: dict):
+    all_titles = []
+    apcont = ""
+    while True:
+        params = urllib.parse.urlencode(
+            {
+                "action": "query",
+                "list": "allpages",
+                "apnamespace": "0",
+                "apfilterredir": "nonredirects",
+                "aplimit": "500",
+                "apcontinue": apcont,
+                "format": "json",
+            }
+        )
+        req = urllib.request.Request(
+            f"{client.local.api_url}?{params}",
+            headers={"User-Agent": client.local.user_agent},
+        )
+        res = json.loads(client.local.opener.open(req, timeout=30).read().decode("utf-8"))
+        all_titles.extend([x["title"] for x in res.get("query", {}).get("allpages", [])])
+        apcont = res.get("continue", {}).get("apcontinue", "")
+        if not apcont:
+            break
+
+    missing = []
+    for i in range(0, len(all_titles), 50):
+        batch = all_titles[i : i + 50]
+        params = urllib.parse.urlencode(
+            {
+                "action": "query",
+                "prop": "revisions",
+                "rvprop": "content",
+                "rvslots": "main",
+                "titles": "|".join(batch),
+                "format": "json",
+            }
+        )
+        req = urllib.request.Request(
+            f"{client.local.api_url}?{params}",
+            headers={"User-Agent": client.local.user_agent},
+        )
+        res = json.loads(client.local.opener.open(req, timeout=45).read().decode("utf-8"))
+        for pd in res.get("query", {}).get("pages", {}).values():
+            title = pd.get("title", "")
+            if title == "Règles de contribution":
+                continue
+            revs = pd.get("revisions") or []
+            if not revs:
+                continue
+            wt = revs[0].get("slots", {}).get("main", {}).get("*", "")
+            if wt.lstrip().upper().startswith("#REDIRECT"):
+                continue
+            cleaned = re.sub(r"<nowiki>.*?</nowiki>", "", wt, flags=re.S | re.I)
+            if not re.search(r"\{\{\s*Infobox\s+Chanson|\[\[\s*Catégorie:\s*(Chansons|Reprises)", cleaned, re.I):
+                continue
+            if not is_placeholder_lyrics(wt):
+                continue
+            vid = extract_yt_id(wt, title, canon_vids)
+            if vid:
+                missing.append((title, vid))
+
+    missing.sort(key=lambda x: x[0])
+    return missing
+
+
+def download_video_for_ocr(vid: str, work_dir: str):
+    """Télécharge la vidéo (<=720p MP4 sans flux audio inutile si disponible) et récupère sa durée."""
+    out_tmpl = os.path.join(work_dir, f"{vid}.%(ext)s")
+    url = f"https://www.youtube.com/watch?v={vid}"
+    cmd = [
+        "yt-dlp",
+        "--no-playlist",
+        "--no-warnings",
+        "--write-info-json",
+        "-f",
+        "bestvideo[height<=720][ext=mp4]/best[height<=720][ext=mp4]/bestvideo[height<=720]/best[height<=720]/best",
+        "-o",
+        out_tmpl,
+        url,
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    if proc.returncode != 0:
+        err_lines = (proc.stderr or proc.stdout or "").strip().splitlines()
+        return None, 0, (err_lines[-1][:180] if err_lines else f"yt-dlp rc={proc.returncode}")
+
+    video_path = None
+    info_path = None
+    for fn in os.listdir(work_dir):
+        full = os.path.join(work_dir, fn)
+        if fn.endswith(".info.json"):
+            info_path = full
+        elif fn.startswith(f"{vid}.") and not fn.endswith((".part", ".ytdl", ".json")):
+            video_path = full
+
+    duration_s = 0
+    yt_title = ""
+    if info_path and os.path.exists(info_path):
+        try:
+            info = json.load(open(info_path, "r", encoding="utf-8"))
+            duration_s = int(info.get("duration") or 0)
+            yt_title = info.get("title") or ""
+        except Exception:
+            pass
+
+    if not video_path or not os.path.exists(video_path):
+        return None, duration_s, "VIDEO_FILE_NOT_FOUND"
+    return video_path, duration_s, yt_title
+
+
+def extract_frames(video_path: str, frames_dir: str, fps: float = 1.0):
+    os.makedirs(frames_dir, exist_ok=True)
+    out_pattern = os.path.join(frames_dir, "frame_%05d.jpg")
+    cmd = [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        video_path,
+        "-vf",
+        f"fps={fps},scale='min(1280,iw)':-2",
+        "-q:v",
+        "2",
+        out_pattern,
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    if proc.returncode != 0:
+        raise RuntimeError((proc.stderr or "ffmpeg error")[:200])
+    files = sorted(f for f in os.listdir(frames_dir) if f.endswith(".jpg"))
+    return [os.path.join(frames_dir, f) for f in files]
+
+
+def _clean_ocr_line(line: str) -> str:
+    line = line.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    line = re.sub(r"[|_~`^*•■□◆◇►▶◄]+", " ", line)
+    line = re.sub(r"\s+", " ", line).strip()
+    if len(line) < 2:
+        return ""
+    alnum = re.findall(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9]", line)
+    if len(alnum) < 2:
+        return ""
+    # Filtrer lignes très bruitées (beaucoup de symboles ou lettres isolées)
+    if len(alnum) / max(1, len(line.replace(" ", ""))) < 0.55:
+        return ""
+    tokens = line.split()
+    if len(tokens) >= 3 and sum(1 for t in tokens if len(t) == 1 and t.lower() not in {"a", "à", "y", "l", "d", "n", "s", "t", "j", "c", "m"}) > len(tokens) * 0.5:
+        return ""
+    for pat in NOISE_LINE_PATTERNS:
+        if pat.search(line):
+            return ""
+    return line
+
+
+def _ocr_single_image(pil_img: Image.Image) -> str:
+    return pytesseract.image_to_string(pil_img, lang="fra+eng", config="--oem 3 --psm 6")
+
+
+def ocr_frame_file(args):
+    idx, path, fps = args
+    t_ms = int(round((idx / fps) * 1000))
+    img = Image.open(path).convert("RGB")
+    w, h = img.size
+    if w < 1000:
+        scale = 1280.0 / w
+        img = img.resize((int(w * scale), int(h * scale)), Image.Resampling.BICUBIC)
+
+    arr = np.asarray(img, dtype=np.uint8)
+    gray = np.dot(arr[..., :3], [0.299, 0.587, 0.114]).astype(np.uint8)
+
+    # Passe 1 : masque texte blanc/clair (très fréquent dans les lyric videos)
+    white_mask = ((gray >= 200) & (np.max(arr, axis=2) - np.min(arr, axis=2) <= 55)).astype(np.uint8) * 255
+    white_ratio = float(np.mean(white_mask > 0))
+    lines_best = []
+
+    if 0.002 <= white_ratio <= 0.35:
+        inv_white = Image.fromarray(255 - white_mask, mode="L")
+        raw1 = _ocr_single_image(inv_white)
+        lines1 = [c for c in (_clean_ocr_line(x) for x in raw1.splitlines()) if c]
+        lines_best = lines1
+
+    # Passe 2 : niveaux de gris améliorés (autocontraste), utile si texte coloré ou sombre sur fond clair
+    if len(" ".join(lines_best)) < 12:
+        pil_gray = ImageOps.autocontrast(Image.fromarray(gray, mode="L"), cutoff=2)
+        raw2 = _ocr_single_image(pil_gray)
+        lines2 = [c for c in (_clean_ocr_line(x) for x in raw2.splitlines()) if c]
+        if len(" ".join(lines2)) > len(" ".join(lines_best)):
+            lines_best = lines2
+
+    return {"idx": idx, "t_ms": t_ms, "lines": lines_best}
+
+
+def filter_static_frames(frame_paths, mad_threshold: float = 1.4):
+    """Évite de lancer Tesseract sur des images consécutives quasi identiques."""
+    kept = []
+    prev_thumb = None
+    for idx, p in enumerate(frame_paths):
+        try:
+            thumb = np.asarray(Image.open(p).convert("L").resize((160, 90)), dtype=np.int16)
+        except Exception:
+            continue
+        if prev_thumb is not None:
+            mad = float(np.mean(np.abs(thumb - prev_thumb)))
+            if mad < mad_threshold:
+                continue
+        prev_thumb = thumb
+        kept.append((idx, p))
+    return kept
+
+
+def _norm_for_dedup(s: str) -> str:
+    s = strip_accents_lower(s)
+    return re.sub(r"[^a-z0-9 ]+", "", s).strip()
+
+
+def _line_sim(a: str, b: str) -> float:
+    na, nb = _norm_for_dedup(a), _norm_for_dedup(b)
+    if not na or not nb:
+        return 0.0
+    if na == nb:
+        return 1.0
+    return SequenceMatcher(None, na, nb).ratio()
+
+
+def deduplicate_timeline_lines(frame_results, title: str):
+    """
+    Transforme la suite des captures OCR horodatées en liste de lignes (t_ms, line)
+    sans répétitions dues au maintien ou au défilement multi-images des mêmes vers.
+    """
+    norm_title = _norm_for_dedup(re.sub(r"\([^)]*\)", "", title))
+    # 1. Regrouper d'abord les captures consécutives quasi identiques
+    merged_frames = []
+    for fr in frame_results:
+        lines = []
+        for l in fr["lines"]:
+            nl = _norm_for_dedup(l)
+            if not nl or nl == norm_title:
+                continue
+            lines.append(l)
+        if not lines:
+            continue
+        joined = "\n".join(lines)
+        if merged_frames and SequenceMatcher(None, _norm_for_dedup(merged_frames[-1]["joined"]), _norm_for_dedup(joined)).ratio() >= 0.88:
+            # Garder la version la plus riche/longue avec le timestamp initial
+            if len(joined) > len(merged_frames[-1]["joined"]):
+                merged_frames[-1]["lines"] = lines
+                merged_frames[-1]["joined"] = joined
+            continue
+        merged_frames.append({"t_ms": fr["t_ms"], "lines": lines, "joined": joined})
+
+    # 2. Extraire les nouvelles lignes par fenêtre glissante (évite les doublons lors du scroll 2-3 lignes)
+    recent_lines = []
+    extracted = []
+    for mf in merged_frames:
+        for l in mf["lines"]:
+            if any(_line_sim(l, prev) >= 0.84 for prev in recent_lines[-4:]):
+                continue
+            extracted.append({"t_ms": mf["t_ms"], "text": l})
+            recent_lines.append(l)
+
+    return extracted, merged_frames
+
+
+def score_ocr_quality(extracted_lines) -> dict:
+    total_lines = len(extracted_lines)
+    all_words = []
+    fr_hits = 0
+    for item in extracted_lines:
+        for w in item["text"].split():
+            cw = clean_word(w)
+            if cw:
+                all_words.append(cw)
+                if cw in COMMON_FR_WORDS:
+                    fr_hits += 1
+    unique_lines = len({_norm_for_dedup(x["text"]) for x in extracted_lines})
+    fr_ratio = fr_hits / max(1, len(all_words))
+    is_valid_lyrics = total_lines >= 10 and len(all_words) >= 45 and unique_lines >= 6 and fr_ratio >= 0.14
+    return {
+        "line_count": total_lines,
+        "unique_lines": unique_lines,
+        "word_count": len(all_words),
+        "fr_word_ratio": round(fr_ratio, 3),
+        "is_valid_lyrics": is_valid_lyrics,
+    }
+
+
+def build_wikitext_lyrics(extracted_lines) -> str:
+    raw_lines = [f'<span class="lrc-tag">{format_time(item["t_ms"])}</span> {item["text"]}' for item in extracted_lines]
+    return format_sarah_lyrics("\n".join(raw_lines))
+
+
+def process_one_song(title: str, vid: str, fps: float, workers: int):
+    work_dir = tempfile.mkdtemp(prefix=f"ocr_{vid}_")
+    try:
+        video_path, dur_s, dl_meta = download_video_for_ocr(vid, work_dir)
+        if not video_path:
+            return {
+                "title": title,
+                "vid": vid,
+                "status": "DOWNLOAD_FAILED",
+                "error": dl_meta,
+            }
+
+        frames_dir = os.path.join(work_dir, "frames")
+        all_frames = extract_frames(video_path, frames_dir, fps=fps)
+        # Libérer immédiatement la vidéo du disque
+        try:
+            os.remove(video_path)
+        except OSError:
+            pass
+
+        kept_frames = filter_static_frames(all_frames)
+        tasks = [(idx, path, fps) for idx, path in kept_frames]
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            frame_results = list(ex.map(ocr_frame_file, tasks))
+        frame_results.sort(key=lambda x: x["idx"])
+
+        extracted, merged_frames = deduplicate_timeline_lines(frame_results, title)
+        quality = score_ocr_quality(extracted)
+
+        return {
+            "title": title,
+            "vid": vid,
+            "yt_title": dl_meta,
+            "duration_s": dur_s,
+            "total_frames": len(all_frames),
+            "ocr_frames_run": len(kept_frames),
+            "merged_captures": len(merged_frames),
+            "quality": quality,
+            "status": "OCR_OK" if quality["is_valid_lyrics"] else "NO_ONSCREEN_LYRICS",
+            "extracted_lines": extracted,
+        }
+    except Exception as e:
+        return {
+            "title": title,
+            "vid": vid,
+            "status": "ERROR",
+            "error": str(e)[:200],
+        }
+    finally:
+        shutil.rmtree(work_dir, ignore_errors=True)
+
+
+def main():
+    apply_changes = "--apply" in sys.argv
+    offset = 0
+    limit = 0
+    fps = 1.0
+    workers = 4
+    titles_filter = []
+
+    for arg in sys.argv[1:]:
+        if arg.startswith("--offset="):
+            offset = int(arg.split("=", 1)[1])
+        elif arg.startswith("--limit="):
+            limit = int(arg.split("=", 1)[1])
+        elif arg.startswith("--fps="):
+            fps = float(arg.split("=", 1)[1])
+        elif arg.startswith("--workers="):
+            workers = max(1, int(arg.split("=", 1)[1]))
+        elif arg.startswith("--titles="):
+            raw_t = arg.split("=", 1)[1].strip()
+            if raw_t:
+                titles_filter = [x.strip() for x in raw_t.split("||") if x.strip()]
+
+    canon_vids = {}
+    if os.path.exists(CANONICAL_SONGS_FILE):
+        for s in json.load(open(CANONICAL_SONGS_FILE, "r", encoding="utf-8")):
+            t = s.get("canonicalTitle")
+            vid = s.get("videoId") or (s["videos"][0].get("videoId") if s.get("videos") else None)
+            if t and vid:
+                canon_vids[t] = vid
+
+    client = MediaWikiClient(dual_sync=apply_changes)
+    if apply_changes and not client.login():
+        print("[!] Échec de connexion aux wikis.")
+        sys.exit(1)
+
+    missing = fetch_missing_songs(client, canon_vids)
+    total_missing = len(missing)
+
+    if titles_filter:
+        wanted = set(titles_filter)
+        missing = [x for x in missing if x[0] in wanted]
+    else:
+        missing = missing[offset : (offset + limit if limit > 0 else None)]
+
+    print(
+        f"=== OCR Tesseract vidéos YouTube : {len(missing)} chansons sélectionnées "
+        f"(sur {total_missing} sans paroles avec vidéo) | apply={apply_changes} | fps={fps} ==="
+    )
+
+    existing_cache = {}
+    if os.path.exists(OUTPUT_FILE):
+        try:
+            prev = json.load(open(OUTPUT_FILE, "r", encoding="utf-8"))
+            for item in prev.get("results", []):
+                if item.get("title"):
+                    existing_cache[item["title"]] = item
+        except Exception:
+            pass
+
+    batch_results = []
+    updated_wiki = 0
+    for i, (title, vid) in enumerate(missing, 1):
+        print(f"[{i}/{len(missing)}] {title} ({vid})...", flush=True)
+        res = process_one_song(title, vid, fps=fps, workers=workers)
+        q = res.get("quality", {})
+        print(
+            f"  -> {res['status']} | frames={res.get('ocr_frames_run', 0)}/{res.get('total_frames', 0)} "
+            f"| lines={q.get('line_count', 0)} | words={q.get('word_count', 0)} | fr={q.get('fr_word_ratio', 0)}"
+        )
+
+        if apply_changes and res["status"] == "OCR_OK":
+            new_div_body = build_wikitext_lyrics(res["extracted_lines"])
+
+            def _apply(latest_wt: str, _st: dict, body=new_div_body):
+                if not latest_wt or not is_placeholder_lyrics(latest_wt):
+                    return latest_wt
+                m_div = re.search(r'(==\s*Paroles\s*==\s*<div[^>]*>)(.*?)(</div>)', latest_wt, re.DOTALL)
+                if m_div:
+                    return latest_wt[: m_div.start(2)] + "\n" + body + "\n" + latest_wt[m_div.end(2) :]
+                cat_match = re.search(r"(\n\[\[Catégorie:)", latest_wt)
+                paroles_block = f'\n== Paroles ==\n<div class="sarah-lyrics">\n{body}\n</div>\n'
+                if cat_match:
+                    pos = cat_match.start()
+                    return latest_wt[:pos] + paroles_block + latest_wt[pos:]
+                return latest_wt + "\n" + paroles_block
+
+            if client.safe_update_page(
+                title,
+                _apply,
+                summary=f"Ajout des paroles extraites par OCR Tesseract depuis la vidéo YouTube ({q.get('line_count', 0)} lignes)",
+            ):
+                res["applied_to_wiki"] = True
+                updated_wiki += 1
+
+        existing_cache[title] = res
+        batch_results.append(res)
+
+    merged_list = [existing_cache[k] for k in sorted(existing_cache.keys())]
+    summary = {
+        "total_missing_with_video": total_missing,
+        "cached_results_count": len(merged_list),
+        "last_batch_count": len(batch_results),
+        "last_batch_ocr_ok": sum(1 for r in batch_results if r["status"] == "OCR_OK"),
+        "last_batch_no_onscreen": sum(1 for r in batch_results if r["status"] == "NO_ONSCREEN_LYRICS"),
+        "last_batch_failed": sum(1 for r in batch_results if r["status"] in ("DOWNLOAD_FAILED", "ERROR")),
+        "applied_to_wiki_count": updated_wiki,
+        "results": merged_list,
+    }
+    os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=2)
+
+    print(
+        f"\n=== BILAN OCR ===\n"
+        f"Lot: {summary['last_batch_count']} | OCR_OK: {summary['last_batch_ocr_ok']} | "
+        f"Sans texte écran: {summary['last_batch_no_onscreen']} | Échecs: {summary['last_batch_failed']} | "
+        f"Appliqués au wiki: {updated_wiki}"
+    )
+
+
+if __name__ == "__main__":
+    main()

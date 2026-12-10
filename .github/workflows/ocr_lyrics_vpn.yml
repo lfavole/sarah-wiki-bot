@@ -1,0 +1,130 @@
+name: OCR Paroles Vidéos YouTube (VPN WireGuard + Tesseract)
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Nombre max de chansons dans ce lot (0 = toutes)"
+        required: false
+        default: "5"
+      offset:
+        description: "Décalage dans la liste triée"
+        required: false
+        default: "0"
+      titles:
+        description: "Titres précis séparés par || (optionnel)"
+        required: false
+        default: ""
+      fps:
+        description: "Images capturées par seconde (ex: 1.0 ou 0.75)"
+        required: false
+        default: "1.0"
+      apply:
+        description: "Publier les paroles valides sur les deux wikis"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki-vpn-tunnel
+  cancel-in-progress: false
+
+jobs:
+  ocr-lyrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.ADMIN_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Installer Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Installer WireGuard, ffmpeg, Tesseract (fra+eng) et yt-dlp
+        run: |
+          for attempt in 1 2 3; do
+            sudo apt-get update -qq && (
+              sudo apt-get install -y -qq wireguard-tools resolvconf ffmpeg tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng ||
+              sudo apt-get install -y -qq wireguard-tools ffmpeg tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng
+            ) && break
+            sleep 5
+          done
+          pip install -r requirements.txt yt-dlp pillow numpy pytesseract
+
+      - name: Activer le tunnel VPN WireGuard
+        env:
+          WIREGUARD_CONF: ${{ secrets.WIREGUARD_CONF }}
+        run: |
+          if [ -z "$WIREGUARD_CONF" ]; then
+            echo "::error::Secret WIREGUARD_CONF manquant"
+            exit 1
+          fi
+          DEFAULT_GW=$(ip route show default | awk '/default/ {print $3; exit}')
+          DEFAULT_DEV=$(ip route show default | awk '/default/ {print $5; exit}')
+          if [ -n "$DEFAULT_GW" ] && [ -n "$DEFAULT_DEV" ]; then
+            sudo ip rule add to 168.63.129.16 lookup main priority 100 || true
+            sudo ip rule add to 169.254.0.0/16 lookup main priority 100 || true
+            sudo ip rule add to 10.0.0.0/8 lookup main priority 100 || true
+            sudo ip rule add to 172.16.0.0/12 lookup main priority 100 || true
+          fi
+          python3 -c 'import os; conf = os.environ["WIREGUARD_CONF"].replace("\\r\\n", "\n").replace("\\n", "\n").strip() + "\n"; open("/tmp/wg0.conf", "w").write(conf)'
+          sudo mv /tmp/wg0.conf /etc/wireguard/wg0.conf
+          sudo chmod 600 /etc/wireguard/wg0.conf
+          sudo wg-quick up wg0
+          echo "IP publique via VPN : $(curl -s --max-time 10 https://api.ipify.org || echo 'inconnue')"
+
+      - name: Extraire les paroles par captures vidéo et OCR Tesseract
+        env:
+          WIKI_LOCAL_API_URL: ${{ vars.WIKI_LOCAL_API_URL }}
+          WIKI_LOCAL_USER: ${{ vars.WIKI_LOCAL_USER }}
+          WIKI_LOCAL_PASS: ${{ secrets.WIKI_LOCAL_PASS }}
+          FANDOM_DOMAIN: ${{ vars.FANDOM_DOMAIN }}
+          FANDOM_PATH: ${{ vars.FANDOM_PATH }}
+          FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
+          FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
+          WIKI_FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
+          WIKI_FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
+          OCR_LIMIT: ${{ inputs.limit }}
+          OCR_OFFSET: ${{ inputs.offset }}
+          OCR_TITLES: ${{ inputs.titles }}
+          OCR_FPS: ${{ inputs.fps }}
+          OCR_APPLY: ${{ inputs.apply }}
+        run: |
+          ARGS=(--limit="${OCR_LIMIT:-5}" --offset="${OCR_OFFSET:-0}" --fps="${OCR_FPS:-1.0}" --workers=4)
+          if [ -n "$OCR_TITLES" ]; then
+            ARGS+=(--titles="$OCR_TITLES")
+          fi
+          if [ "$OCR_APPLY" = "true" ]; then
+            ARGS+=(--apply)
+          fi
+          python3 userscripts/ocr_youtube_lyrics.py "${ARGS[@]}"
+
+      - name: Fermer et nettoyer le tunnel VPN WireGuard
+        if: always()
+        run: |
+          sudo wg-quick down wg0 || true
+          sudo rm -f /etc/wireguard/wg0.conf
+
+      - name: Enregistrer les résultats OCR dans le dépôt
+        if: always()
+        run: |
+          git config user.name "Agent Wiki Autonome"
+          git config user.email "bot@github.com"
+          for f in cache/ocr_lyrics_results.json userscripts/sync_index.json; do
+            [ -f "$f" ] && git add -f "$f" || true
+          done
+          git commit -m "Résultats OCR Tesseract paroles vidéos [skip ci]" || exit 0
+          git fetch origin main
+          if ! git pull --rebase -X theirs origin main; then
+            git rebase --abort || true
+            git pull --no-rebase -X ours origin main || true
+          fi
+          git push
