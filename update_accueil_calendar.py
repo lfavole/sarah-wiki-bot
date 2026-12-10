@@ -259,10 +259,17 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
                 m_label = MONTH_NAMES[cell['month']]
                 d_key = cell['date_key']
 
+                month_classes = []
+                if w > 0 and weeks[w - 1][day_row]['in_year'] and weeks[w - 1][day_row]['month'] != cell['month']:
+                    month_classes.append('cal-m-left')
+                if day_row > 0 and weeks[w][day_row - 1]['in_year'] and weeks[w][day_row - 1]['month'] != cell['month']:
+                    month_classes.append('cal-m-top')
+                m_cls = (' ' + ' '.join(month_classes)) if month_classes else ''
+
                 if cnt == 0:
                     # Case vide
                     tooltip = f"{day_num} {m_label} {y} : Aucune sortie"
-                    html_lines.append(f'<td class="cal-cell accueil-cal-cell-0" title="{tooltip}"></td>')
+                    html_lines.append(f'<td class="cal-cell accueil-cal-cell-0{m_cls}" title="{tooltip}"></td>')
                 
                 elif cnt == 1:
                     # 1 sortie : case verte cliquable directement vers la chanson
@@ -270,7 +277,7 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
                     tooltip = f"{day_num} {m_label} {y} : {song_title} (Cliquez pour ouvrir)"
                     # Wikilien entourant le carré de couleur
                     html_lines.append(
-                        f'<td class="cal-cell accueil-cal-cell">'
+                        f'<td class="cal-cell accueil-cal-cell{m_cls}">'
                         f'[[{song_title}|<span class="accueil-cal-cell-1" title="{tooltip}"></span>]]'
                         f'</td>'
                     )
@@ -283,7 +290,7 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
                     lvl = 3 if cnt >= 3 else 2
 
                     html_lines.append(
-                        f'<td class="cal-cell accueil-cal-cell">'
+                        f'<td class="cal-cell accueil-cal-cell{m_cls}">'
                         f'<span class="mw-customtoggle-{drawer_id} accueil-cal-cell-{lvl}" title="{tooltip}"></span>'
                         f'</td>'
                     )
@@ -594,7 +601,7 @@ def update_accueil():
 
 == 🤝 Contribuer et contributeurs ==
 <div class="accueil-box-alt">
-Ce wiki est créé et maintenu par Lfavole (seul contributeur à ce jour). Avant de créer ou modifier un article, merci de consulter les [[Règles de contribution]] (mise en forme inspirée de Wikipédia, informations vérifiées et sourcées).
+Ce wiki est créé et maintenu par Laurent Favole ([https://lfavole.fr lfavole.fr], seul contributeur à ce jour). Avant de créer ou modifier un article, merci de consulter les [[Règles de contribution]] (mise en forme inspirée de Wikipédia, informations publiques vérifiées et sourcées).
 </div>
 
 [[Catégorie:Accueil]]"""
@@ -603,7 +610,7 @@ Ce wiki est créé et maintenu par Lfavole (seul contributeur à ce jour). Avant
     ok_accueil = c.create_or_edit_page(
         "Accueil",
         accueil_modular_wikitext,
-        "Ajout du bloc Contribuer et contributeurs en bas de la page d'accueil avec lien vers Règles de contribution",
+        "Mise à jour de la page d'accueil (séparation des mois du calendrier et mention de Laurent Favole)",
         base_text=accueil_state.get("text") if accueil_state.get("exists") else None,
         expected_revid=accueil_state.get("revid"),
         expected_sha1=accueil_state.get("sha1"),
