@@ -257,13 +257,65 @@ def _clean_ocr_line(line: str) -> str:
     return line
 
 
-def _ocr_single_image(pil_img: Image.Image) -> str:
-    return pytesseract.image_to_string(
+def _despeckle_binary(mask_bool: np.ndarray) -> np.ndarray:
+    """Supprime les pixels blancs isolés (1-2 pixels) sans éroder les lettres."""
+    padded = np.pad(mask_bool.astype(np.uint8), 1, mode="constant")
+    neighbors = (
+        padded[:-2, :-2] + padded[:-2, 1:-1] + padded[:-2, 2:]
+        + padded[1:-1, :-2] + padded[1:-1, 2:]
+        + padded[2:, :-2] + padded[2:, 1:-1] + padded[2:, 2:]
+    )
+    return mask_bool & (neighbors >= 2)
+
+
+def _ocr_image_lines(pil_img: Image.Image, min_word_conf: int = 52, min_height_px: int = 13):
+    data = pytesseract.image_to_data(
         pil_img,
         lang="fra",
         config="--oem 1 --psm 6",
+        output_type=pytesseract.Output.DICT,
         timeout=10,
     )
+    grouped = {}
+    n = len(data["text"])
+    for i in range(n):
+        raw_txt = (data["text"][i] or "").strip()
+        if not raw_txt:
+            continue
+        try:
+            conf = float(data["conf"][i])
+        except (ValueError, TypeError):
+            conf = -1.0
+        h = int(data["height"][i] or 0)
+        if conf < min_word_conf or h < min_height_px:
+            continue
+        # Écarter les tokens isolés d'un caractère peu fiables (hors apostrophes/mots courants)
+        if len(raw_txt) == 1 and conf < 72 and raw_txt.lower() not in {"a", "à", "y", "l", "d", "n", "s", "t", "j", "c", "m"}:
+            continue
+        key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
+        grouped.setdefault(key, []).append((raw_txt, conf))
+
+    results = []
+    for key in sorted(grouped.keys()):
+        items = grouped[key]
+        # Retirer d'éventuels micro-tokens bruités en tout début ou toute fin de ligne
+        while items and len(items[0][0]) <= 2 and items[0][1] < 68 and items[0][0].lower() not in {"je", "tu", "il", "on", "un", "le", "la", "de", "du", "et", "ou", "en", "à", "a", "y", "si", "ce", "ma", "ta", "sa", "ne", "me", "te", "se"}:
+            items.pop(0)
+        while items and len(items[-1][0]) <= 2 and items[-1][1] < 68 and items[-1][0].lower() not in {"je", "tu", "il", "on", "un", "le", "la", "de", "du", "et", "ou", "en", "à", "a", "y", "si", "ce", "ma", "ta", "sa", "ne", "me", "te", "se"}:
+            items.pop()
+        if not items:
+            continue
+        avg_conf = sum(c for _, c in items) / len(items)
+        if avg_conf < 60:
+            continue
+        line = _clean_ocr_line(" ".join(w for w, _ in items))
+        if not line:
+            continue
+        # Exiger soit >= 2 mots soit >= 4 lettres
+        if len(line.split()) == 1 and len(re.sub(r"[^A-Za-zÀ-ÖØ-öø-ÿ]", "", line)) < 4:
+            continue
+        results.append((line, avg_conf))
+    return results
 
 
 def ocr_frame_file(args):
@@ -278,26 +330,29 @@ def ocr_frame_file(args):
     arr = np.asarray(img, dtype=np.uint8)
     gray = np.dot(arr[..., :3], [0.299, 0.587, 0.114]).astype(np.uint8)
 
-    # Passe 1 : masque texte blanc/clair (très fréquent dans les lyric videos)
-    white_mask = ((gray >= 195) & (np.max(arr, axis=2) - np.min(arr, axis=2) <= 60)).astype(np.uint8) * 255
-    white_ratio = float(np.mean(white_mask > 0))
-    lines_best = []
+    # Passe 1 : masque texte blanc/clair dépoussiéré
+    white_bool = (gray >= 205) & ((np.max(arr, axis=2) - np.min(arr, axis=2)) <= 50)
+    white_bool = _despeckle_binary(white_bool)
+    white_ratio = float(np.mean(white_bool))
+    best_items = []
 
     if 0.002 <= white_ratio <= 0.35:
-        inv_white = Image.fromarray(255 - white_mask, mode="L")
-        raw1 = _ocr_single_image(inv_white)
-        lines1 = [c for c in (_clean_ocr_line(x) for x in raw1.splitlines()) if c]
-        lines_best = lines1
+        inv_white = Image.fromarray((~white_bool).astype(np.uint8) * 255, mode="L")
+        best_items = _ocr_image_lines(inv_white)
 
-    # Passe 2 uniquement si fond plutôt clair ou si passe 1 n'a rien capté et image non quasi noire
-    if len(" ".join(lines_best)) < 10 and float(np.mean(gray)) > 95.0:
+    # Passe 2 uniquement si passe 1 faible et image suffisamment lumineuse
+    if sum(len(t) for t, _ in best_items) < 10 and float(np.mean(gray)) > 100.0:
         pil_gray = ImageOps.autocontrast(Image.fromarray(gray, mode="L"), cutoff=2)
-        raw2 = _ocr_single_image(pil_gray)
-        lines2 = [c for c in (_clean_ocr_line(x) for x in raw2.splitlines()) if c]
-        if len(" ".join(lines2)) > len(" ".join(lines_best)):
-            lines_best = lines2
+        items2 = _ocr_image_lines(pil_gray, min_word_conf=60)
+        if sum(len(t) for t, _ in items2) > sum(len(t) for t, _ in best_items):
+            best_items = items2
 
-    return {"idx": idx, "t_ms": t_ms, "lines": lines_best}
+    return {
+        "idx": idx,
+        "t_ms": t_ms,
+        "lines": [t for t, _ in best_items],
+        "confs": [round(c, 1) for _, c in best_items],
+    }
 
 
 def filter_static_frames(frame_paths, mad_threshold: float = 1.6):
@@ -332,6 +387,23 @@ def _line_sim(a: str, b: str) -> float:
     return SequenceMatcher(None, na, nb).ratio()
 
 
+def _format_lyric_case(line: str) -> str:
+    """Convertit les lignes entièrement en majuscules en casse phrase lisible."""
+    letters = re.findall(r"[A-Za-zÀ-ÖØ-öø-ÿ]", line)
+    if not letters:
+        return line
+    upper_ratio = sum(1 for c in letters if c.isupper()) / len(letters)
+    if upper_ratio >= 0.75 and len(letters) >= 4:
+        low = line.lower()
+        # Capitaliser la première lettre et les pronoms anglais 'I' isolés
+        low = re.sub(r"\bi\b", "I", low)
+        for idx, ch in enumerate(low):
+            if ch.isalpha():
+                return low[:idx] + ch.upper() + low[idx + 1 :]
+        return low
+    return line
+
+
 def deduplicate_timeline_lines(frame_results, title: str):
     """
     Transforme la suite des captures OCR horodatées en liste de lignes (t_ms, line)
@@ -340,30 +412,54 @@ def deduplicate_timeline_lines(frame_results, title: str):
     norm_title = _norm_for_dedup(re.sub(r"\([^)]*\)", "", title))
     merged_frames = []
     for fr in frame_results:
-        lines = []
-        for l in fr["lines"]:
+        confs = fr.get("confs") or [70.0] * len(fr["lines"])
+        kept_pairs = []
+        for l, c in zip(fr["lines"], confs):
             nl = _norm_for_dedup(l)
             if not nl or nl == norm_title:
                 continue
-            lines.append(l)
-        if not lines:
+            # Filtrer les bandeaux de titre d'intro ("artiste", "french version", etc.)
+            if fr["t_ms"] <= 7000 and (norm_title in nl or "french version" in nl or "cover" in nl):
+                continue
+            kept_pairs.append((l, c))
+        if not kept_pairs:
             continue
+        lines = [l for l, _ in kept_pairs]
+        avg_c = sum(c for _, c in kept_pairs) / len(kept_pairs)
         joined = "\n".join(lines)
-        if merged_frames and SequenceMatcher(None, _norm_for_dedup(merged_frames[-1]["joined"]), _norm_for_dedup(joined)).ratio() >= 0.88:
-            if len(joined) > len(merged_frames[-1]["joined"]):
+        if merged_frames and SequenceMatcher(None, _norm_for_dedup(merged_frames[-1]["joined"]), _norm_for_dedup(joined)).ratio() >= 0.80:
+            if avg_c > merged_frames[-1]["avg_conf"] or len(joined) > len(merged_frames[-1]["joined"]):
                 merged_frames[-1]["lines"] = lines
+                merged_frames[-1]["confs"] = [c for _, c in kept_pairs]
+                merged_frames[-1]["avg_conf"] = avg_c
                 merged_frames[-1]["joined"] = joined
             continue
-        merged_frames.append({"t_ms": fr["t_ms"], "lines": lines, "joined": joined})
+        merged_frames.append(
+            {
+                "t_ms": fr["t_ms"],
+                "lines": lines,
+                "confs": [c for _, c in kept_pairs],
+                "avg_conf": avg_c,
+                "joined": joined,
+            }
+        )
 
-    recent_lines = []
     extracted = []
     for mf in merged_frames:
-        for l in mf["lines"]:
-            if any(_line_sim(l, prev) >= 0.84 for prev in recent_lines[-4:]):
+        confs = mf.get("confs") or [70.0] * len(mf["lines"])
+        for l, c in zip(mf["lines"], confs):
+            matched_idx = None
+            for idx_prev in range(max(0, len(extracted) - 6), len(extracted)):
+                if _line_sim(l, extracted[idx_prev]["text"]) >= 0.72:
+                    matched_idx = idx_prev
+                    break
+            if matched_idx is not None:
+                # Remplacer si la nouvelle lecture a une meilleure confiance et pas moins de texte
+                if c > extracted[matched_idx]["conf"] + 3 and len(l) >= len(extracted[matched_idx]["text"]) - 2:
+                    extracted[matched_idx]["text"] = _format_lyric_case(l)
+                    extracted[matched_idx]["conf"] = round(c, 1)
                 continue
-            extracted.append({"t_ms": mf["t_ms"], "text": l})
-            recent_lines.append(l)
+            extracted.append({"t_ms": mf["t_ms"], "text": _format_lyric_case(l), "conf": round(c, 1)})
 
     return extracted, merged_frames
 
