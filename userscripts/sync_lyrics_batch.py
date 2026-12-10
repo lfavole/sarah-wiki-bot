@@ -236,10 +236,11 @@ def align_lyrics(lines, events, duration_s):
     return synced_output, match_ratio
 
 def generate_fallback_synced_lines(raw_lines, duration_s=180):
-    total_ms = duration_s * 1000 if duration_s else 180000
     items = []
     for l in raw_lines:
-        s = re.sub(r'<br\s*/?>$', '', l.strip()).strip()
+        s = re.sub(r'<span class="lrc-tag">.*?</span>\s*', '', l.strip())
+        s = re.sub(r'\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]\s*', '', s)
+        s = re.sub(r'<br\s*/?>$', '', s).strip()
         if not s:
             if items and items[-1] is not None:
                 items.append(None)
@@ -248,28 +249,14 @@ def generate_fallback_synced_lines(raw_lines, duration_s=180):
     while items and items[-1] is None:
         items.pop()
 
-    non_empty_count = sum(1 for x in items if x is not None and '<span class="lrc-tag">' not in x)
-    if non_empty_count == 0:
-        return [x if x is not None else '' for x in items], 1.0
-
-    synced = []
-    ne_idx = 0
+    plain = []
     for i, l in enumerate(items):
         if l is None:
-            synced.append('')
+            plain.append('')
         else:
             next_is_line = (i + 1 < len(items) and items[i + 1] is not None)
-            if '<span class="lrc-tag">' in l:
-                synced.append(f'{l}<br />' if next_is_line else l)
-            else:
-                clean_l = re.sub(r'\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]', '', l).strip()
-                progress = ne_idx / max(1, non_empty_count - 1)
-                t_ms = 5000 + int(progress * max(10000, total_ms - 15000))
-                time_tag = f'<span class="lrc-tag">{format_time(t_ms)}</span>'
-                line_str = f'{time_tag} {clean_l}'
-                synced.append(f'{line_str}<br />' if next_is_line else line_str)
-                ne_idx += 1
-    return synced, 1.0
+            plain.append(f'{l}<br />' if next_is_line else l)
+    return plain, 0.0
 
 def process_song(c, title, yt_id, dry_run=False, force=False):
     wt = c.get_article_wikitext(title)
@@ -291,12 +278,12 @@ def process_song(c, title, yt_id, dry_run=False, force=False):
     
     events, duration_s, cap_status = fetch_youtube_captions(yt_id)
     if cap_status != "OK" or not events:
-        print(f"  [Fallback timecodes] Captions unavailable for {title} ({cap_status}), generating proportional LRC timecodes...")
+        print(f"  [No timecodes] Captions unavailable for {title} ({cap_status}), keeping clean plain lyrics...")
         synced_lines, match_ratio = generate_fallback_synced_lines(raw_lines, duration_s)
     else:
         synced_lines, match_ratio = align_lyrics(raw_lines, events, duration_s)
         if match_ratio < 0.40 or not synced_lines:
-            print(f"  [Fallback timecodes] Low match ratio ({match_ratio:.1%}) for {title}, generating proportional LRC timecodes...")
+            print(f"  [No timecodes] Low match ratio ({match_ratio:.1%}) for {title}, keeping clean plain lyrics...")
             synced_lines, match_ratio = generate_fallback_synced_lines(raw_lines, duration_s)
 
     new_div_content = "\n".join(synced_lines)

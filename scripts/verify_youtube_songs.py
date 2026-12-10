@@ -329,8 +329,8 @@ La vidéo a été publiée le {song.get('datePublication', 'Non précisée')} su
 
 == Paroles ==
 <div class="sarah-lyrics">
-<span class="lrc-tag">[00:00.00]</span> Paroles officielles de {title} interprétée par Sara'h.<br />
-<span class="lrc-tag">[00:04.00]</span> (Paroles complètes en attente de transcription vérifiée)<br />
+Paroles officielles de {title} interprétée par Sara'h.<br />
+(Paroles complètes en attente de transcription vérifiée)
 </div>
 
 == Voir aussi ==

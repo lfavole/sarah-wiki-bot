@@ -2,7 +2,7 @@
 
 L'historique détaillé de chaque intervention est conservé dans `docs/taches/` :
 
-- [2026-12-10 — Issue #4, complétion de 12 paroles LRC, icône hatnote (bleu derrière rouge), séparation des mois du calendrier, règles MP/Laurent Favole & catégories](taches/2026-12-10-tache.md)
+- [2026-12-10 — Issue #4, complétion de paroles, nettoyage LRC factice, icônes hatnote & watch_icon, séparation des mois du calendrier, règles MP/Laurent Favole & catégories](taches/2026-12-10-tache.md)
 - [2026-12-09 — Paroles Disney/LRC, Livio Alidor, purge cache mod_rewrite, règles de contribution, mention contributeurs & réparation des workflows GitHub](taches/2026-12-09-tache.md)
 - [2026-12-08 — Conformité Wikipédia, VPN photos Fandom, normalisation Reprise/calendrier, contrastes, mobile, bannières d'homonymie & audit paroles](taches/2026-12-08-tache.md)
 - [2026-12-07 — Standardisation Infobox (Issue #2), mises à jour factuelles 2015/2026 et correctifs Agent IA](taches/2026-12-07-tache.md)

@@ -78,11 +78,11 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 - Usage : `python3 userscripts/update_song_links.py [--dry-run]`.
 
 ### `userscripts/ensure_all_lyrics.py` & `userscripts/repair_all_lyrics.py`
-- `ensure_all_lyrics.py` : garantit que toutes les chansons possèdent une section `== Paroles ==` avec `<span class="lrc-tag">` sans jamais écraser de vraies paroles existantes ni importer de spam/JS externe (`--dry-run` supporté).
+- `ensure_all_lyrics.py` : garantit que toutes les chansons possèdent une section `== Paroles ==` sans jamais écraser de vraies paroles existantes ni importer de spam/JS externe (`--dry-run` supporté) ; délègue à `sync_lyrics_batch.py` qui n'ajoute `<span class="lrc-tag">` que lorsqu'un alignement réel sur sous-titres YouTube est disponible (aucun timecode linéaire factice).
 - `repair_all_lyrics.py` : restaure depuis les révisions saines historiques les paroles écrasées, corrige les doublons d'ouverture (`Libérée, délivrée (La Reine des Neiges)`), applique les LRC vérifiés et nettoie les mentions erronées (`--dry-run` supporté).
 
 ### `userscripts/setup_common_css.py`
-- Fusionne systématiquement les règles complètes de mise en page (`.accueil-hero`, `.accueil-grid`, `.accueil-cal-*`, `.infobox-chanson*`, `.infobox-bio*`, `.hatnote`, `.sarah-lyrics`, `.lrc-tag`, `.sarah-catalog-table`, contrastes thème sombre Fandom et empilement mobile `< 768px`) avec la palette Bordeaux/Grenat (`Fandomdesktop.css`) et déploie vers Local (`MediaWiki:Common.css`) et Fandom (`MediaWiki:Common.css` + `MediaWiki:Fandomdesktop.css`) via `safe_update_page`.
+- Fusionne systématiquement les règles complètes de mise en page (`.accueil-hero`, `.accueil-grid`, `.accueil-cal-*`, `.infobox-chanson*`, `.infobox-bio*`, `.hatnote`, `.sarah-lyrics`, `.lrc-tag`, `.sarah-catalog-table`, `.sarah-watch-icon-*`, contrastes thème sombre Fandom et empilement mobile `< 768px`) avec la palette Bordeaux/Grenat (`Fandomdesktop.css`) et déploie vers Local (`MediaWiki:Common.css`) et Fandom (`MediaWiki:Common.css` + `MediaWiki:Fandomdesktop.css`) via `safe_update_page`.
 
 ---
 
