@@ -201,17 +201,43 @@ def download_video_for_ocr(vid: str, work_dir: str):
 
     duration_s = 0
     yt_title = ""
+    yt_captions = []
     if info_path and os.path.exists(info_path):
         try:
             info = json.load(open(info_path, "r", encoding="utf-8"))
             duration_s = int(info.get("duration") or 0)
             yt_title = info.get("title") or ""
+            subs = info.get("subtitles") or {}
+            auto = info.get("automatic_captions") or {}
+            cap_tracks = None
+            for l in ("fr", "fr-FR", "fr-orig"):
+                if l in subs:
+                    cap_tracks = subs[l]
+                    break
+            if not cap_tracks:
+                for l in ("fr-orig", "fr", "fr-FR"):
+                    if l in auto:
+                        cap_tracks = auto[l]
+                        break
+            if cap_tracks:
+                j3 = next((t for t in cap_tracks if t.get("ext") == "json3" and t.get("url")), None)
+                if j3 and "tlang=" not in j3["url"]:
+                    try:
+                        req = urllib.request.Request(j3["url"], headers={"User-Agent": "Mozilla/5.0"})
+                        with urllib.request.urlopen(req, timeout=12) as resp:
+                            j_data = json.loads(resp.read().decode("utf-8"))
+                        for ev in j_data.get("events", []):
+                            txt = "".join(s.get("utf8", "") for s in ev.get("segs", [])).strip()
+                            if txt:
+                                yt_captions.append({"t_ms": ev.get("tStartMs", 0), "text": txt})
+                    except Exception:
+                        pass
         except Exception:
             pass
 
     if not video_path or not os.path.exists(video_path):
-        return None, duration_s, "VIDEO_FILE_NOT_FOUND"
-    return video_path, duration_s, yt_title
+        return None, duration_s, yt_title, yt_captions, "VIDEO_FILE_NOT_FOUND"
+    return video_path, duration_s, yt_title, yt_captions, ""
 
 
 def extract_frames(video_path: str, frames_dir: str, fps: float = 0.67):
@@ -239,7 +265,8 @@ def extract_frames(video_path: str, frames_dir: str, fps: float = 0.67):
 
 def _clean_ocr_line(line: str) -> str:
     line = line.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
-    line = re.sub(r"[|_~`^*•■□◆◇►▶◄]+", " ", line)
+    line = re.sub(r"[|_~`^*•■□◆◇►▶◄\\{}\[\]]+", " ", line)
+    line = re.sub(r"^[\s:;.,/+\-=]+|[\s:;/+\-=]+$", "", line)
     line = re.sub(r"\s+", " ", line).strip()
     if len(line) < 2:
         return ""
@@ -404,6 +431,15 @@ def _format_lyric_case(line: str) -> str:
     return line
 
 
+def _is_subset_fragment(short_line: str, longer_line: str) -> bool:
+    ws = [w for w in _norm_for_dedup(short_line).split() if len(w) >= 2]
+    wl = set(_norm_for_dedup(longer_line).split())
+    if not ws or not wl or len(ws) >= len(wl):
+        return False
+    hits = sum(1 for w in ws if w in wl)
+    return hits / len(ws) >= 0.75
+
+
 def deduplicate_timeline_lines(frame_results, title: str):
     """
     Transforme la suite des captures OCR horodatées en liste de lignes (t_ms, line)
@@ -418,7 +454,6 @@ def deduplicate_timeline_lines(frame_results, title: str):
             nl = _norm_for_dedup(l)
             if not nl or nl == norm_title:
                 continue
-            # Filtrer les bandeaux de titre d'intro ("artiste", "french version", etc.)
             if fr["t_ms"] <= 7000 and (norm_title in nl or "french version" in nl or "cover" in nl):
                 continue
             kept_pairs.append((l, c))
@@ -449,12 +484,18 @@ def deduplicate_timeline_lines(frame_results, title: str):
         confs = mf.get("confs") or [70.0] * len(mf["lines"])
         for l, c in zip(mf["lines"], confs):
             matched_idx = None
+            skip_subset = False
             for idx_prev in range(max(0, len(extracted) - 6), len(extracted)):
-                if _line_sim(l, extracted[idx_prev]["text"]) >= 0.72:
+                prev_txt = extracted[idx_prev]["text"]
+                if _line_sim(l, prev_txt) >= 0.72:
                     matched_idx = idx_prev
                     break
+                if idx_prev >= len(extracted) - 3 and _is_subset_fragment(l, prev_txt):
+                    skip_subset = True
+                    break
+            if skip_subset:
+                continue
             if matched_idx is not None:
-                # Remplacer si la nouvelle lecture a une meilleure confiance et pas moins de texte
                 if c > extracted[matched_idx]["conf"] + 3 and len(l) >= len(extracted[matched_idx]["text"]) - 2:
                     extracted[matched_idx]["text"] = _format_lyric_case(l)
                     extracted[matched_idx]["conf"] = round(c, 1)
@@ -497,14 +538,14 @@ def process_one_song(title: str, vid: str, fps: float, workers: int):
     work_dir = tempfile.mkdtemp(prefix=f"ocr_{vid}_")
     try:
         t0 = time.time()
-        video_path, dur_s, dl_meta = download_video_for_ocr(vid, work_dir)
+        video_path, dur_s, yt_title, yt_captions, dl_err = download_video_for_ocr(vid, work_dir)
         t_dl = time.time() - t0
         if not video_path:
             return {
                 "title": title,
                 "vid": vid,
                 "status": "DOWNLOAD_FAILED",
-                "error": dl_meta,
+                "error": dl_err,
                 "timing": {"dl_s": round(t_dl, 1)},
             }
 
@@ -531,7 +572,7 @@ def process_one_song(title: str, vid: str, fps: float, workers: int):
         return {
             "title": title,
             "vid": vid,
-            "yt_title": dl_meta,
+            "yt_title": yt_title,
             "duration_s": dur_s,
             "total_frames": len(all_frames),
             "ocr_frames_run": len(kept_frames),
@@ -540,6 +581,7 @@ def process_one_song(title: str, vid: str, fps: float, workers: int):
             "quality": quality,
             "status": "OCR_OK" if quality["is_valid_lyrics"] else "NO_ONSCREEN_LYRICS",
             "extracted_lines": extracted,
+            "yt_captions": yt_captions,
         }
     except Exception as e:
         return {
