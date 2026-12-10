@@ -15,6 +15,7 @@ sur la page d'Accueil du MediaWiki officiel de Sara'h :
 
 import os
 import re
+import sys
 import json
 import datetime
 import urllib.parse
@@ -591,13 +592,18 @@ def update_accueil():
 * [https://music.apple.com/fr/artist/sarah/1454522812 Apple Music]
 * [https://www.instagram.com/sarahofficiel/ Instagram officiel]
 
+== 🤝 Contribuer et contributeurs ==
+<div class="accueil-box-alt">
+Ce wiki est créé et maintenu par Lfavole (seul contributeur à ce jour). Avant de créer ou modifier un article, merci de consulter les [[Règles de contribution]] (mise en forme inspirée de Wikipédia, informations vérifiées et sourcées).
+</div>
+
 [[Catégorie:Accueil]]"""
 
     accueil_state = c.local.get_page_state("Accueil")
     ok_accueil = c.create_or_edit_page(
         "Accueil",
         accueil_modular_wikitext,
-        "Modularisation de l'accueil : calendrier multi-sorties complet, lien Impar et compteur total",
+        "Ajout du bloc Contribuer et contributeurs en bas de la page d'accueil avec lien vers Règles de contribution",
         base_text=accueil_state.get("text") if accueil_state.get("exists") else None,
         expected_revid=accueil_state.get("revid"),
         expected_sha1=accueil_state.get("sha1"),
@@ -607,4 +613,4 @@ def update_accueil():
 
 
 if __name__ == "__main__":
-    update_accueil()
+    sys.exit(0 if update_accueil() else 1)

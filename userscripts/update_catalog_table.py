@@ -35,7 +35,7 @@ EXCLUDED_NON_SONGS = {
     "la magie de noël", "mon noël", "mon noël - ep", "mon noël 2",
     "1", "1 - ep", "princess sarah (album)", "archives wayback machine",
     "pour tous ceux (album)", "la force d'y croire (album)",
-    "désolée (french version)"
+    "désolée (french version)", "livio alidor", "règles de contribution"
 }
 
 MONTHS_FR = {

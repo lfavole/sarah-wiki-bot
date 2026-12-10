@@ -5,16 +5,29 @@ on:
     - cron: '0 3 * * *' # Tous les jours à 3h00 UTC (Mise à jour des vues et sync)
     - cron: '30 3 * * 1' # Chaque lundi à 3h30 UTC (Maintenance complète & audit)
   workflow_dispatch:
+    inputs:
+      full_maintenance:
+        description: "Exécuter aussi la maintenance hebdomadaire (catalogue & audit d'intégrité)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
 
+concurrency:
+  group: wiki-recurring-tasks
+  cancel-in-progress: false
+
 jobs:
   maintenance-taches:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.ADMIN_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Installer Python
         uses: actions/setup-python@v7
@@ -25,7 +38,7 @@ jobs:
       - name: Installer les paquets
         run: pip install -r requirements.txt
 
-      - name: Mettre à jour les vues YouTube et synchroniser les wikis
+      - name: Mettre à jour les vues YouTube et le calendrier
         env:
           WIKI_LOCAL_API_URL: ${{ vars.WIKI_LOCAL_API_URL }}
           WIKI_LOCAL_USER: ${{ vars.WIKI_LOCAL_USER }}
@@ -42,12 +55,47 @@ jobs:
         run: |
           python3 update_views_cache.py
           python3 update_accueil_calendar.py
-          python3 userscripts/bidirectional_sync.py --namespaces 0,10
+
+      - name: Maintenance hebdomadaire complète (catalogue & audit d'intégrité)
+        if: github.event.schedule == '30 3 * * 1' || (github.event_name == 'workflow_dispatch' && inputs.full_maintenance)
+        env:
+          WIKI_LOCAL_API_URL: ${{ vars.WIKI_LOCAL_API_URL }}
+          WIKI_LOCAL_USER: ${{ vars.WIKI_LOCAL_USER }}
+          WIKI_LOCAL_PASS: ${{ secrets.WIKI_LOCAL_PASS }}
+          FANDOM_DOMAIN: ${{ vars.FANDOM_DOMAIN }}
+          FANDOM_PATH: ${{ vars.FANDOM_PATH }}
+          FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
+          FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
+          WIKI_FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
+          WIKI_FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
+        run: |
+          python3 userscripts/update_catalog_table.py
+          python3 scripts/audit_wiki_integrity.py --fix
+
+      - name: Synchroniser les deux wikis (Local <-> Fandom)
+        env:
+          WIKI_LOCAL_API_URL: ${{ vars.WIKI_LOCAL_API_URL }}
+          WIKI_LOCAL_USER: ${{ vars.WIKI_LOCAL_USER }}
+          WIKI_LOCAL_PASS: ${{ secrets.WIKI_LOCAL_PASS }}
+          FANDOM_DOMAIN: ${{ vars.FANDOM_DOMAIN }}
+          FANDOM_PATH: ${{ vars.FANDOM_PATH }}
+          FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
+          FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
+          WIKI_FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
+          WIKI_FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
+        run: python3 userscripts/bidirectional_sync.py --namespaces 0,10
 
       - name: Commit et push des mises à jour automatiques
         run: |
           git config user.name "Bot Maintenance Wiki"
           git config user.email "bot@github.com"
-          git add cache/ canonical_songs_ready.json userscripts/sync_index.json || true
+          for p in cache/ canonical_songs_ready.json userscripts/sync_index.json; do
+            [ -e "$p" ] && git add "$p" || true
+          done
           git commit -m "🤖 Maintenance automatique (Vues, Calendrier & Index Sync)" || exit 0
+          git fetch origin main
+          if ! git pull --rebase -X theirs origin main; then
+            git rebase --abort || true
+            git pull --no-rebase -X ours origin main || true
+          fi
           git push

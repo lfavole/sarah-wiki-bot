@@ -120,9 +120,9 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 
 ## 5. Agent autonome & Workflows GitHub Actions
 
-- **`wiki_issue_agent.py`** : agent `ToolCallingAgent` (`smolagents` + `LiteLLMModel`) piloté par les Issues GitHub ouvertes (chaîne de secours Gemini → OpenRouter → Groq avec `num_retries=0` sur Groq pour éviter les blocages TPM, et commits git attribués au fournisseur IA).
-- **`.github/workflows/agent_wiki.yml`** : exécute `wiki_issue_agent.py` sur ouverture/commentaire (`continue`) d'Issue (hors label `tracking`), cron (`0 8,14,20 * * *`) ou `workflow_dispatch`, pousse le working tree et publie le rapport dans l'Issue via `actions/github-script@v9`.
-- **`.github/workflows/recurring_tasks.yml`** : exécute quotidiennement `update_views_cache.py`, `update_accueil_calendar.py` et `userscripts/bidirectional_sync.py --namespaces 0,10` puis pousse `cache/`, `canonical_songs_ready.json` et `userscripts/sync_index.json`.
-- **`.github/workflows/sync_photos_vpn.yml` & `.github/workflows/audit_lyrics_vpn.yml`** : workflows manuels (`workflow_dispatch`) montant un tunnel WireGuard (`secrets.WIREGUARD_CONF`) afin d'exécuter `userscripts/sync_photos.py` vers Fandom et `userscripts/audit_lyrics_captions.py` sur YouTube.
+- **`wiki_issue_agent.py`** : agent `ToolCallingAgent` (`smolagents` + `LiteLLMModel`) piloté par les Issues GitHub ouvertes (chaîne de secours Gemini → OpenRouter → Groq avec `num_retries=0` sur Groq pour éviter les blocages TPM, commits git attribués au fournisseur IA et `git pull --rebase` sécurisé).
+- **`.github/workflows/agent_wiki.yml`** : exécute `wiki_issue_agent.py` (timeout 30 min, variables `YTPTUBE_*` incluses) sur ouverture/commentaire (`continue`, hors PR) d'Issue (hors label `tracking`), cron (`0 8,14,20 * * *`) ou `workflow_dispatch`, pousse le working tree avec `git reset` sécurisé et publie le rapport (ou l'alerte d'échec) dans l'Issue via `actions/github-script@v9`.
+- **`.github/workflows/recurring_tasks.yml`** : exécute quotidiennement `update_views_cache.py`, `update_accueil_calendar.py`, le lundi (ou avec `full_maintenance=true`) `update_catalog_table.py` + `audit_wiki_integrity.py --fix`, puis `userscripts/bidirectional_sync.py --namespaces 0,10` et pousse `cache/`, `canonical_songs_ready.json` et `userscripts/sync_index.json` sous verrou `concurrency`.
+- **`.github/workflows/sync_photos_vpn.yml` & `.github/workflows/audit_lyrics_vpn.yml`** : workflows manuels (`workflow_dispatch`) sérialisés sous le groupe `wiki-vpn-tunnel` montant un tunnel WireGuard (`secrets.WIREGUARD_CONF`) afin d'exécuter `userscripts/sync_photos.py` vers Fandom et `userscripts/audit_lyrics_captions.py` sur YouTube.
 
 

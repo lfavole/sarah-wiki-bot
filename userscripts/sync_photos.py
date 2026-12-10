@@ -58,16 +58,30 @@ def get_all_images(inst) -> Dict[str, str]:
 
 
 def download_bytes(url: str, inst, referer: str) -> bytes:
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": inst.user_agent,
-            "Referer": referer,
-            "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-        },
-    )
-    with inst.opener.open(req, timeout=45) as resp:
-        return resp.read()
+    import time
+    user_agents = [
+        inst.user_agent,
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    ]
+    last_err = None
+    for idx, ua in enumerate(user_agents):
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": ua,
+                "Referer": referer,
+                "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+            },
+        )
+        try:
+            with inst.opener.open(req, timeout=45) as resp:
+                return resp.read()
+        except Exception as e:
+            last_err = e
+            if idx < len(user_agents) - 1:
+                time.sleep(2 * (idx + 1))
+    raise last_err
 
 
 def main():

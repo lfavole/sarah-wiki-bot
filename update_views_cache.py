@@ -316,7 +316,7 @@ class ViewsCacheManager:
             wiki_client = MediaWikiClient()
             if not wiki_client.login():
                 print("[!] Échec de connexion MediaWiki. La synchronisation wiki ne pourra pas s'effectuer.")
-                wiki_client = None
+                sys.exit(1)
 
         total_views_batch = 0
 

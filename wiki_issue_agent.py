@@ -249,7 +249,11 @@ def commit_and_push(message: str) -> str:
         res_commit = subprocess.run(["git", "commit", "-m", message], capture_output=True, text=True)
         if res_commit.returncode != 0 and "nothing to commit" not in res_commit.stdout:
             return f"Commit échoué : {res_commit.stderr or res_commit.stdout}"
-        subprocess.run(["git", "pull", "--rebase"], capture_output=True, text=True)
+        subprocess.run(["git", "fetch", "origin", "main"], capture_output=True, text=True)
+        reb = subprocess.run(["git", "pull", "--rebase", "-X", "theirs", "origin", "main"], capture_output=True, text=True)
+        if reb.returncode != 0:
+            subprocess.run(["git", "rebase", "--abort"], capture_output=True, text=True)
+            subprocess.run(["git", "pull", "--no-rebase", "-X", "ours", "origin", "main"], capture_output=True, text=True)
         subprocess.run(["git", "push"], check=True, capture_output=True, text=True)
         return f"Commit & Push réussis en tant que '{uname} <{umail}>'."
     except Exception as e:

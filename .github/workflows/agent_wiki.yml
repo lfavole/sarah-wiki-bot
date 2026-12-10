@@ -21,9 +21,11 @@ jobs:
   run-agent:
     if: >
       github.event_name != 'issue_comment' ||
-      (github.event.comment.user.login == github.repository_owner &&
+      (!github.event.issue.pull_request &&
+       github.event.comment.user.login == github.repository_owner &&
        contains(github.event.comment.body, 'continue'))
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v7
@@ -103,6 +105,7 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: '3.11'
+          cache: 'pip'
 
       - name: Installer les bibliothèques
         if: steps.pick_issue.outputs.has_issue == 'true'
@@ -111,13 +114,14 @@ jobs:
           pip install -r requirements.txt
 
       - name: Exécuter l'agent Wiki
+        id: run_agent
         if: steps.pick_issue.outputs.has_issue == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_PAT: ${{ secrets.GITHUB_PAT }}
+          GITHUB_PAT: ${{ secrets.ADMIN_PAT || secrets.GITHUB_PAT }}
           ADMIN_PAT: ${{ secrets.ADMIN_PAT }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           WIKI_LOCAL_API_URL: ${{ vars.WIKI_LOCAL_API_URL }}
@@ -129,6 +133,9 @@ jobs:
           FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
           WIKI_FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
           WIKI_FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
+          YTPTUBE_URL: ${{ vars.YTPTUBE_URL }}
+          YTPTUBE_USER: ${{ vars.YTPTUBE_USER }}
+          YTPTUBE_API_KEY: ${{ secrets.YTPTUBE_API_KEY }}
           ISSUE_NUMBER: ${{ steps.pick_issue.outputs.number }}
           ISSUE_TITLE: ${{ steps.pick_issue.outputs.title }}
           ISSUE_BODY: ${{ steps.pick_issue.outputs.body }}
@@ -136,28 +143,47 @@ jobs:
         run: python wiki_issue_agent.py 2>&1
 
       - name: Sauvegarder le working tree (Commit & Push)
-        if: steps.pick_issue.outputs.has_issue == 'true'
+        if: always() && steps.pick_issue.outputs.has_issue == 'true'
         run: |
           git config user.name "Agent Wiki Autonome"
           git config user.email "bot@github.com"
           git add .
-          git reset -- bilan_session.json tache_*.log || true
+          git reset -- bilan_session.json 2>/dev/null || true
+          for f in tache_*.log; do
+            [ -e "$f" ] && git reset -- "$f" 2>/dev/null || true
+          done
           git commit -m "Progression Issue #${{ steps.pick_issue.outputs.number }}" || exit 0
-          git pull --rebase || true
+          git fetch origin main
+          if ! git pull --rebase -X theirs origin main; then
+            git rebase --abort || true
+            git pull --no-rebase -X ours origin main || true
+          fi
           git push
         shell: bash
 
       - name: Poster le rapport et fermer l'Issue si terminée
-        if: steps.pick_issue.outputs.has_issue == 'true'
+        if: always() && steps.pick_issue.outputs.has_issue == 'true'
         uses: actions/github-script@v9
         env:
           ISSUE_NUM: ${{ steps.pick_issue.outputs.number }}
+          RUN_OUTCOME: ${{ steps.run_agent.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
             const fs = require('fs');
-            if (!fs.existsSync('bilan_session.json')) return;
-            const bilan = JSON.parse(fs.readFileSync('bilan_session.json', 'utf8'));
             const issueNumber = parseInt(process.env.ISSUE_NUM, 10);
+            if (!fs.existsSync('bilan_session.json')) {
+              if (process.env.RUN_OUTCOME === 'failure' || process.env.RUN_OUTCOME === 'cancelled') {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  body: `⚠️ **L'exécution de l'agent a été interrompue** (statut : \`${process.env.RUN_OUTCOME}\`).\n\nConsulter les logs du workflow : ${process.env.RUN_URL}`
+                });
+              }
+              return;
+            }
+            const bilan = JSON.parse(fs.readFileSync('bilan_session.json', 'utf8'));
 
             await github.rest.issues.createComment({
               owner: context.repo.owner,

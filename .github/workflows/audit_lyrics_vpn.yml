@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: wiki-vpn-tunnel
+  cancel-in-progress: false
+
 jobs:
   audit-lyrics:
     runs-on: ubuntu-latest
@@ -18,6 +22,8 @@ jobs:
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.ADMIN_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Installer Python
         uses: actions/setup-python@v7
@@ -27,8 +33,10 @@ jobs:
 
       - name: Installer WireGuard, yt-dlp et dépendances
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq wireguard-tools resolvconf || sudo apt-get install -y -qq wireguard-tools
+          for attempt in 1 2 3; do
+            sudo apt-get update -qq && (sudo apt-get install -y -qq wireguard-tools resolvconf || sudo apt-get install -y -qq wireguard-tools) && break
+            sleep 5
+          done
           pip install -r requirements.txt yt-dlp
 
       - name: Activer le tunnel VPN WireGuard
@@ -82,7 +90,13 @@ jobs:
         run: |
           git config user.name "Agent Wiki Autonome"
           git config user.email "bot@github.com"
-          git add -f cache/lyrics_captions_audit.json cache/targeted_captions_dump.json 2>/dev/null || git add cache/lyrics_captions_audit.json
+          for f in cache/lyrics_captions_audit.json cache/targeted_captions_dump.json; do
+            [ -f "$f" ] && git add -f "$f" || true
+          done
           git commit -m "Rapport audit paroles vs sous-titres YouTube [skip ci]" || exit 0
-          git pull --rebase || true
+          git fetch origin main
+          if ! git pull --rebase -X theirs origin main; then
+            git rebase --abort || true
+            git pull --no-rebase -X ours origin main || true
+          fi
           git push

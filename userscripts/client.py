@@ -168,42 +168,45 @@ class BaseWikiInstance:
         self.csrf_token = None
 
     def login(self) -> bool:
-        try:
-            url_token = f"{self.api_url}?action=query&meta=tokens&type=login&format=json"
-            req1 = urllib.request.Request(url_token, headers={"User-Agent": self.user_agent})
-            with self.opener.open(req1, timeout=20) as r:
-                data1 = json.loads(r.read().decode("utf-8"))
-            login_token = data1.get("query", {}).get("tokens", {}).get("logintoken")
+        for attempt in range(3):
+            try:
+                url_token = f"{self.api_url}?action=query&meta=tokens&type=login&format=json"
+                req1 = urllib.request.Request(url_token, headers={"User-Agent": self.user_agent})
+                with self.opener.open(req1, timeout=25) as r:
+                    data1 = json.loads(r.read().decode("utf-8"))
+                login_token = data1.get("query", {}).get("tokens", {}).get("logintoken")
 
-            if not login_token:
-                print(f"[{self.name}] Erreur : Impossible d'obtenir le jeton de connexion.")
-                return False
+                if not login_token:
+                    print(f"[{self.name}] Erreur : Impossible d'obtenir le jeton de connexion.")
+                    return False
 
-            login_data = urllib.parse.urlencode({
-                "action": "login",
-                "lgname": self.user,
-                "lgpassword": self.password,
-                "lgtoken": login_token,
-                "format": "json"
-            }).encode("utf-8")
+                login_data = urllib.parse.urlencode({
+                    "action": "login",
+                    "lgname": self.user,
+                    "lgpassword": self.password,
+                    "lgtoken": login_token,
+                    "format": "json"
+                }).encode("utf-8")
 
-            req2 = urllib.request.Request(self.api_url, data=login_data, headers={"User-Agent": self.user_agent})
-            with self.opener.open(req2, timeout=20) as r:
-                data2 = json.loads(r.read().decode("utf-8"))
-            if data2.get("login", {}).get("result") != "Success":
-                print(f"[{self.name}] Erreur de connexion : {data2}")
-                return False
+                req2 = urllib.request.Request(self.api_url, data=login_data, headers={"User-Agent": self.user_agent})
+                with self.opener.open(req2, timeout=25) as r:
+                    data2 = json.loads(r.read().decode("utf-8"))
+                if data2.get("login", {}).get("result") != "Success":
+                    print(f"[{self.name}] Erreur de connexion : {data2}")
+                    return False
 
-            url_csrf = f"{self.api_url}?action=query&meta=tokens&format=json"
-            req3 = urllib.request.Request(url_csrf, headers={"User-Agent": self.user_agent})
-            with self.opener.open(req3, timeout=20) as r:
-                data3 = json.loads(r.read().decode("utf-8"))
-            self.csrf_token = data3.get("query", {}).get("tokens", {}).get("csrftoken")
+                url_csrf = f"{self.api_url}?action=query&meta=tokens&format=json"
+                req3 = urllib.request.Request(url_csrf, headers={"User-Agent": self.user_agent})
+                with self.opener.open(req3, timeout=25) as r:
+                    data3 = json.loads(r.read().decode("utf-8"))
+                self.csrf_token = data3.get("query", {}).get("tokens", {}).get("csrftoken")
 
-            return bool(self.csrf_token)
-        except Exception as e:
-            print(f"[{self.name}] Exception lors de la connexion : {e}")
-            return False
+                return bool(self.csrf_token)
+            except Exception as e:
+                print(f"[{self.name}] Exception lors de la connexion (tentative {attempt + 1}/3) : {e}")
+                if attempt < 2:
+                    time.sleep(2 * (attempt + 1))
+        return False
 
     def get_page_state(self, title: str) -> Dict:
         """
