@@ -1,0 +1,2435 @@
+{
+  "total_missing_with_video": 133,
+  "cached_results_count": 3,
+  "last_batch_count": 3,
+  "last_batch_ocr_ok": 3,
+  "last_batch_no_onscreen": 0,
+  "last_batch_failed": 0,
+  "applied_to_wiki_count": 0,
+  "results": [
+    {
+      "title": "2U (French Version)",
+      "vid": "b8LBC6RB8SE",
+      "yt_title": "2U ( FRENCH VERSION ) DAVID GUETTA FT. JUSTIN BIEBER ( SARA'H COVER )",
+      "duration_s": 171,
+      "total_frames": 115,
+      "ocr_frames_run": 114,
+      "merged_captures": 75,
+      "timing": {
+        "dl_s": 4.0,
+        "ffmpeg_s": 1.7,
+        "ocr_s": 6.8
+      },
+      "quality": {
+        "line_count": 213,
+        "unique_lines": 173,
+        "word_count": 569,
+        "fr_word_ratio": 0.431,
+        "is_valid_lyrics": true
+      },
+      "status": "OCR_OK",
+      "extracted_lines": [
+        {
+          "t_ms": 1493,
+          "text": "SARA'H - 2ÙU"
+        },
+        {
+          "t_ms": 1493,
+          "text": "( FRENCH VERSION ) COVER"
+        },
+        {
+          "t_ms": 1493,
+          "text": "DAVID GUETTA FT. JUSTIN"
+        },
+        {
+          "t_ms": 1493,
+          "text": "BIEBER"
+        },
+        {
+          "t_ms": 7463,
+          "text": "JE POURRAIS M'ENVOLER N'IMPORTE OÙ POUR TOi"
+        },
+        {
+          "t_ms": 7463,
+          "text": "û À,"
+        },
+        {
+          "t_ms": 11940,
+          "text": "ah"
+        },
+        {
+          "t_ms": 11940,
+          "text": "ee ls"
+        },
+        {
+          "t_ms": 13433,
+          "text": "à A"
+        },
+        {
+          "t_ms": 13433,
+          "text": "dd"
+        },
+        {
+          "t_ms": 13433,
+          "text": "La Ê"
+        },
+        {
+          "t_ms": 13433,
+          "text": "1 Un"
+        },
+        {
+          "t_ms": 13433,
+          "text": "PAS UNE LARME NE COULERA SANS QUE TU NE"
+        },
+        {
+          "t_ms": 13433,
+          "text": "SOIS LA LA"
+        },
+        {
+          "t_ms": 14925,
+          "text": "- il"
+        },
+        {
+          "t_ms": 14925,
+          "text": "st NW /"
+        },
+        {
+          "t_ms": 14925,
+          "text": "us"
+        },
+        {
+          "t_ms": 14925,
+          "text": "PAS UNE LARME NE CO RA SANS QUE TU NE"
+        },
+        {
+          "t_ms": 14925,
+          "text": "SOIS LÀ Nu"
+        },
+        {
+          "t_ms": 16418,
+          "text": "IA"
+        },
+        {
+          "t_ms": 17910,
+          "text": "ns £"
+        },
+        {
+          "t_ms": 17910,
+          "text": "Ke"
+        },
+        {
+          "t_ms": 17910,
+          "text": "LT LS"
+        },
+        {
+          "t_ms": 19403,
+          "text": "CHAQUE BOUFFÉE D'AIR QUE J 4 ES PIRE"
+        },
+        {
+          "t_ms": 19403,
+          "text": "JE VEUX LA PARTAGER AVEC TOI Le"
+        },
+        {
+          "t_ms": 23881,
+          "text": "if"
+        },
+        {
+          "t_ms": 25373,
+          "text": "x 4"
+        },
+        {
+          "t_ms": 25373,
+          "text": "CHAQUE BOUFFÉE Le QUE VE RESPIRE"
+        },
+        {
+          "t_ms": 26866,
+          "text": "ch"
+        },
+        {
+          "t_ms": 26866,
+          "text": "le"
+        },
+        {
+          "t_ms": 26866,
+          "text": "4 j:"
+        },
+        {
+          "t_ms": 26866,
+          "text": "PAS UNE PRÔMESSE QUE JE NE SAURAIS TENIR"
+        },
+        {
+          "t_ms": 26866,
+          "text": "JE GRAVIRAI DES MONTAGNES TU VERRAS"
+        },
+        {
+          "t_ms": 32836,
+          "text": "= ii"
+        },
+        {
+          "t_ms": 34328,
+          "text": "en."
+        },
+        {
+          "t_ms": 34328,
+          "text": "S A"
+        },
+        {
+          "t_ms": 34328,
+          "text": "! Vo"
+        },
+        {
+          "t_ms": 34328,
+          "text": "S'IL S'AGIT DE TOI"
+        },
+        {
+          "t_ms": 34328,
+          "text": "CE N'EST PAS UN CRIME"
+        },
+        {
+          "t_ms": 35821,
+          "text": "5 nl"
+        },
+        {
+          "t_ms": 35821,
+          "text": "n à"
+        },
+        {
+          "t_ms": 35821,
+          "text": "nr] » N L"
+        },
+        {
+          "t_ms": 35821,
+          "text": "S'IL S'AGIT DE TOI"
+        },
+        {
+          "t_ms": 35821,
+          "text": "CE N'EST PAS UN CRIME"
+        },
+        {
+          "t_ms": 37313,
+          "text": "LZ"
+        },
+        {
+          "t_ms": 37313,
+          "text": "és"
+        },
+        {
+          "t_ms": 37313,
+          "text": "S D"
+        },
+        {
+          "t_ms": 37313,
+          "text": "S'IL S'AGIT DE TOI"
+        },
+        {
+          "t_ms": 37313,
+          "text": "CE N'EST PAS UN CRIME"
+        },
+        {
+          "t_ms": 40299,
+          "text": "Te. \\ ne"
+        },
+        {
+          "t_ms": 40299,
+          "text": "METTONS Nds ÂMES ENSEMBLE"
+        },
+        {
+          "t_ms": 40299,
+          "text": "SANS QU'ELLES NE S'ABIMENT"
+        },
+        {
+          "t_ms": 43284,
+          "text": "Del"
+        },
+        {
+          "t_ms": 43284,
+          "text": "' Ve"
+        },
+        {
+          "t_ms": 43284,
+          "text": "RON"
+        },
+        {
+          "t_ms": 44776,
+          "text": "CA"
+        },
+        {
+          "t_ms": 44776,
+          "text": "Pers A7"
+        },
+        {
+          "t_ms": 44776,
+          "text": "METTONS NÔS ÂMES eus L"
+        },
+        {
+          "t_ms": 44776,
+          "text": "SANS QU'ELLES NE S'ABIMEN \\"
+        },
+        {
+          "t_ms": 47761,
+          "text": "ue"
+        },
+        {
+          "t_ms": 47761,
+          "text": "EL"
+        },
+        {
+          "t_ms": 47761,
+          "text": "ac N"
+        },
+        {
+          "t_ms": 47761,
+          "text": "S'IL S'AGIT DE TOI à"
+        },
+        {
+          "t_ms": 47761,
+          "text": "OUVRE TES YEUX ns"
+        },
+        {
+          "t_ms": 49254,
+          "text": "de"
+        },
+        {
+          "t_ms": 53731,
+          "text": "ñ VRP"
+        },
+        {
+          "t_ms": 53731,
+          "text": "JE PARLE AVEC MON COEUR"
+        },
+        {
+          "t_ms": 53731,
+          "text": "QUAND IL S'AGIT DE TOI"
+        },
+        {
+          "t_ms": 53731,
+          "text": "\" à Xe \\"
+        },
+        {
+          "t_ms": 58209,
+          "text": "N\\7"
+        },
+        {
+          "t_ms": 59701,
+          "text": "de"
+        },
+        {
+          "t_ms": 59701,
+          "text": "vi"
+        },
+        {
+          "t_ms": 59701,
+          "text": "Le N"
+        },
+        {
+          "t_ms": 59701,
+          "text": "2. si"
+        },
+        {
+          "t_ms": 59701,
+          "text": "JE PARLE AVEC MON COEUR"
+        },
+        {
+          "t_ms": 59701,
+          "text": "QUAND IL S'AGIT DE TOI N"
+        },
+        {
+          "t_ms": 59701,
+          "text": "' Ne"
+        },
+        {
+          "t_ms": 61194,
+          "text": "TF ;"
+        },
+        {
+          "t_ms": 61194,
+          "text": "pes"
+        },
+        {
+          "t_ms": 62687,
+          "text": "OUI DE TOI"
+        },
+        {
+          "t_ms": 64179,
+          "text": "de"
+        },
+        {
+          "t_ms": 64179,
+          "text": "il fr"
+        },
+        {
+          "t_ms": 64179,
+          "text": "4 n"
+        },
+        {
+          "t_ms": 65672,
+          "text": "\" n FR"
+        },
+        {
+          "t_ms": 67164,
+          "text": "ee"
+        },
+        {
+          "t_ms": 70149,
+          "text": "F4"
+        },
+        {
+          "t_ms": 70149,
+          "text": "JE VEUX PARTAGER ÇA"
+        },
+        {
+          "t_ms": 71642,
+          "text": "ET"
+        },
+        {
+          "t_ms": 73134,
+          "text": "LL\""
+        },
+        {
+          "t_ms": 73134,
+          "text": "/ «À Ph"
+        },
+        {
+          "t_ms": 79104,
+          "text": "fr\" i"
+        },
+        {
+          "t_ms": 79104,
+          "text": "CUPIDON N'EST PAS LOIN SA'FLÈCHE PORTE TON"
+        },
+        {
+          "t_ms": 79104,
+          "text": "NOM ' 77 Re"
+        },
+        {
+          "t_ms": 80597,
+          "text": "CUPIDON N Le PAS LO rs"
+        },
+        {
+          "t_ms": 80597,
+          "text": "' IN SX FLÈGHE PORTE TON"
+        },
+        {
+          "t_ms": 80597,
+          "text": "NOM NN &Q"
+        },
+        {
+          "t_ms": 82090,
+          "text": "ÿ à"
+        },
+        {
+          "t_ms": 82090,
+          "text": "7. : Se Fi."
+        },
+        {
+          "t_ms": 82090,
+          "text": "' Le"
+        },
+        {
+          "t_ms": 83582,
+          "text": "4 A"
+        },
+        {
+          "t_ms": 83582,
+          "text": "SC"
+        },
+        {
+          "t_ms": 85075,
+          "text": "re"
+        },
+        {
+          "t_ms": 85075,
+          "text": "Lol"
+        },
+        {
+          "t_ms": 85075,
+          "text": "À VOULOIR RESTER SEUL TU Ne PERDRE POUR"
+        },
+        {
+          "t_ms": 85075,
+          "text": "DE BON"
+        },
+        {
+          "t_ms": 86567,
+          "text": "LS ' al"
+        },
+        {
+          "t_ms": 86567,
+          "text": "nn oe S"
+        },
+        {
+          "t_ms": 86567,
+          "text": "DE BON LT"
+        },
+        {
+          "t_ms": 88060,
+          "text": "À VOULOIR RESTER SEUL TU PEUX ME PERDRE POUR"
+        },
+        {
+          "t_ms": 88060,
+          "text": "DE BON ON"
+        },
+        {
+          "t_ms": 89552,
+          "text": "Fr ik"
+        },
+        {
+          "t_ms": 89552,
+          "text": "oz à"
+        },
+        {
+          "t_ms": 89552,
+          "text": "SD"
+        },
+        {
+          "t_ms": 91045,
+          "text": "Les nr"
+        },
+        {
+          "t_ms": 91045,
+          "text": "SUIS LE CHEMIN SÛVRE TON ESPRIT"
+        },
+        {
+          "t_ms": 91045,
+          "text": "NE LAISSE PAS CE VIDE DANSTON LIT"
+        },
+        {
+          "t_ms": 91045,
+          "text": "\" RS"
+        },
+        {
+          "t_ms": 94030,
+          "text": "y C4"
+        },
+        {
+          "t_ms": 94030,
+          "text": "Là"
+        },
+        {
+          "t_ms": 94030,
+          "text": "SUIS LE CHEMIN OUVRE TON ESPRIT"
+        },
+        {
+          "t_ms": 94030,
+          "text": "NE LAISSE PAS CE VIDE DANS TON LIT"
+        },
+        {
+          "t_ms": 94030,
+          "text": "' à LUS"
+        },
+        {
+          "t_ms": 98507,
+          "text": "C3"
+        },
+        {
+          "t_ms": 98507,
+          "text": "st"
+        },
+        {
+          "t_ms": 98507,
+          "text": "Eur . L'"
+        },
+        {
+          "t_ms": 98507,
+          "text": "n De"
+        },
+        {
+          "t_ms": 98507,
+          "text": "SC"
+        },
+        {
+          "t_ms": 98507,
+          "text": "PRENDS MOI LA MAIN PUISQUEXTOUT EST DIT"
+        },
+        {
+          "t_ms": 98507,
+          "text": "OUI POUR TOI JE DONNERAIS MAVVIE."
+        },
+        {
+          "t_ms": 100000,
+          "text": "1 À à"
+        },
+        {
+          "t_ms": 105970,
+          "text": "14"
+        },
+        {
+          "t_ms": 105970,
+          "text": "LT"
+        },
+        {
+          "t_ms": 105970,
+          "text": "CN"
+        },
+        {
+          "t_ms": 105970,
+          "text": "S'IL S'AGIT DE TOI '"
+        },
+        {
+          "t_ms": 105970,
+          "text": "CE N'EST PAS UN CRIME \\"
+        },
+        {
+          "t_ms": 107463,
+          "text": "he :"
+        },
+        {
+          "t_ms": 107463,
+          "text": "AN"
+        },
+        {
+          "t_ms": 108955,
+          "text": "Les"
+        },
+        {
+          "t_ms": 108955,
+          "text": "ne A à 4"
+        },
+        {
+          "t_ms": 108955,
+          "text": "tr N.1"
+        },
+        {
+          "t_ms": 108955,
+          "text": "NX"
+        },
+        {
+          "t_ms": 108955,
+          "text": "S'IL S'AGIT DE TOI :"
+        },
+        {
+          "t_ms": 108955,
+          "text": "CE N'EST PAS UN CRIME"
+        },
+        {
+          "t_ms": 110448,
+          "text": "Éd"
+        },
+        {
+          "t_ms": 110448,
+          "text": "Vi"
+        },
+        {
+          "t_ms": 110448,
+          "text": "N .X"
+        },
+        {
+          "t_ms": 110448,
+          "text": "j Se) 0"
+        },
+        {
+          "t_ms": 110448,
+          "text": "S'IL S'AGIT DE TOI No:"
+        },
+        {
+          "t_ms": 110448,
+          "text": "CE N'EST PAS UN CRIME >"
+        },
+        {
+          "t_ms": 111940,
+          "text": "ES"
+        },
+        {
+          "t_ms": 111940,
+          "text": "NS"
+        },
+        {
+          "t_ms": 113433,
+          "text": "à \\ À"
+        },
+        {
+          "t_ms": 113433,
+          "text": "METTONS NOS ÂMES ENSEMBLE"
+        },
+        {
+          "t_ms": 113433,
+          "text": "SANS QU'ELLES NE PABIMENE"
+        },
+        {
+          "t_ms": 116418,
+          "text": "\\Il"
+        },
+        {
+          "t_ms": 116418,
+          "text": "SN a"
+        },
+        {
+          "t_ms": 117910,
+          "text": "METTONS NOS AME GNT ane"
+        },
+        {
+          "t_ms": 117910,
+          "text": "\" Na"
+        },
+        {
+          "t_ms": 117910,
+          "text": "LE"
+        },
+        {
+          "t_ms": 119403,
+          "text": "Pal"
+        },
+        {
+          "t_ms": 119403,
+          "text": "Sd"
+        },
+        {
+          "t_ms": 119403,
+          "text": "LS"
+        },
+        {
+          "t_ms": 119403,
+          "text": "S'IL S'AGIT DE TOI"
+        },
+        {
+          "t_ms": 119403,
+          "text": "OUVRE TES YEUX"
+        },
+        {
+          "t_ms": 120896,
+          "text": "[Su"
+        },
+        {
+          "t_ms": 120896,
+          "text": "eo 0"
+        },
+        {
+          "t_ms": 120896,
+          "text": ". EN"
+        },
+        {
+          "t_ms": 120896,
+          "text": "S'IL S'AGIT DE TOI }"
+        },
+        {
+          "t_ms": 120896,
+          "text": "OUVRE TES YEUX"
+        },
+        {
+          "t_ms": 126866,
+          "text": ". if"
+        },
+        {
+          "t_ms": 126866,
+          "text": "« L4"
+        },
+        {
+          "t_ms": 126866,
+          "text": "JE PARLE AVEC MON COEUR"
+        },
+        {
+          "t_ms": 126866,
+          "text": "QUAND IL S'AGIT DE TOI ."
+        },
+        {
+          "t_ms": 132836,
+          "text": "LL"
+        },
+        {
+          "t_ms": 132836,
+          "text": "in"
+        },
+        {
+          "t_ms": 132836,
+          "text": "et"
+        },
+        {
+          "t_ms": 132836,
+          "text": "NY"
+        },
+        {
+          "t_ms": 132836,
+          "text": "Vi"
+        },
+        {
+          "t_ms": 132836,
+          "text": "JE PARLE AvEc MON COEUR"
+        },
+        {
+          "t_ms": 132836,
+          "text": "QUAND IL S'AGIT DE TOI Ex"
+        },
+        {
+          "t_ms": 134328,
+          "text": "OUI DE TOI KI"
+        },
+        {
+          "t_ms": 135821,
+          "text": "Vu"
+        },
+        {
+          "t_ms": 137313,
+          "text": "KA"
+        },
+        {
+          "t_ms": 138806,
+          "text": "l NA"
+        },
+        {
+          "t_ms": 140299,
+          "text": "EN h"
+        },
+        {
+          "t_ms": 140299,
+          "text": "\" Lt"
+        },
+        {
+          "t_ms": 141791,
+          "text": "st D"
+        },
+        {
+          "t_ms": 141791,
+          "text": "là Je"
+        },
+        {
+          "t_ms": 141791,
+          "text": "JE VEUX PARTAGER ÇA"
+        },
+        {
+          "t_ms": 144776,
+          "text": "Um,"
+        },
+        {
+          "t_ms": 146269,
+          "text": "LA"
+        },
+        {
+          "t_ms": 147761,
+          "text": "Le ï"
+        },
+        {
+          "t_ms": 150746,
+          "text": "F À"
+        },
+        {
+          "t_ms": 150746,
+          "text": "JE POURRAIS M'ENVOLER N'IMPORTE OÙ POUR TOI"
+        },
+        {
+          "t_ms": 153731,
+          "text": ": t LE]"
+        },
+        {
+          "t_ms": 153731,
+          "text": "U 4"
+        },
+        {
+          "t_ms": 153731,
+          "text": "7.8"
+        },
+        {
+          "t_ms": 153731,
+          "text": "s 2"
+        },
+        {
+          "t_ms": 153731,
+          "text": "JE POURRAIS M'ENVOLERQN'IM ORTE OÙ POUR TOI"
+        },
+        {
+          "t_ms": 153731,
+          "text": "\" ee"
+        },
+        {
+          "t_ms": 155224,
+          "text": "Le"
+        },
+        {
+          "t_ms": 158209,
+          "text": "PAS UNE LARME NE COLERA SANS QUE TU NE"
+        },
+        {
+          "t_ms": 158209,
+          "text": "SOIS LA PONS"
+        },
+        {
+          "t_ms": 159701,
+          "text": "LS 4"
+        },
+        {
+          "t_ms": 159701,
+          "text": "3 à"
+        },
+        {
+          "t_ms": 159701,
+          "text": "SOIS LA A"
+        },
+        {
+          "t_ms": 161194,
+          "text": "2e"
+        },
+        {
+          "t_ms": 161194,
+          "text": "EN"
+        },
+        {
+          "t_ms": 161194,
+          "text": "L en Pa"
+        },
+        {
+          "t_ms": 162687,
+          "text": "ré"
+        },
+        {
+          "t_ms": 162687,
+          "text": "6 d"
+        },
+        {
+          "t_ms": 165672,
+          "text": "LA"
+        },
+        {
+          "t_ms": 165672,
+          "text": "v «4"
+        }
+      ]
+    },
+    {
+      "title": "A New Day Has Come (French Version)",
+      "vid": "li0Io-V8FW4",
+      "yt_title": "A NEW DAY HAS COME ( FRENCH VERSION ) CELINE DION ( SARA’H COVER ) + SURPRISE 💕",
+      "duration_s": 228,
+      "total_frames": 153,
+      "ocr_frames_run": 153,
+      "merged_captures": 114,
+      "timing": {
+        "dl_s": 4.2,
+        "ffmpeg_s": 3.2,
+        "ocr_s": 9.4
+      },
+      "quality": {
+        "line_count": 222,
+        "unique_lines": 213,
+        "word_count": 658,
+        "fr_word_ratio": 0.36,
+        "is_valid_lyrics": true
+      },
+      "status": "OCR_OK",
+      "extracted_lines": [
+        {
+          "t_ms": 0,
+          "text": "{ UN NOUVEAU JOUR EST LÀ }"
+        },
+        {
+          "t_ms": 5970,
+          "text": "CELINE DION"
+        },
+        {
+          "t_ms": 19403,
+          "text": "° ue ee +. À 7"
+        },
+        {
+          "t_ms": 19403,
+          "text": "ee"
+        },
+        {
+          "t_ms": 19403,
+          "text": "ro -"
+        },
+        {
+          "t_ms": 19403,
+          "text": "Mrs:"
+        },
+        {
+          "t_ms": 19403,
+          "text": "CR"
+        },
+        {
+          "t_ms": 20896,
+          "text": "CORTE - . ot"
+        },
+        {
+          "t_ms": 20896,
+          "text": "Do, \"me no"
+        },
+        {
+          "t_ms": 20896,
+          "text": ") RE"
+        },
+        {
+          "t_ms": 20896,
+          "text": "ann MER"
+        },
+        {
+          "t_ms": 20896,
+          "text": "EE"
+        },
+        {
+          "t_ms": 22388,
+          "text": "LU OR ON! De \"OL"
+        },
+        {
+          "t_ms": 22388,
+          "text": "A a"
+        },
+        {
+          "t_ms": 23881,
+          "text": "ti me sn L"
+        },
+        {
+          "t_ms": 23881,
+          "text": "HUE,"
+        },
+        {
+          "t_ms": 23881,
+          "text": "Sa"
+        },
+        {
+          "t_ms": 25373,
+          "text": "J'AI ATTENDU SI LONGTEMPS Sir"
+        },
+        {
+          "t_ms": 28358,
+          "text": "7 NE"
+        },
+        {
+          "t_ms": 28358,
+          "text": "dE À"
+        },
+        {
+          "t_ms": 29851,
+          "text": "JE L'AI TANT ESPÉRÉ F4"
+        },
+        {
+          "t_ms": 31343,
+          "text": "de ie « L c se"
+        },
+        {
+          "t_ms": 31343,
+          "text": "JE L'AL TANT ESPÉRÉ Ê AR"
+        },
+        {
+          "t_ms": 31343,
+          "text": "So ï"
+        },
+        {
+          "t_ms": 31343,
+          "text": "SÉMUGT °"
+        },
+        {
+          "t_ms": 31343,
+          "text": "ïÉ"
+        },
+        {
+          "t_ms": 32836,
+          "text": "Dé Lan"
+        },
+        {
+          "t_ms": 32836,
+          "text": "JE L'AI TANT ESPÉRÉ 3"
+        },
+        {
+          "t_ms": 32836,
+          "text": "EN"
+        },
+        {
+          "t_ms": 34328,
+          "text": "SHRD RTE"
+        },
+        {
+          "t_ms": 35821,
+          "text": "Des, met ue on '"
+        },
+        {
+          "t_ms": 35821,
+          "text": "À ke"
+        },
+        {
+          "t_ms": 37313,
+          "text": "TOUT LE MONDE Lg"
+        },
+        {
+          "t_ms": 37313,
+          "text": "- ME DISAIT POURTANT rs 7"
+        },
+        {
+          "t_ms": 37313,
+          "text": "ARS À É"
+        },
+        {
+          "t_ms": 38806,
+          "text": "NOUS CURE"
+        },
+        {
+          "t_ms": 41791,
+          "text": "D'ÊTRE FORTE, ê 4"
+        },
+        {
+          "t_ms": 41791,
+          "text": "DE NE PAS PLEURER . 4"
+        },
+        {
+          "t_ms": 43284,
+          "text": "SN"
+        },
+        {
+          "t_ms": 44776,
+          "text": "D'ÊTRE FORTE, Las"
+        },
+        {
+          "t_ms": 46269,
+          "text": "rl sa"
+        },
+        {
+          "t_ms": 47761,
+          "text": ".+ ue L"
+        },
+        {
+          "t_ms": 47761,
+          "text": "en"
+        },
+        {
+          "t_ms": 47761,
+          "text": "Re Er,"
+        },
+        {
+          "t_ms": 49254,
+          "text": "J'AI VU L'OMBRE ."
+        },
+        {
+          "t_ms": 49254,
+          "text": "ET LA LUMIÈRE mn :"
+        },
+        {
+          "t_ms": 50746,
+          "text": "J'AI VU L'OMBRE ui 38"
+        },
+        {
+          "t_ms": 50746,
+          "text": "ET LA LUMIÈRE ue Li"
+        },
+        {
+          "t_ms": 52239,
+          "text": "' ge S"
+        },
+        {
+          "t_ms": 53731,
+          "text": "J'AI VU L'OMBRE de"
+        },
+        {
+          "t_ms": 55224,
+          "text": "SANS VRAIMENT Le"
+        },
+        {
+          "t_ms": 55224,
+          "text": "TOUT COMPRENDRE a\" À"
+        },
+        {
+          "t_ms": 55224,
+          "text": "de à À"
+        },
+        {
+          "t_ms": 58209,
+          "text": "El F3"
+        },
+        {
+          "t_ms": 59701,
+          "text": "Do, , 8 ts"
+        },
+        {
+          "t_ms": 59701,
+          "text": "TE met ue 0. °"
+        },
+        {
+          "t_ms": 61194,
+          "text": "JE ME SENTAIS LURR"
+        },
+        {
+          "t_ms": 61194,
+          "text": "COMME PRISONNIÈRE jt à"
+        },
+        {
+          "t_ms": 61194,
+          "text": "an"
+        },
+        {
+          "t_ms": 65672,
+          "text": "MAIS J'ÉTAIS nn:"
+        },
+        {
+          "t_ms": 65672,
+          "text": "EN TRAIN DE T'ATTENDRE nn CR"
+        },
+        {
+          "t_ms": 68657,
+          "text": "K ae"
+        },
+        {
+          "t_ms": 68657,
+          "text": "se À"
+        },
+        {
+          "t_ms": 71642,
+          "text": "JE VOIS a."
+        },
+        {
+          "t_ms": 71642,
+          "text": "UNE LUMIÈRE ."
+        },
+        {
+          "t_ms": 71642,
+          "text": "DANS LE CIEL 7 DRE"
+        },
+        {
+          "t_ms": 73134,
+          "text": "1 DANS LE CIEL LL \"a"
+        },
+        {
+          "t_ms": 74627,
+          "text": "DE é L cite"
+        },
+        {
+          "t_ms": 74627,
+          "text": "JE vois S&"
+        },
+        {
+          "t_ms": 74627,
+          "text": "UNE LUMIÈRE OR"
+        },
+        {
+          "t_ms": 74627,
+          "text": "\"DANS LE CIEL ri El"
+        },
+        {
+          "t_ms": 76119,
+          "text": "re \" c NS"
+        },
+        {
+          "t_ms": 76119,
+          "text": "DANS LE CIEL Fa ie,"
+        },
+        {
+          "t_ms": 77612,
+          "text": "JE VOIS"
+        },
+        {
+          "t_ms": 77612,
+          "text": "! UNE LUMIË +"
+        },
+        {
+          "t_ms": 77612,
+          "text": "i IÈRE nt"
+        },
+        {
+          "t_ms": 77612,
+          "text": "! DANS LE CIEL . ri L À"
+        },
+        {
+          "t_ms": 77612,
+          "text": "x É ei à à"
+        },
+        {
+          "t_ms": 79104,
+          "text": "LA, LE"
+        },
+        {
+          "t_ms": 79104,
+          "text": "EUEESTCOMME + Le:"
+        },
+        {
+          "t_ms": 79104,
+          "text": "IRRÉELLE ci, CE"
+        },
+        {
+          "t_ms": 80597,
+          "text": "l N LE"
+        },
+        {
+          "t_ms": 80597,
+          "text": "ELLE EST COMME u 4"
+        },
+        {
+          "t_ms": 80597,
+          "text": "IRRÉELLE 4e É"
+        },
+        {
+          "t_ms": 80597,
+          "text": "EN"
+        },
+        {
+          "t_ms": 83582,
+          "text": "SANS LE SAVOIR, E—"
+        },
+        {
+          "t_ms": 83582,
+          "text": "ui ANGE M'A ENFIN PRIS 4"
+        },
+        {
+          "t_ms": 83582,
+          "text": "DANS SES AILES 1 Eu"
+        },
+        {
+          "t_ms": 85075,
+          "text": "© DANS SES AILES ui CT"
+        },
+        {
+          "t_ms": 88060,
+          "text": "ue"
+        },
+        {
+          "t_ms": 89552,
+          "text": "SANS LE SAMOIR, ."
+        },
+        {
+          "t_ms": 89552,
+          "text": "LANGE M'A ENFIN PRIS RS"
+        },
+        {
+          "t_ms": 91045,
+          "text": "SANS LE SAVOIR, 22e"
+        },
+        {
+          "t_ms": 91045,
+          "text": "DANS SES AILES a. 4"
+        },
+        {
+          "t_ms": 94030,
+          "text": "pres . EN ."
+        },
+        {
+          "t_ms": 94030,
+          "text": "Dot es. ne ."
+        },
+        {
+          "t_ms": 94030,
+          "text": "w .i"
+        },
+        {
+          "t_ms": 95522,
+          "text": "LAISSE LA PLUIE TOMBER ne:"
+        },
+        {
+          "t_ms": 95522,
+          "text": "POUR EMPORTER MES LARMES cr o Fa"
+        },
+        {
+          "t_ms": 97015,
+          "text": "sh À"
+        },
+        {
+          "t_ms": 101493,
+          "text": "iNOYER MES DOUTES D:"
+        },
+        {
+          "t_ms": 101493,
+          "text": "ET REMPLIR MON ÂME ut ER"
+        },
+        {
+          "t_ms": 104478,
+          "text": "test ES"
+        },
+        {
+          "t_ms": 105970,
+          "text": ". st CE"
+        },
+        {
+          "t_ms": 105970,
+          "text": "Fr QE Fi"
+        },
+        {
+          "t_ms": 107463,
+          "text": "EN} POUSSANT LÉS NUAGES die"
+        },
+        {
+          "t_ms": 107463,
+          "text": "LE SOLEIL BRILLERA un"
+        },
+        {
+          "t_ms": 108955,
+          "text": "Re rc"
+        },
+        {
+          "t_ms": 110448,
+          "text": "LS CA"
+        },
+        {
+          "t_ms": 110448,
+          "text": "Lr"
+        },
+        {
+          "t_ms": 111940,
+          "text": "EN POUSSANT LES NUAGES LAS"
+        },
+        {
+          "t_ms": 111940,
+          "text": "r LE SOLEIL BRILLERA . à"
+        },
+        {
+          "t_ms": 111940,
+          "text": "EM"
+        },
+        {
+          "t_ms": 113433,
+          "text": "N re"
+        },
+        {
+          "t_ms": 113433,
+          "text": "{ UN NOUVEAU JOUR EST LÀ } ' \""
+        },
+        {
+          "t_ms": 114925,
+          "text": "ap"
+        },
+        {
+          "t_ms": 117910,
+          "text": ", #ÀSS"
+        },
+        {
+          "t_ms": 117910,
+          "text": "mu #"
+        },
+        {
+          "t_ms": 122388,
+          "text": "D Ut"
+        },
+        {
+          "t_ms": 123881,
+          "text": "{ UR NOUVEAU JOUR EST LÀ &"
+        },
+        {
+          "t_ms": 125373,
+          "text": "At AA"
+        },
+        {
+          "t_ms": 125373,
+          "text": "RL er"
+        },
+        {
+          "t_ms": 125373,
+          "text": "FES Da: 1 Ë 44"
+        },
+        {
+          "t_ms": 129851,
+          "text": "1h L"
+        },
+        {
+          "t_ms": 132836,
+          "text": "Ce"
+        },
+        {
+          "t_ms": 132836,
+          "text": ". . ve. cu"
+        },
+        {
+          "t_ms": 134328,
+          "text": "L'RE"
+        },
+        {
+          "t_ms": 134328,
+          "text": "Eur. Fa, :"
+        },
+        {
+          "t_ms": 135821,
+          "text": "at . LL ts"
+        },
+        {
+          "t_ms": 135821,
+          "text": "1 cu"
+        },
+        {
+          "t_ms": 135821,
+          "text": "4,1"
+        },
+        {
+          "t_ms": 135821,
+          "text": "e0l"
+        },
+        {
+          "t_ms": 135821,
+          "text": "LT"
+        },
+        {
+          "t_ms": 137313,
+          "text": "e DS + Le."
+        },
+        {
+          "t_ms": 137313,
+          "text": "TE LE Lu : . :"
+        },
+        {
+          "t_ms": 137313,
+          "text": "EE"
+        },
+        {
+          "t_ms": 137313,
+          "text": "rvbë"
+        },
+        {
+          "t_ms": 138806,
+          "text": "J'AI VU ENTRER LA LUMIÈRE E."
+        },
+        {
+          "t_ms": 138806,
+          "text": "du"
+        },
+        {
+          "t_ms": 144776,
+          "text": "TT ' LES \" . . r N D Li"
+        },
+        {
+          "t_ms": 144776,
+          "text": "LA RÉPONSE À MES PRIÈRES mn"
+        },
+        {
+          "t_ms": 146269,
+          "text": "LH >"
+        },
+        {
+          "t_ms": 147761,
+          "text": "us"
+        },
+        {
+          "t_ms": 150746,
+          "text": ", J'ENTENDS DÉJÀ LR"
+        },
+        {
+          "t_ms": 150746,
+          "text": "LÈS BATTEMENTS FRAGILES me À"
+        },
+        {
+          "t_ms": 155224,
+          "text": "re. , . te L"
+        },
+        {
+          "t_ms": 155224,
+          "text": "ou CES . +. ."
+        },
+        {
+          "t_ms": 155224,
+          "text": "AR"
+        },
+        {
+          "t_ms": 155224,
+          "text": "5 À"
+        },
+        {
+          "t_ms": 156716,
+          "text": "DU CŒUR Lie"
+        },
+        {
+          "t_ms": 156716,
+          "text": "' DE CETTE PETITE FILLE , gen"
+        },
+        {
+          "t_ms": 158209,
+          "text": "DU CŒUR Lan"
+        },
+        {
+          "t_ms": 162687,
+          "text": "JE VOIS E"
+        },
+        {
+          "t_ms": 162687,
+          "text": "\\ UNELUMIÈRE , ps"
+        },
+        {
+          "t_ms": 162687,
+          "text": "DANS LE CIEL & ' à"
+        },
+        {
+          "t_ms": 164179,
+          "text": "UNE LUMIÈRE TE"
+        },
+        {
+          "t_ms": 164179,
+          "text": "DANS LE CIEL à Pi 2"
+        },
+        {
+          "t_ms": 165672,
+          "text": "JE VOIS hs"
+        },
+        {
+          "t_ms": 165672,
+          "text": "Le"
+        },
+        {
+          "t_ms": 165672,
+          "text": "DANS LE CIEL de"
+        },
+        {
+          "t_ms": 167164,
+          "text": "JE Vois au"
+        },
+        {
+          "t_ms": 167164,
+          "text": "UNE LUMIÈRE Le"
+        },
+        {
+          "t_ms": 167164,
+          "text": "FR."
+        },
+        {
+          "t_ms": 168657,
+          "text": "LÀ, ae"
+        },
+        {
+          "t_ms": 168657,
+          "text": "ELLE EST COMME TA"
+        },
+        {
+          "t_ms": 168657,
+          "text": "Ù IRRÉELLE jé"
+        },
+        {
+          "t_ms": 170149,
+          "text": "LA, es"
+        },
+        {
+          "t_ms": 171642,
+          "text": "IRRÉELLE aie Se"
+        },
+        {
+          "t_ms": 173134,
+          "text": "IRRÉELLE sn"
+        },
+        {
+          "t_ms": 173134,
+          "text": "SE"
+        },
+        {
+          "t_ms": 174627,
+          "text": "SANS LE SAVOIR, Lee,"
+        },
+        {
+          "t_ms": 174627,
+          "text": "un ANGE M'A ENFIN PRIS Fa"
+        },
+        {
+          "t_ms": 174627,
+          "text": "DANS SES AILES Ji OUR"
+        },
+        {
+          "t_ms": 174627,
+          "text": "AE"
+        },
+        {
+          "t_ms": 176119,
+          "text": "DANS SES AILES \\ \""
+        },
+        {
+          "t_ms": 176119,
+          "text": "\"ie UT"
+        },
+        {
+          "t_ms": 179104,
+          "text": "SANS LE SAVOIR, ."
+        },
+        {
+          "t_ms": 179104,
+          "text": "y ANGE M'A ENFIN PRIS FE."
+        },
+        {
+          "t_ms": 179104,
+          "text": "ee."
+        },
+        {
+          "t_ms": 179104,
+          "text": "RER"
+        },
+        {
+          "t_ms": 183582,
+          "text": "DANS SES AILES a \""
+        },
+        {
+          "t_ms": 183582,
+          "text": "HE fe"
+        },
+        {
+          "t_ms": 185075,
+          "text": "LAISSE LA PLUIE TOMBER Es"
+        },
+        {
+          "t_ms": 185075,
+          "text": "POUR EMPORTER MES LARMES PU à"
+        },
+        {
+          "t_ms": 191045,
+          "text": "-NOYER MES DOUTES n°"
+        },
+        {
+          "t_ms": 191045,
+          "text": "Ë REMPLIR MON ÂME a. CA"
+        },
+        {
+          "t_ms": 191045,
+          "text": "NL QUE"
+        },
+        {
+          "t_ms": 195522,
+          "text": "ET REMPLIR MON ÂME un"
+        },
+        {
+          "t_ms": 195522,
+          "text": "r'éRbNiei :"
+        },
+        {
+          "t_ms": 197015,
+          "text": "y POUSSANT LES NUAGES eo"
+        },
+        {
+          "t_ms": 197015,
+          "text": "LE SOLEIL BRILLERA EN"
+        },
+        {
+          "t_ms": 198507,
+          "text": "' 46"
+        },
+        {
+          "t_ms": 198507,
+          "text": "ds %"
+        },
+        {
+          "t_ms": 204478,
+          "text": "URI NOUVEAU JOUR EST LÀ LL."
+        },
+        {
+          "t_ms": 208955,
+          "text": "4,35"
+        },
+        {
+          "t_ms": 208955,
+          "text": "st,"
+        },
+        {
+          "t_ms": 208955,
+          "text": "Es À"
+        },
+        {
+          "t_ms": 208955,
+          "text": "et"
+        },
+        {
+          "t_ms": 210448,
+          "text": "UR NOUVEAU JOUR EST LÀ e à"
+        },
+        {
+          "t_ms": 210448,
+          "text": "i RE ES"
+        },
+        {
+          "t_ms": 211940,
+          "text": "tte . L . LS"
+        },
+        {
+          "t_ms": 211940,
+          "text": "LE\""
+        },
+        {
+          "t_ms": 211940,
+          "text": "CEE LS"
+        },
+        {
+          "t_ms": 213433,
+          "text": "' ETES . L ste"
+        },
+        {
+          "t_ms": 213433,
+          "text": "URI NOUVEAU JOUR EST LÀ n."
+        },
+        {
+          "t_ms": 216418,
+          "text": "Dr TE it"
+        },
+        {
+          "t_ms": 220896,
+          "text": "' PCR"
+        },
+        {
+          "t_ms": 220896,
+          "text": "AE"
+        },
+        {
+          "t_ms": 222388,
+          "text": "CRE ee"
+        },
+        {
+          "t_ms": 222388,
+          "text": "LR,"
+        },
+        {
+          "t_ms": 222388,
+          "text": "neue Si £"
+        },
+        {
+          "t_ms": 222388,
+          "text": "SRE NE TK"
+        },
+        {
+          "t_ms": 223881,
+          "text": "je Me ue on, ni L"
+        },
+        {
+          "t_ms": 223881,
+          "text": "\"has"
+        },
+        {
+          "t_ms": 223881,
+          "text": "il, KE"
+        },
+        {
+          "t_ms": 223881,
+          "text": "rt \"4"
+        },
+        {
+          "t_ms": 223881,
+          "text": "FAR AS:"
+        },
+        {
+          "t_ms": 225373,
+          "text": ".1É LE . OI À"
+        },
+        {
+          "t_ms": 225373,
+          "text": "SF"
+        },
+        {
+          "t_ms": 226866,
+          "text": "Don. met ue oo e, .\""
+        },
+        {
+          "t_ms": 226866,
+          "text": "pe le"
+        },
+        {
+          "t_ms": 226866,
+          "text": "at"
+        }
+      ]
+    },
+    {
+      "title": "A Thousand Miles (French Version)",
+      "vid": "-ualQaJ8fpc",
+      "yt_title": "A THOUSAND MILES ( FRENCH VERSION ) VANESSA CARLTON ( SARA'H COVER )",
+      "duration_s": 176,
+      "total_frames": 118,
+      "ocr_frames_run": 118,
+      "merged_captures": 56,
+      "timing": {
+        "dl_s": 4.1,
+        "ffmpeg_s": 2.9,
+        "ocr_s": 6.2
+      },
+      "quality": {
+        "line_count": 153,
+        "unique_lines": 116,
+        "word_count": 333,
+        "fr_word_ratio": 0.39,
+        "is_valid_lyrics": true
+      },
+      "status": "OCR_OK",
+      "extracted_lines": [
+        {
+          "t_ms": 4478,
+          "text": "A THOUÜSAND MILES"
+        },
+        {
+          "t_ms": 4478,
+          "text": "VANESSA CARLTON"
+        },
+        {
+          "t_ms": 10448,
+          "text": "Li"
+        },
+        {
+          "t_ms": 10448,
+          "text": "JE TRAVERSE :-"
+        },
+        {
+          "t_ms": 10448,
+          "text": "LA VILLE :"
+        },
+        {
+          "t_ms": 10448,
+          "text": "EN MARCHANT"
+        },
+        {
+          "t_ms": 10448,
+          "text": "VITE"
+        },
+        {
+          "t_ms": 13433,
+          "text": "Li"
+        },
+        {
+          "t_ms": 13433,
+          "text": "JE CROISE DES '"
+        },
+        {
+          "t_ms": 13433,
+          "text": "VISAGES"
+        },
+        {
+          "t_ms": 13433,
+          "text": "DU PASSÉ"
+        },
+        {
+          "t_ms": 20896,
+          "text": "JE REGARDE"
+        },
+        {
+          "t_ms": 20896,
+          "text": "DANS LE VIDE we"
+        },
+        {
+          "t_ms": 20896,
+          "text": "JE SUIS F,"
+        },
+        {
+          "t_ms": 20896,
+          "text": "MON CHEMIN"
+        },
+        {
+          "t_ms": 23881,
+          "text": "TOUJOURS"
+        },
+        {
+          "t_ms": 23881,
+          "text": "PLUS LOIN '+"
+        },
+        {
+          "t_ms": 23881,
+          "text": "POUR AVANCER! © ."
+        },
+        {
+          "t_ms": 32836,
+          "text": "JE PENSE À TOI :"
+        },
+        {
+          "t_ms": 32836,
+          "text": "NE"
+        },
+        {
+          "t_ms": 32836,
+          "text": "' Di"
+        },
+        {
+          "t_ms": 34328,
+          "text": "Hi"
+        },
+        {
+          "t_ms": 35821,
+          "text": "ET mi"
+        },
+        {
+          "t_ms": 35821,
+          "text": "TU ME MANQUES"
+        },
+        {
+          "t_ms": 37313,
+          "text": "JE PENSE À TOI"
+        },
+        {
+          "t_ms": 37313,
+          "text": "ET"
+        },
+        {
+          "t_ms": 37313,
+          "text": "MAIS Ue"
+        },
+        {
+          "t_ms": 37313,
+          "text": "JE ME DEMANDE"
+        },
+        {
+          "t_ms": 41791,
+          "text": "S1 JE ME NOYAIS"
+        },
+        {
+          "t_ms": 41791,
+          "text": "DANS LE CIEL"
+        },
+        {
+          "t_ms": 41791,
+          "text": ". LA"
+        },
+        {
+          "t_ms": 44776,
+          "text": "LL. d a"
+        },
+        {
+          "t_ms": 46269,
+          "text": "EST-CE QUE ."
+        },
+        {
+          "t_ms": 46269,
+          "text": "LE TEMPS"
+        },
+        {
+          "t_ms": 46269,
+          "text": "EST ÉTERNEL ? i"
+        },
+        {
+          "t_ms": 46269,
+          "text": "CE"
+        },
+        {
+          "t_ms": 47761,
+          "text": "EST ÉTERNS. 2\"."
+        },
+        {
+          "t_ms": 50746,
+          "text": "Led"
+        },
+        {
+          "t_ms": 50746,
+          "text": "J'MARCHERAIS"
+        },
+        {
+          "t_ms": 50746,
+          "text": "JUSQU'AU DERNIER ,,,"
+        },
+        {
+          "t_ms": 50746,
+          "text": "ESPOIR :"
+        },
+        {
+          "t_ms": 55224,
+          "text": "LR"
+        },
+        {
+          "t_ms": 55224,
+          "text": "SI J'POUVAIS -"
+        },
+        {
+          "t_ms": 55224,
+          "text": "JUSTE TE"
+        },
+        {
+          "t_ms": 55224,
+          "text": "REVOIR +"
+        },
+        {
+          "t_ms": 55224,
+          "text": "L L 1"
+        },
+        {
+          "t_ms": 56716,
+          "text": "FL s"
+        },
+        {
+          "t_ms": 59701,
+          "text": "OT"
+        },
+        {
+          "t_ms": 59701,
+          "text": "SI J'POUVAIS"
+        },
+        {
+          "t_ms": 59701,
+          "text": "JUSTE TE"
+        },
+        {
+          "t_ms": 59701,
+          "text": "REVOIR"
+        },
+        {
+          "t_ms": 59701,
+          "text": "tte"
+        },
+        {
+          "t_ms": 64179,
+          "text": "MERE RE"
+        },
+        {
+          "t_ms": 64179,
+          "text": "to."
+        },
+        {
+          "t_ms": 64179,
+          "text": "de"
+        },
+        {
+          "t_ms": 65672,
+          "text": "D DE"
+        },
+        {
+          "t_ms": 65672,
+          "text": "l'ARN CRE]"
+        },
+        {
+          "t_ms": 65672,
+          "text": "LE]"
+        },
+        {
+          "t_ms": 67164,
+          "text": "Lo +"
+        },
+        {
+          "t_ms": 67164,
+          "text": "C'EST TOUJOURS"
+        },
+        {
+          "t_ms": 67164,
+          "text": "DANS CES MOMENTS"
+        },
+        {
+          "t_ms": 67164,
+          "text": "OÙ J'PENSE À TOUT CA ,"
+        },
+        {
+          "t_ms": 67164,
+          "text": "mie"
+        },
+        {
+          "t_ms": 70149,
+          "text": "VS < D"
+        },
+        {
+          "t_ms": 70149,
+          "text": "QUE JE ME DEMANDE"
+        },
+        {
+          "t_ms": 70149,
+          "text": "SI TOI, '"
+        },
+        {
+          "t_ms": 70149,
+          "text": "TU PENSES À Moy ."
+        },
+        {
+          "t_ms": 71642,
+          "text": "4: LA n AC"
+        },
+        {
+          "t_ms": 71642,
+          "text": "{ LA"
+        },
+        {
+          "t_ms": 73134,
+          "text": "QUE JE ME DEMANDE"
+        },
+        {
+          "t_ms": 73134,
+          "text": "SI TOI,"
+        },
+        {
+          "t_ms": 73134,
+          "text": "TU PENSES À MOI Ke"
+        },
+        {
+          "t_ms": 73134,
+          "text": "T4"
+        },
+        {
+          "t_ms": 76119,
+          "text": "SI CE QU'ON A VÉCU"
+        },
+        {
+          "t_ms": 76119,
+          "text": "ÉTAIT UN MENSONGE"
+        },
+        {
+          "t_ms": 76119,
+          "text": "do"
+        },
+        {
+          "t_ms": 76119,
+          "text": "LI"
+        },
+        {
+          "t_ms": 77612,
+          "text": "ÉTAIT UN ns"
+        },
+        {
+          "t_ms": 79104,
+          "text": "Moi, :"
+        },
+        {
+          "t_ms": 79104,
+          "text": "JE VIS DANS"
+        },
+        {
+          "t_ms": 79104,
+          "text": "CETTE ABSENCE '"
+        },
+        {
+          "t_ms": 79104,
+          "text": "QUI ME RONGEÏ «"
+        },
+        {
+          "t_ms": 82090,
+          "text": "ee Li"
+        },
+        {
+          "t_ms": 82090,
+          "text": "Moi,"
+        },
+        {
+          "t_ms": 82090,
+          "text": "JE VIS DANS :"
+        },
+        {
+          "t_ms": 82090,
+          "text": "CETTE ABSENCE n°"
+        },
+        {
+          "t_ms": 82090,
+          "text": "QUI ME RONGE z"
+        },
+        {
+          "t_ms": 83582,
+          "text": "LC +"
+        },
+        {
+          "t_ms": 83582,
+          "text": "Moi,"
+        },
+        {
+          "t_ms": 83582,
+          "text": "JE VIS DANS"
+        },
+        {
+          "t_ms": 83582,
+          "text": "CETTE ABSENCE"
+        },
+        {
+          "t_ms": 83582,
+          "text": "QUI ME RONGE :"
+        },
+        {
+          "t_ms": 88060,
+          "text": "JE PENSE À TOI"
+        },
+        {
+          "t_ms": 91045,
+          "text": "OuI te"
+        },
+        {
+          "t_ms": 91045,
+          "text": "TU ME MANQUES - »"
+        },
+        {
+          "t_ms": 92537,
+          "text": "OuI Le"
+        },
+        {
+          "t_ms": 92537,
+          "text": "MaAIs"
+        },
+        {
+          "t_ms": 92537,
+          "text": "JE ME DEMANDE"
+        },
+        {
+          "t_ms": 97015,
+          "text": "SIJE ME NOYAIS :"
+        },
+        {
+          "t_ms": 97015,
+          "text": "DANS LE CIEL ':"
+        },
+        {
+          "t_ms": 101493,
+          "text": "EST-CE QUE"
+        },
+        {
+          "t_ms": 101493,
+          "text": "LE TEMPS ee"
+        },
+        {
+          "t_ms": 101493,
+          "text": "EST ÉTERNEL ? Le"
+        },
+        {
+          "t_ms": 107463,
+          "text": "OH JE MARCHERAIS"
+        },
+        {
+          "t_ms": 107463,
+          "text": "ESPOIR ue"
+        },
+        {
+          "t_ms": 108955,
+          "text": "JUSQU'AU DERNIER ."
+        },
+        {
+          "t_ms": 108955,
+          "text": "ESPOIR '"
+        },
+        {
+          "t_ms": 111940,
+          "text": "SI J'POUVAIS"
+        },
+        {
+          "t_ms": 111940,
+          "text": "JUSTE TE"
+        },
+        {
+          "t_ms": 113433,
+          "text": "REVOIR Ve"
+        },
+        {
+          "t_ms": 113433,
+          "text": "le"
+        },
+        {
+          "t_ms": 114925,
+          "text": "AN n"
+        },
+        {
+          "t_ms": 114925,
+          "text": "SI J'POUVAIS"
+        },
+        {
+          "t_ms": 114925,
+          "text": "JUSTE TE"
+        },
+        {
+          "t_ms": 114925,
+          "text": "REVOIR t."
+        },
+        {
+          "t_ms": 128358,
+          "text": "AHAH AHAH"
+        },
+        {
+          "t_ms": 128358,
+          "text": "J'VEUX PAS ,,,"
+        },
+        {
+          "t_ms": 128358,
+          "text": "TE LAISSER h"
+        },
+        {
+          "t_ms": 132836,
+          "text": "AT +"
+        },
+        {
+          "t_ms": 132836,
+          "text": "NON, AHAH AHAH :"
+        },
+        {
+          "t_ms": 132836,
+          "text": "JE ME SUIS NOYÉE"
+        },
+        {
+          "t_ms": 137313,
+          "text": "AHAH AHAH"
+        },
+        {
+          "t_ms": 137313,
+          "text": "J'PEUX PAS ii\""
+        },
+        {
+          "t_ms": 137313,
+          "text": "T'OUBLIERŸ «"
+        },
+        {
+          "t_ms": 143284,
+          "text": "OH"
+        },
+        {
+          "t_ms": 143284,
+          "text": "NON '."
+        },
+        {
+          "t_ms": 144776,
+          "text": "AHAH AHAH,"
+        },
+        {
+          "t_ms": 144776,
+          "text": "NON 4! '"
+        },
+        {
+          "t_ms": 147761,
+          "text": "KA -"
+        },
+        {
+          "t_ms": 147761,
+          "text": "Si JE ME NOYAIS"
+        },
+        {
+          "t_ms": 147761,
+          "text": "DANS LE CIEL .,"
+        },
+        {
+          "t_ms": 152239,
+          "text": "EST-CE QUE -"
+        },
+        {
+          "t_ms": 152239,
+          "text": "LE TEMPS"
+        },
+        {
+          "t_ms": 153731,
+          "text": "EST ÉTERNEL 2°; +"
+        },
+        {
+          "t_ms": 153731,
+          "text": "i L"
+        },
+        {
+          "t_ms": 156716,
+          "text": "pr 1 LI"
+        },
+        {
+          "t_ms": 156716,
+          "text": "EST-CE QUE"
+        },
+        {
+          "t_ms": 156716,
+          "text": "LE TEMPS"
+        },
+        {
+          "t_ms": 156716,
+          "text": "EST ÉTERNEL ? n°"
+        },
+        {
+          "t_ms": 158209,
+          "text": "JE MARCHERAIS"
+        },
+        {
+          "t_ms": 158209,
+          "text": "JUSQU'AU DERNIER ,"
+        },
+        {
+          "t_ms": 159701,
+          "text": "ESPOIR ji"
+        },
+        {
+          "t_ms": 162687,
+          "text": "LL L2"
+        },
+        {
+          "t_ms": 162687,
+          "text": "SI J'POUVAIS"
+        },
+        {
+          "t_ms": 162687,
+          "text": "JUSTE TE"
+        },
+        {
+          "t_ms": 162687,
+          "text": "REVOIR"
+        },
+        {
+          "t_ms": 164179,
+          "text": "L-2"
+        },
+        {
+          "t_ms": 171642,
+          "text": "ae SU LR LL"
+        },
+        {
+          "t_ms": 171642,
+          "text": "L XER"
+        },
+        {
+          "t_ms": 171642,
+          "text": "= LA 7e"
+        },
+        {
+          "t_ms": 171642,
+          "text": "LR EN ES"
+        },
+        {
+          "t_ms": 173134,
+          "text": "ER 4"
+        },
+        {
+          "t_ms": 173134,
+          "text": "> ny à"
+        }
+      ]
+    }
+  ]
+}
