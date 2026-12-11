@@ -31,7 +31,7 @@ load_dotenv()
 CACHE_FILE = os.path.join(os.path.dirname(__file__), "..", "cache", "ocr_lyrics_results.json")
 CLEAN_CACHE_FILE = os.path.join(os.path.dirname(__file__), "..", "cache", "ocr_lyrics_cleaned.json")
 
-MODELS = ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-4-hydrogen")
+MODELS = ("gemini-2.5-flash", "gemini-3-flash-preview", "gemini-flash-latest")
 
 
 def fetch_ytptube_audio_index():
@@ -97,7 +97,7 @@ def call_gemini_json(prompt: str, api_key: str, audio_bytes: bytes = b"", audio_
             "contents": [{"parts": parts}],
             "generationConfig": {"responseMimeType": "application/json"},
         }
-        for attempt in range(3):
+        for attempt in range(4):
             req = urllib.request.Request(
                 url,
                 data=json.dumps(body).encode("utf-8"),
@@ -111,20 +111,22 @@ def call_gemini_json(prompt: str, api_key: str, audio_bytes: bytes = b"", audio_
             except urllib.error.HTTPError as e:
                 last_err = f"{model} HTTP {e.code}"
                 if e.code in (429, 500, 502, 503, 504):
-                    time.sleep(2 * (attempt + 1))
+                    time.sleep(5 * (attempt + 1))
                     continue
                 break
             except Exception as e:
                 last_err = f"{model} {e}"
-                time.sleep(2)
+                time.sleep(3)
     raise RuntimeError(f"Gemini failed: {last_err}")
 
 
 def clean_song_lyrics_with_gemini(entry: dict, api_key: str, ytp_index: dict = None) -> dict:
     title = entry["title"]
     vid = entry.get("vid")
+    dur_s = int(entry.get("duration_s") or entry.get("duration") or 0)
     ocr_lines = entry.get("extracted_lines") or []
     yt_caps = entry.get("yt_captions") or []
+    ref_txt = entry.get("reference_text") or ""
 
     audio_bytes = b""
     if ytp_index and vid and (len(yt_caps) < 10 or len(ocr_lines) < 15):
@@ -138,27 +140,37 @@ def clean_song_lyrics_with_gemini(entry: dict, api_key: str, ytp_index: dict = N
         if audio_bytes
         else ""
     )
+    ref_section = f"\n=== RÉFÉRENCE TEXTUELLE COMPLÉMENTAIRE (paroles fan/Smule) ===\n{ref_txt}\n" if ref_txt else ""
+    dur_rule = (
+        f"- CONTRAINTE TEMPORELLE : la chanson dure {dur_s}s au total. Tous les `t_s` doivent provenir des repères OCR/sous-titres (ou de l'audio) et rester STRICTEMENT inférieurs à {max(dur_s - 1, 10)}s.\n"
+        if dur_s > 0
+        else ""
+    )
 
     prompt = (
         f"Tu reconstitues fidèlement les paroles de Sara'h pour « {title} » à partir :\n"
-        "1) Des captures OCR Tesseract prises sur la vidéo YouTube (source visuelle PRIORITAIRE pour l'orthographe exacte des mots déjà lus),\n"
+        "1) Des captures OCR Tesseract prises sur la vidéo YouTube (source visuelle PRIORITAIRE pour l'orthographe exacte et les timecodes réels),\n"
         "2) Des sous-titres YouTube disponibles (pour repérer un mot coupé en bord d'écran ou confirmer un mot OCR corrompu),\n"
         f"{audio_note}\n"
         "RÈGLES ABSOLUES :\n"
         "- Conserve UNIQUEMENT les paroles réellement chantées présentes dans les sources fournies. N'invente JAMAIS de vers.\n"
         "- RÈGLE D'OR : quand un mot est clairement lisible dans l'OCR, privilégie son orthographe visuelle (ex: 'Mettons nos âmes ensemble' plutôt qu'une confusion homophone) ; utilise les sous-titres/l'audio pour compléter les mots manquants ou coupés (ex: 'partager avec [toi]', 'en train de [m'effondrer]').\n"
-        "- Supprime TOUS les cartons d'intro/outro non chantés, y compris le titre de la chanson ou sa traduction française affiché en carton titre au début (t < 8s), les noms d'artistes originaux, 'Sara'h', 'Cover', 'French Version', 'Remix', abonnements/réseaux.\n"
+        "- Supprime TOUS les cartons d'intro/outro non chantés, y compris le titre de la chanson ou sa traduction française affiché en carton titre au début (t < 8s), les noms d'artistes originaux, 'Sara'h', 'Cover', 'French Version', 'Remix', abonnements/réseaux, ainsi que les marqueurs `[Musique]` / `[chant]`.\n"
         "- Corrige les coquilles évidentes d'OCR/ASR (accentuation française, apostrophes, casse naturelle en phrase, mots collés).\n"
         "- Supprime les résidus tronqués de fondu qui répètent un bout du vers précédent.\n"
         "- Regroupe les fragments coupés sur plusieurs lignes courtes en vers naturels complets.\n"
+        f"{dur_rule}"
         "- Pour chaque vers, indique `t_s` (en secondes, float, correspondant au timecode de début du vers chanté) et `text`.\n"
         "- Insère un élément `{\"t_s\": null, \"text\": \"\"}` entre les strophes/refrains pour une présentation claire.\n"
         "- Retourne un JSON strict : {\"valid\": true/false, \"lines\": [{\"t_s\": 7.46, \"text\": \"...\"}, ...]}\n"
         "  (mets `valid: false` si les données ne contiennent pas de vraies paroles exploitables).\n\n"
         f"=== OCR TESSERACT ===\n{ocr_txt or '(vide)'}\n\n"
         f"=== SOUS-TITRES YOUTUBE ===\n{caps_txt}\n"
+        f"{ref_section}"
     )
     parsed, model_used = call_gemini_json(prompt, api_key, audio_bytes=audio_bytes)
+    if isinstance(parsed, list):
+        parsed = {"valid": len(parsed) >= 10, "lines": parsed}
     return {
         "title": title,
         "vid": vid,

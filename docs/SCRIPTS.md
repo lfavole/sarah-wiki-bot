@@ -49,8 +49,12 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 - Options : `--dry-run`, `--page="<Titre>"`.
 
 ### `userscripts/sync_lyrics_batch.py`
-- Récupère les sous-titres horodatés YouTube (YTPTube / TimedText) et aligne les paroles existantes de la section `== Paroles ==` au format `<span class="lrc-tag">[mm:ss.xx]</span>` sans `<br />` en fin de strophe si le ratio de correspondance >= 40%.
+- Récupère les sous-titres horodatés YouTube (YTPTube / TimedText) et aligne les paroles existantes de la section `== Paroles ==` au format `<span class="lrc-tag">[mm:ss.xx]</span>` sans `<br />` en fin de strophe si le ratio de correspondance >= 40%. Contient également un contournement IPv4 explicite (`socket.AF_INET`) pour `ytdl.lfavole.fr` afin d'éviter les blocages TLS IPv6.
 - Usage : `python3 userscripts/sync_lyrics_batch.py "<Titre>" "<videoId>" [--dry-run] [--force]`.
+
+### `userscripts/ocr_youtube_lyrics.py` & `userscripts/clean_and_apply_ocr_lyrics.py`
+- `ocr_youtube_lyrics.py` : extrait par lots les frames vidéo via `yt-dlp` + `ffmpeg` et exécute l'OCR Tesseract (`fra+eng`) tout en capturant les sous-titres YouTube disponibles ; enregistre le résultat brut dans `cache/ocr_lyrics_results.json` (conçu pour tourner sous tunnel WireGuard via `.github/workflows/ocr_lyrics_vpn.yml`, options `--limit=N`, `--offset=N`, `--fps=...`, `--workers=N`).
+- `clean_and_apply_ocr_lyrics.py` : normalise les captures OCR (complétées par les sous-titres YouTube, l'audio MP3 archivé sur YTPTube et les éventuelles références textuelles externes) via Gemini (`gemini-2.5-flash` / `gemini-3-flash-preview` / `gemini-flash-latest`), sauvegarde dans `cache/ocr_lyrics_cleaned.json` et applique sur les deux wikis via `safe_update_page` (`--apply`, `--include-caps-only`, `--workers=N`, `--refresh`, `--titles=A||B`).
 
 ### `userscripts/normalize_lyrics_spacing.py`
 - Normalise tous les blocs `<div class="sarah-lyrics">` sur les deux wikis : supprime les lignes vides et `<br />` en début/fin ou avant un saut de strophe, et insère une ligne vide autour du refrain dans les textes compacts (`--dry-run`, `--offset=N`, `--limit=N`).
@@ -123,6 +127,6 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 - **`wiki_issue_agent.py`** : agent `ToolCallingAgent` (`smolagents` + `LiteLLMModel`) piloté par les Issues GitHub ouvertes (chaîne de secours Gemini → OpenRouter → Groq avec `num_retries=0` sur Groq pour éviter les blocages TPM, commits git attribués au fournisseur IA et `git pull --rebase` sécurisé).
 - **`.github/workflows/agent_wiki.yml`** : exécute `wiki_issue_agent.py` (timeout 30 min, variables `YTPTUBE_*` incluses) sur ouverture/commentaire (`continue`, hors PR) d'Issue (hors label `tracking`), cron (`0 8,14,20 * * *`) ou `workflow_dispatch`, pousse le working tree avec `git reset` sécurisé et publie le rapport (ou l'alerte d'échec) dans l'Issue via `actions/github-script@v9`.
 - **`.github/workflows/recurring_tasks.yml`** : exécute quotidiennement `update_views_cache.py`, `update_accueil_calendar.py`, le lundi (ou avec `full_maintenance=true`) `update_catalog_table.py` + `audit_wiki_integrity.py --fix`, puis `userscripts/bidirectional_sync.py --namespaces 0,10` et pousse `cache/`, `canonical_songs_ready.json` et `userscripts/sync_index.json` sous verrou `concurrency`.
-- **`.github/workflows/sync_photos_vpn.yml` & `.github/workflows/audit_lyrics_vpn.yml`** : workflows manuels (`workflow_dispatch`) sérialisés sous le groupe `wiki-vpn-tunnel` montant un tunnel WireGuard (`secrets.WIREGUARD_CONF`) afin d'exécuter `userscripts/sync_photos.py` vers Fandom et `userscripts/audit_lyrics_captions.py` sur YouTube.
+- **`.github/workflows/sync_photos_vpn.yml`, `.github/workflows/audit_lyrics_vpn.yml` & `.github/workflows/ocr_lyrics_vpn.yml`** : workflows manuels (`workflow_dispatch`) sérialisés sous le groupe `wiki-vpn-tunnel` montant un tunnel WireGuard (`secrets.WIREGUARD_CONF`) afin d'exécuter `userscripts/sync_photos.py` vers Fandom, `userscripts/audit_lyrics_captions.py` et `userscripts/ocr_youtube_lyrics.py` (Tesseract OCR sur les vidéos YouTube sans paroles).
 
 
