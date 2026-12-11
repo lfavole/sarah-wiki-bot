@@ -11,7 +11,7 @@ Ce dépôt gère l'écosystème officiel des wikis consacrés à l'artiste **Sar
 ---
 
 ## 📂 Structure du projet
-- **`index.html` & `server.mjs`** : Application web Node.js native (sans bundler, port 3000) embarquant le wiki en iframe plein écran avec synchronisation SEO / OpenGraph.
+- **`index.html` & `server.mjs`** : Application web Node.js native (sans bundler, port 3000) redirigeant directement (`HTTP 302`, sans `<iframe>`) vers `https://sarah-wiki.lfavole.fr/wiki/Accueil`.
 - **`userscripts/`** : Suite de maintenance et de synchronisation bidirectionnelle unifiée :
   - `client.py` : Client MediaWiki avec verrouillage optimiste (`basetimestamp`/`starttimestamp`), contrôle de révision/SHA1 et fusion 3-voies.
   - `bidirectional_sync.py` : Synchronisation automatique des articles et modèles entre le wiki local et Fandom.

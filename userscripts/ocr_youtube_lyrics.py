@@ -22,16 +22,29 @@ import unicodedata
 import urllib.parse
 import urllib.request
 
-import numpy as np
-from PIL import Image, ImageOps
-import pytesseract
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.getcwd())
 from client import MediaWikiClient
 from dotenv_utils import load_dotenv
 from normalize_lyrics_spacing import format_sarah_lyrics
-from sync_lyrics_batch import clean_word, format_time
+from sync_lyrics_batch import clean_word, format_time, ytptube_get_info
+
+np = None
+Image = None
+ImageOps = None
+pytesseract = None
+
+
+def _ensure_ocr_deps():
+    global np, Image, ImageOps, pytesseract
+    if np is None:
+        import numpy as _np
+        from PIL import Image as _Image, ImageOps as _ImageOps
+        import pytesseract as _pytesseract
+        np = _np
+        Image = _Image
+        ImageOps = _ImageOps
+        pytesseract = _pytesseract
 
 os.environ.setdefault("OMP_THREAD_LIMIT", "1")
 load_dotenv()
@@ -168,8 +181,81 @@ def fetch_missing_songs(client: MediaWikiClient, canon_vids: dict):
     return missing
 
 
+def _extract_captions_from_info(info: dict):
+    yt_captions = []
+    subs = info.get("subtitles") or {}
+    auto = info.get("automatic_captions") or {}
+    cap_tracks = None
+    for l in ("fr", "fr-FR", "fr-orig", "en"):
+        if l in subs:
+            cap_tracks = subs[l]
+            break
+    if not cap_tracks:
+        for l in ("fr-orig", "fr", "fr-FR", "en-orig", "en"):
+            if l in auto:
+                cap_tracks = auto[l]
+                break
+    if cap_tracks:
+        j3 = next((t for t in cap_tracks if t.get("ext") == "json3" and t.get("url")), None)
+        if j3 and "tlang=" not in j3["url"]:
+            try:
+                req = urllib.request.Request(j3["url"], headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=12) as resp:
+                    j_data = json.loads(resp.read().decode("utf-8"))
+                for ev in j_data.get("events", []):
+                    txt = "".join(s.get("utf8", "") for s in ev.get("segs", [])).strip()
+                    if txt:
+                        yt_captions.append({"t_ms": ev.get("tStartMs", 0), "text": txt})
+            except Exception:
+                pass
+    return yt_captions
+
+
 def download_video_for_ocr(vid: str, work_dir: str):
-    """Télécharge la vidéo (<=480p MP4 sans flux audio inutile si disponible) et récupère sa durée."""
+    """Télécharge la vidéo (<=480p MP4 sans flux audio inutile si disponible) via YTPTube ou yt-dlp."""
+    duration_s = 0
+    yt_title = ""
+    yt_captions = []
+    video_path = None
+
+    # 1. Essai rapide via YTPTube /api/yt-dlp/url/info + téléchargement direct du flux MP4
+    try:
+        info = ytptube_get_info(vid)
+        if info:
+            duration_s = int(info.get("duration") or 0)
+            yt_title = info.get("title") or ""
+            yt_captions = _extract_captions_from_info(info)
+            fmts = [
+                f for f in (info.get("formats") or [])
+                if f.get("vcodec") not in (None, "none") and f.get("url")
+            ]
+            mp4_low = [f for f in fmts if f.get("ext") == "mp4" and 140 <= (f.get("height") or 0) <= 480]
+            mp4_mid = [f for f in fmts if f.get("ext") == "mp4" and (f.get("height") or 0) <= 720]
+            candidates = sorted(mp4_low, key=lambda f: f.get("height") or 0, reverse=True) or sorted(
+                mp4_mid, key=lambda f: f.get("height") or 0, reverse=True
+            ) or fmts
+            for cand in candidates[:2]:
+                ext = cand.get("ext") or "mp4"
+                out_file = os.path.join(work_dir, f"{vid}.{ext}")
+                hdrs = dict(cand.get("http_headers") or {})
+                hdrs.setdefault("User-Agent", "Mozilla/5.0")
+                try:
+                    req = urllib.request.Request(cand["url"], headers=hdrs)
+                    with urllib.request.urlopen(req, timeout=60) as resp, open(out_file, "wb") as fh:
+                        shutil.copyfileobj(resp, fh)
+                    if os.path.exists(out_file) and os.path.getsize(out_file) > 50_000:
+                        video_path = out_file
+                        break
+                except Exception:
+                    if os.path.exists(out_file):
+                        os.remove(out_file)
+    except Exception:
+        pass
+
+    if video_path and os.path.exists(video_path):
+        return video_path, duration_s, yt_title, yt_captions, ""
+
+    # 2. Repli yt-dlp local (ex: sous VPN WireGuard)
     out_tmpl = os.path.join(work_dir, f"{vid}.%(ext)s")
     url = f"https://www.youtube.com/watch?v={vid}"
     cmd = [
@@ -188,9 +274,8 @@ def download_video_for_ocr(vid: str, work_dir: str):
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
     if proc.returncode != 0:
         err_lines = (proc.stderr or proc.stdout or "").strip().splitlines()
-        return None, 0, (err_lines[-1][:180] if err_lines else f"yt-dlp rc={proc.returncode}")
+        return None, duration_s, yt_title, yt_captions, (err_lines[-1][:180] if err_lines else f"yt-dlp rc={proc.returncode}")
 
-    video_path = None
     info_path = None
     for fn in os.listdir(work_dir):
         full = os.path.join(work_dir, fn)
@@ -199,39 +284,13 @@ def download_video_for_ocr(vid: str, work_dir: str):
         elif fn.startswith(f"{vid}.") and not fn.endswith((".part", ".ytdl", ".json")):
             video_path = full
 
-    duration_s = 0
-    yt_title = ""
-    yt_captions = []
     if info_path and os.path.exists(info_path):
         try:
             info = json.load(open(info_path, "r", encoding="utf-8"))
-            duration_s = int(info.get("duration") or 0)
-            yt_title = info.get("title") or ""
-            subs = info.get("subtitles") or {}
-            auto = info.get("automatic_captions") or {}
-            cap_tracks = None
-            for l in ("fr", "fr-FR", "fr-orig"):
-                if l in subs:
-                    cap_tracks = subs[l]
-                    break
-            if not cap_tracks:
-                for l in ("fr-orig", "fr", "fr-FR"):
-                    if l in auto:
-                        cap_tracks = auto[l]
-                        break
-            if cap_tracks:
-                j3 = next((t for t in cap_tracks if t.get("ext") == "json3" and t.get("url")), None)
-                if j3 and "tlang=" not in j3["url"]:
-                    try:
-                        req = urllib.request.Request(j3["url"], headers={"User-Agent": "Mozilla/5.0"})
-                        with urllib.request.urlopen(req, timeout=12) as resp:
-                            j_data = json.loads(resp.read().decode("utf-8"))
-                        for ev in j_data.get("events", []):
-                            txt = "".join(s.get("utf8", "") for s in ev.get("segs", [])).strip()
-                            if txt:
-                                yt_captions.append({"t_ms": ev.get("tStartMs", 0), "text": txt})
-                    except Exception:
-                        pass
+            duration_s = int(info.get("duration") or duration_s or 0)
+            yt_title = info.get("title") or yt_title or ""
+            if not yt_captions:
+                yt_captions = _extract_captions_from_info(info)
         except Exception:
             pass
 
@@ -284,8 +343,9 @@ def _clean_ocr_line(line: str) -> str:
     return line
 
 
-def _despeckle_binary(mask_bool: np.ndarray) -> np.ndarray:
+def _despeckle_binary(mask_bool):
     """Supprime les pixels blancs isolés (1-2 pixels) sans éroder les lettres."""
+    _ensure_ocr_deps()
     padded = np.pad(mask_bool.astype(np.uint8), 1, mode="constant")
     neighbors = (
         padded[:-2, :-2] + padded[:-2, 1:-1] + padded[:-2, 2:]
@@ -295,10 +355,11 @@ def _despeckle_binary(mask_bool: np.ndarray) -> np.ndarray:
     return mask_bool & (neighbors >= 2)
 
 
-def _ocr_image_lines(pil_img: Image.Image, min_word_conf: int = 52, min_height_px: int = 13):
+def _ocr_image_lines(pil_img, min_word_conf: int = 52, min_height_px: int = 13):
+    _ensure_ocr_deps()
     data = pytesseract.image_to_data(
         pil_img,
-        lang="fra",
+        lang="fra+eng",
         config="--oem 1 --psm 6",
         output_type=pytesseract.Output.DICT,
         timeout=10,
@@ -317,7 +378,7 @@ def _ocr_image_lines(pil_img: Image.Image, min_word_conf: int = 52, min_height_p
         if conf < min_word_conf or h < min_height_px:
             continue
         # Écarter les tokens isolés d'un caractère peu fiables (hors apostrophes/mots courants)
-        if len(raw_txt) == 1 and conf < 72 and raw_txt.lower() not in {"a", "à", "y", "l", "d", "n", "s", "t", "j", "c", "m"}:
+        if len(raw_txt) == 1 and conf < 72 and raw_txt.lower() not in {"a", "à", "y", "l", "d", "n", "s", "t", "j", "c", "m", "i"}:
             continue
         key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
         grouped.setdefault(key, []).append((raw_txt, conf))
@@ -346,6 +407,7 @@ def _ocr_image_lines(pil_img: Image.Image, min_word_conf: int = 52, min_height_p
 
 
 def ocr_frame_file(args):
+    _ensure_ocr_deps()
     idx, path, fps = args
     t_ms = int(round((idx / fps) * 1000))
     img = Image.open(path).convert("RGB")
@@ -367,7 +429,18 @@ def ocr_frame_file(args):
         inv_white = Image.fromarray((~white_bool).astype(np.uint8) * 255, mode="L")
         best_items = _ocr_image_lines(inv_white)
 
-    # Passe 2 uniquement si passe 1 faible et image suffisamment lumineuse
+    # Passe 2 : texte coloré vif sur fond sombre (ex: jaune/cyan/rose Movie Maker)
+    if sum(len(t) for t, _ in best_items) < 10 and float(np.mean(gray)) <= 115.0:
+        bright_bool = np.max(arr, axis=2) >= 175
+        bright_bool = _despeckle_binary(bright_bool)
+        br_ratio = float(np.mean(bright_bool))
+        if 0.002 <= br_ratio <= 0.35:
+            inv_bright = Image.fromarray((~bright_bool).astype(np.uint8) * 255, mode="L")
+            items_c = _ocr_image_lines(inv_bright, min_word_conf=55)
+            if sum(len(t) for t, _ in items_c) > sum(len(t) for t, _ in best_items):
+                best_items = items_c
+
+    # Passe 3 uniquement si passe 1/2 faible et image suffisamment lumineuse
     if sum(len(t) for t, _ in best_items) < 10 and float(np.mean(gray)) > 100.0:
         pil_gray = ImageOps.autocontrast(Image.fromarray(gray, mode="L"), cutoff=2)
         items2 = _ocr_image_lines(pil_gray, min_word_conf=60)
@@ -382,8 +455,9 @@ def ocr_frame_file(args):
     }
 
 
-def filter_static_frames(frame_paths, mad_threshold: float = 1.6):
+def filter_static_frames(frame_paths, mad_threshold: float = 0.45):
     """Évite de lancer Tesseract sur des images consécutives quasi identiques."""
+    _ensure_ocr_deps()
     kept = []
     prev_thumb = None
     for idx, p in enumerate(frame_paths):

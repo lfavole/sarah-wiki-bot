@@ -7,10 +7,18 @@ import re
 import unicodedata
 import time
 import base64
+import socket
 import urllib.request
 from userscripts.client import MediaWikiClient
 
 from userscripts.dotenv_utils import load_dotenv
+
+_ORIG_GETADDRINFO = socket.getaddrinfo
+def _ipv4_lfavole_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+    if host and "ytdl.lfavole.fr" in str(host):
+        family = socket.AF_INET
+    return _ORIG_GETADDRINFO(host, port, family, type, proto, flags)
+socket.getaddrinfo = _ipv4_lfavole_getaddrinfo
 
 def ytptube_get_info(yt_id):
     load_dotenv()

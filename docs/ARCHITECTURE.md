@@ -1,16 +1,16 @@
 # Architecture du projet & des Wikis Sara'h
 
 Ce projet regroupe :
-1. Une **application web minimaliste sans compilation** affichant un embed plein écran du Wiki officiel (`sarah-wiki.lfavole.fr`).
+1. Une **application web minimaliste sans compilation** redirigeant directement vers le Wiki officiel (`sarah-wiki.lfavole.fr`).
 2. Une **suite de scripts Python de maintenance et de synchronisation bidirectionnelle** entre deux instances MediaWiki.
 3. Un **jeu de données de référence** (discographie, paroles, miniatures, pochettes HD, vues YouTube).
 
 ---
 
-## 1. Application Embed (`server.mjs` + `index.html`)
+## 1. Application Web de redirection (`server.mjs` + `index.html`)
 
-- **`index.html`** : Page HTML5 responsive embarquant `https://sarah-wiki.lfavole.fr/wiki/Accueil` en `<iframe>` plein écran (`100dvh`, bordure nulle) avec métadonnées SEO / OpenGraph alignées sur `metadata.json`.
-- **`server.mjs`** : Serveur HTTP natif Node.js (`node:http`, `node:fs`, `node:path`) écoutant sur `0.0.0.0:3000` (port configurable via `PORT`). Gère `GET` et `HEAD` avec `Cache-Control: no-cache`.
+- **`server.mjs`** : Serveur HTTP natif Node.js (`node:http`) écoutant sur `0.0.0.0:3000` (port configurable via `PORT`). Renvoie une redirection HTTP `302` directe (`Location: https://sarah-wiki.lfavole.fr/wiki/Accueil`, sans `<iframe>`, avec `Cache-Control: no-cache, no-store, must-revalidate`) sur `GET` et `HEAD`.
+- **`index.html`** : Page de repli HTML5 sans `<iframe>` effectuant une redirection immédiate (`meta refresh` + `window.location.replace`) vers `https://sarah-wiki.lfavole.fr/wiki/Accueil` avec métadonnées SEO / OpenGraph alignées sur `metadata.json`.
 - **`package.json`** :
   - `npm run dev` / `npm start` : `node server.mjs`
   - `npm run build` : copie `index.html` et `server.mjs` dans `dist/`
