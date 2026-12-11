@@ -56,6 +56,9 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 - `ocr_youtube_lyrics.py` : extrait par lots les frames vidéo via `yt-dlp` + `ffmpeg` et exécute l'OCR Tesseract (`fra+eng`) tout en capturant les sous-titres YouTube disponibles ; enregistre le résultat brut dans `cache/ocr_lyrics_results.json` (conçu pour tourner sous tunnel WireGuard via `.github/workflows/ocr_lyrics_vpn.yml`, options `--limit=N`, `--offset=N`, `--fps=...`, `--workers=N`).
 - `clean_and_apply_ocr_lyrics.py` : normalise les captures OCR (complétées par les sous-titres YouTube, l'audio MP3 archivé sur YTPTube et les éventuelles références textuelles externes) via Gemini (`gemini-2.5-flash` / `gemini-3-flash-preview` / `gemini-flash-latest`), sauvegarde dans `cache/ocr_lyrics_cleaned.json` et applique sur les deux wikis via `safe_update_page` (`--apply`, `--include-caps-only`, `--workers=N`, `--refresh`, `--titles=A||B`).
 
+### `userscripts/transcribe_missing_mp3_lyrics.py`
+- Pour les chansons encore sans paroles, récupère l'audio MP3 via YTPTube, `yt-dlp -x --audio-format mp3` ou les archives vidéo `wayback-fakeurl.archive.org`, découpe en segments courts et envoie à Gemini pour transcription horodatée avant publication (`--apply`, ou simulation sans arguments).
+
 ### `userscripts/normalize_lyrics_spacing.py`
 - Normalise tous les blocs `<div class="sarah-lyrics">` sur les deux wikis : supprime les lignes vides et `<br />` en début/fin ou avant un saut de strophe, et insère une ligne vide autour du refrain dans les textes compacts (`--dry-run`, `--offset=N`, `--limit=N`).
 
