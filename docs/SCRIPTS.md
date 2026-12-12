@@ -59,6 +59,13 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 ### `userscripts/transcribe_missing_mp3_lyrics.py`
 - Pour les chansons encore sans paroles, récupère l'audio MP3 via YTPTube, `yt-dlp -x --audio-format mp3` ou les archives vidéo `wayback-fakeurl.archive.org`, découpe en segments courts et envoie à Gemini pour transcription horodatée avant publication (`--apply`, ou simulation sans arguments).
 
+### `userscripts/normalize_lyrics_stanzas.py`
+- Restructure et normalise les strophes et refrains des chansons du wiki en insérant des sauts de paragraphe `\n\n` entre strophes et en reliant les vers intra-strophe par `<br />`.
+- Analyse les chansons ayant des strophes fragmentées (chaque vers isolé) ou au contraire compactées en 1 à 4 blocs massifs sans séparation de refrain.
+- Découpe en strophes logiques via Gemini avec validation mathématique de la couverture `[1..N]` et assertion stricte d'invariance des vers (aucun mot, caractère ou tag LRC modifié).
+- Options : `--dry-run`, `--limit=N`, `--titles="Titre 1,Titre 2"`.
+
+
 ### `userscripts/normalize_lyrics_spacing.py`
 - Normalise tous les blocs `<div class="sarah-lyrics">` sur les deux wikis : supprime les lignes vides et `<br />` en début/fin ou avant un saut de strophe, et insère une ligne vide autour du refrain dans les textes compacts (`--dry-run`, `--offset=N`, `--limit=N`).
 

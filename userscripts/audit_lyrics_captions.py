@@ -17,7 +17,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.getcwd())
-from client import MediaWikiClient
+from client import MediaWikiClient, _safe_json_loads
 from sync_lyrics_batch import align_lyrics, clean_word
 
 
@@ -313,8 +313,15 @@ def main():
                 "format": "json",
             }
         )
-        req = urllib.request.Request(f"{client.local.api_url}?{params}", headers={"User-Agent": client.local.user_agent})
-        res = json.loads(client.local.opener.open(req, timeout=30).read().decode("utf-8"))
+        res = {}
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(f"{client.local.api_url}?{params}", headers={"User-Agent": client.local.user_agent})
+                res = _safe_json_loads(client.local.opener.open(req, timeout=30).read().decode("utf-8"))
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
         pages.extend([x["title"] for x in res.get("query", {}).get("allpages", [])])
         apcont = res.get("continue", {}).get("apcontinue", "")
         if not apcont:
@@ -326,8 +333,15 @@ def main():
         params = urllib.parse.urlencode(
             {"action": "query", "prop": "revisions", "rvprop": "content", "titles": "|".join(batch), "format": "json"}
         )
-        req = urllib.request.Request(f"{client.local.api_url}?{params}", headers={"User-Agent": client.local.user_agent})
-        res = json.loads(client.local.opener.open(req, timeout=45).read().decode("utf-8"))
+        res = {}
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(f"{client.local.api_url}?{params}", headers={"User-Agent": client.local.user_agent})
+                res = _safe_json_loads(client.local.opener.open(req, timeout=45).read().decode("utf-8"))
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
         for pd in res.get("query", {}).get("pages", {}).values():
             title = pd.get("title", "")
             wt = pd.get("revisions", [{}])[0].get("*", "")

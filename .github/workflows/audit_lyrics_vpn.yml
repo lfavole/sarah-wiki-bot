@@ -37,6 +37,7 @@ jobs:
             sudo apt-get update -qq && (sudo apt-get install -y -qq wireguard-tools resolvconf || sudo apt-get install -y -qq wireguard-tools) && break
             sleep 5
           done
+          python -m pip install --upgrade pip
           pip install -r requirements.txt yt-dlp
 
       - name: Activer le tunnel VPN WireGuard
@@ -93,7 +94,11 @@ jobs:
           for f in cache/lyrics_captions_audit.json cache/targeted_captions_dump.json; do
             [ -f "$f" ] && git add -f "$f" || true
           done
-          git commit -m "Rapport audit paroles vs sous-titres YouTube [skip ci]" || exit 0
+          if git diff --cached --quiet; then
+            echo "Aucune mise à jour d'audit à commiter."
+            exit 0
+          fi
+          git commit -m "Rapport audit paroles vs sous-titres YouTube [skip ci]"
           git fetch origin main
           if ! git pull --rebase -X theirs origin main; then
             git rebase --abort || true

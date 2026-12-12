@@ -2,7 +2,8 @@
 
 L'historique détaillé de chaque intervention est conservé dans `docs/taches/` :
 
-- [2026-12-11 — Redirection serveur Node 302, correctif YTPTube IPv4, OCR Tesseract sous VPN, transcription MP3 Wayback & récupération multi-sources (284/300 chansons complètes)](taches/2026-12-11-tache.md)
+- [2026-12-12 — Nettoyage CSS du calendrier (restauration dégradé Bordeaux & icônes centrées 11px), priorité événements/icônes, Modèle:Infobox Utilisateur, pages utilisateur, installation pip3 & fiabilisation des workflows GitHub Actions](taches/2026-12-12-tache.md)
+- [2026-12-11 — Événements de vie & repères (Sara'h, Nico Staf, Layah, mariage), lien Reine/matrescence, calendrier des sorties, normalisation des strophes/refrains (66 chansons), redirection Node 302, OCR Tesseract & multi-sources](taches/2026-12-11-tache.md)
 - [2026-12-10 — Issue #4, complétion de paroles, nettoyage LRC factice, géométrie icônes hatnote (flèche en-dessous & épaissie, font-size: 1em), styles mwe-popups, watch_icon, séparation des mois du calendrier, règles MP/Laurent Favole & catégories](taches/2026-12-10-tache.md)
 - [2026-12-09 — Paroles Disney/LRC, Livio Alidor, purge cache mod_rewrite, règles de contribution, mention contributeurs & réparation des workflows GitHub](taches/2026-12-09-tache.md)
 - [2026-12-08 — Conformité Wikipédia, VPN photos Fandom, normalisation Reprise/calendrier, contrastes, mobile, bannières d'homonymie & audit paroles](taches/2026-12-08-tache.md)

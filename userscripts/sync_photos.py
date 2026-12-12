@@ -21,9 +21,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.getcwd())
 
 try:
-    from client import MediaWikiClient
+    from client import MediaWikiClient, _safe_json_loads
 except ImportError:
-    from userscripts.client import MediaWikiClient
+    from userscripts.client import MediaWikiClient, _safe_json_loads
 
 FANDOM_SYSTEM_PREFIXES = ("Site-",)
 FANDOM_SYSTEM_FILES = {"Wiki.png"}
@@ -31,6 +31,7 @@ FANDOM_SYSTEM_FILES = {"Wiki.png"}
 
 def get_all_images(inst) -> Dict[str, str]:
     """Retourne {nom_fichier: url_directe} pour tous les fichiers du wiki."""
+    import time
     files: Dict[str, str] = {}
     aicont = ""
     while True:
@@ -43,9 +44,18 @@ def get_all_images(inst) -> Dict[str, str]:
         if aicont:
             params["aicontinue"] = aicont
         url = f"{inst.api_url}?{urllib.parse.urlencode(params)}"
-        req = urllib.request.Request(url, headers={"User-Agent": inst.user_agent})
-        with inst.opener.open(req, timeout=45) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        data = {}
+        for attempt in range(4):
+            req = urllib.request.Request(url, headers={"User-Agent": inst.user_agent})
+            try:
+                with inst.opener.open(req, timeout=45) as resp:
+                    data = _safe_json_loads(resp.read().decode("utf-8"))
+                break
+            except Exception as e:
+                if attempt == 3:
+                    raise
+                print(f"[{inst.name}] Retry allimages ({attempt + 1}/4): {e}")
+                time.sleep(2 * (attempt + 1))
         for im in data.get("query", {}).get("allimages", []):
             name = im.get("name", "")
             im_url = im.get("url", "")

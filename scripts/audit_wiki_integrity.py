@@ -24,19 +24,27 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
 from update_views_cache import MediaWikiClient
+from userscripts.client import _safe_json_loads
 
 def audit_and_repair(fix: bool = False):
     print("=== AUDIT D'INTÉGRITÉ DU MEDIAWIKI SARA'H ===")
     client = MediaWikiClient()
     if not client.login():
         print("✗ Impossible de se connecter à MediaWiki.")
-        return
+        sys.exit(1)
 
     # 1. Audit des Redirections
     print("\n--- 1. AUDIT DES REDIRECTIONS ---")
-    url_red = f"{client.api_url}?action=query&generator=allpages&gapnamespace=0&gapfilterredir=redirects&gaplimit=500&prop=revisions&rvprop=content&format=json"
-    data_red = json.loads(client.opener.open(url_red).read().decode())
-    pages_red = data_red.get("query", {}).get("pages", {})
+    pages_red = {}
+    gapcontinue = ""
+    while True:
+        extra = f"&gapcontinue={gapcontinue}" if gapcontinue else ""
+        url_red = f"{client.api_url}?action=query&generator=allpages&gapnamespace=0&gapfilterredir=redirects&gaplimit=500{extra}&prop=revisions&rvprop=content&format=json"
+        data_red = _safe_json_loads(client.opener.open(url_red, timeout=30).read().decode("utf-8"))
+        pages_red.update(data_red.get("query", {}).get("pages", {}))
+        gapcontinue = data_red.get("continue", {}).get("gapcontinue", "")
+        if not gapcontinue:
+            break
 
     redirects_map = {}
     for pid, pdata in pages_red.items():

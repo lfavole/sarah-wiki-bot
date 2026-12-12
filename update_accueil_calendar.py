@@ -20,7 +20,7 @@ import json
 import datetime
 import urllib.parse
 from typing import List, Dict, Any, Optional, Tuple
-from userscripts.client import MediaWikiClient
+from userscripts.client import MediaWikiClient, _safe_json_loads
 
 MONTH_MAP = {
     'janv.': 1, 'janvier': 1, 'fevr.': 2, 'févr.': 2, 'fevrier': 2, 'février': 2,
@@ -99,6 +99,137 @@ def parse_song_date(date_str: str) -> Optional[datetime.date]:
         return datetime.date(int(m_y.group(1)), 1, 1)
 
     return None
+
+
+def get_day_events(current_day: datetime.date) -> List[Dict[str, str]]:
+    """Retourne la liste des événements biographiques importants pour une date donnée."""
+    y = current_day.year
+    m = current_day.month
+    d = current_day.day
+    events = []
+
+    # 1. Anniversaire de Sara'h (20 mars 1987)
+    if m == 3 and d == 20:
+        age = y - 1987
+        age_str = f" ({age} ans)" if age > 0 else ""
+        events.append({
+            "type": "anniversaire_sarah",
+            "icon": "🎂",
+            "short_label": "Anniversaire de Sara'h",
+            "label": f"🎂 Anniversaire de Sara'h (née le 20 mars 1987{age_str})",
+            "target": "Sara'h",
+        })
+
+    # 2. Mariage de Sara'h et Nico Staf (11 août 2018)
+    if m == 8 and d == 11:
+        if y == 2018:
+            events.append({
+                "type": "mariage",
+                "icon": "💍",
+                "short_label": "Mariage de Sara'h et Nico Staf",
+                "label": "💍 Mariage de Sara'h et Nico Staf (11 août 2018)",
+                "target": "Sara'h",
+            })
+        elif y > 2018:
+            ans = y - 2018
+            events.append({
+                "type": "anniversaire_mariage",
+                "icon": "💍",
+                "short_label": f"Anniversaire de mariage ({ans} ans)",
+                "label": f"💍 Anniversaire de mariage de Sara'h et Nico Staf (11 août 2018, {ans} ans)",
+                "target": "Sara'h",
+            })
+
+    # 3. Anniversaire de Nico Staf (7 octobre 1982)
+    if m == 10 and d == 7:
+        age = y - 1982
+        age_str = f" ({age} ans)" if age > 0 else ""
+        events.append({
+            "type": "anniversaire_nico",
+            "icon": "🎂",
+            "short_label": "Anniversaire de Nico Staf",
+            "label": f"🎂 Anniversaire de Nico Staf (né le 7 octobre 1982{age_str})",
+            "target": "Nico Staf",
+        })
+
+    # 4. Anniversaire / Naissance de Layah (27 décembre 2021)
+    if m == 12 and d == 27:
+        if y == 2021:
+            events.append({
+                "type": "naissance_layah",
+                "icon": "👶",
+                "short_label": "Naissance de Layah",
+                "label": "👶 Naissance de Layah (fille de Sara'h et Nico Staf, 27 décembre 2021)",
+                "target": "Layah",
+            })
+        elif y > 2021:
+            ans = y - 2021
+            s_plural = "s" if ans > 1 else ""
+            events.append({
+                "type": "anniversaire_layah",
+                "icon": "🎂",
+                "short_label": f"Anniversaire de Layah ({ans} an{s_plural})",
+                "label": f"🎂 Anniversaire de Layah (née le 27 décembre 2021, {ans} an{s_plural})",
+                "target": "Layah",
+            })
+
+    return events
+
+
+def get_year_events_summary(y: int) -> List[Dict[str, str]]:
+    """Retourne la synthèse chronologique des événements marquants pour l'année y."""
+    summary = []
+    # 20 mars
+    age_s = y - 1987
+    summary.append({
+        "icon": "🎂",
+        "date_str": "20 mars",
+        "short_label": f"Anniversaire de Sara'h ({age_s} ans)" if age_s > 0 else "Anniversaire de Sara'h",
+        "target": "Sara'h",
+    })
+    # 11 août
+    if y == 2018:
+        summary.append({
+            "icon": "💍",
+            "date_str": "11 août",
+            "short_label": "Mariage de Sara'h et Nico Staf",
+            "target": "Sara'h",
+        })
+    elif y > 2018:
+        ans_m = y - 2018
+        summary.append({
+            "icon": "💍",
+            "date_str": "11 août",
+            "short_label": f"Anniversaire de mariage ({ans_m} ans)",
+            "target": "Sara'h",
+        })
+    # 7 octobre
+    age_n = y - 1982
+    summary.append({
+        "icon": "🎂",
+        "date_str": "7 octobre",
+        "short_label": f"Anniversaire de Nico Staf ({age_n} ans)" if age_n > 0 else "Anniversaire de Nico Staf",
+        "target": "Nico Staf",
+    })
+    # 27 décembre
+    if y == 2021:
+        summary.append({
+            "icon": "👶",
+            "date_str": "27 décembre",
+            "short_label": "Naissance de Layah (fille de Sara'h et Nico Staf)",
+            "target": "Layah",
+        })
+    elif y > 2021:
+        ans_l = y - 2021
+        s_pl = "s" if ans_l > 1 else ""
+        summary.append({
+            "icon": "🎂",
+            "date_str": "27 décembre",
+            "short_label": f"Anniversaire de Layah ({ans_l} an{s_pl})",
+            "target": "Layah",
+        })
+    return summary
+
 
 def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatted: str = "1 227 987 955") -> str:
     """Génère le wikitext complet de la section Calendrier des sorties avec onglets et cases cliquables."""
@@ -266,19 +397,30 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
                     month_classes.append('cal-m-top')
                 m_cls = (' ' + ' '.join(month_classes)) if month_classes else ''
 
-                if cnt == 0:
+                events = get_day_events(cell['date'])
+
+                if events:
+                    # Événement marquant prioritaire sur les sorties
+                    ev = events[0]
+                    ev_suffix = f" • Sorties : {cnt} titre(s)" if cnt > 0 else ""
+                    tooltip = f"{day_num} {m_label} {y} : {ev['label']}{ev_suffix} (Cliquez pour ouvrir)"
+                    html_lines.append(
+                        f'<td class="cal-cell accueil-cal-cell{m_cls}">'
+                        f'[[{ev["target"]}|<span class="accueil-cal-cell-event" style="background:#fef3c7 !important; border:1px solid #d97706 !important;" title="{tooltip}">{ev["icon"]}</span>]]'
+                        f'</td>'
+                    )
+                elif cnt == 0:
                     # Case vide
                     tooltip = f"{day_num} {m_label} {y} : Aucune sortie"
                     html_lines.append(f'<td class="cal-cell accueil-cal-cell-0{m_cls}" title="{tooltip}"></td>')
                 
                 elif cnt == 1:
-                    # 1 sortie : case verte cliquable directement vers la chanson
+                    # 1 sortie : case cliquable directement vers la chanson
                     song_title = rel[0].get('canonicalTitle', '')
                     tooltip = f"{day_num} {m_label} {y} : {song_title} (Cliquez pour ouvrir)"
-                    # Wikilien entourant le carré de couleur
                     html_lines.append(
                         f'<td class="cal-cell accueil-cal-cell{m_cls}">'
-                        f'[[{song_title}|<span class="accueil-cal-cell-1" title="{tooltip}"></span>]]'
+                        f'[[{song_title}|<span class="accueil-cal-cell-1" title="{tooltip}"><span style="color:#0f172a; font-weight:bold; font-size:11px; line-height:1;">♫</span></span>]]'
                         f'</td>'
                     )
                 
@@ -291,7 +433,7 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
 
                     html_lines.append(
                         f'<td class="cal-cell accueil-cal-cell{m_cls}">'
-                        f'<span class="mw-customtoggle-{drawer_id} accueil-cal-cell-{lvl}" title="{tooltip}"></span>'
+                        f'<span class="mw-customtoggle-{drawer_id} accueil-cal-cell-{lvl}" title="{tooltip}"><span style="color:#ffffff; font-weight:bold; font-size:11px; line-height:1;">♫</span></span>'
                         f'</td>'
                     )
             
@@ -299,6 +441,15 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
 
         html_lines.append('</table>')
         html_lines.append('</div>')
+
+        # Bandeau des repères biographiques & événements de l'année
+        year_evs = get_year_events_summary(y)
+        if year_evs:
+            html_lines.append('<div style="margin: 8px 0 12px 0; font-size: 0.85em; padding: 6px 12px; background: rgba(245, 158, 11, 0.08); border-left: 3px solid #f59e0b; border-radius: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">')
+            html_lines.append(f'<span style="font-weight: 600; color: #b45309;">🌟 Repères de vie ({y}) :</span>')
+            for ev in year_evs:
+                html_lines.append(f'<span>{ev["icon"]} <b>{ev["date_str"]}</b> : [[{ev["target"]}|{ev["short_label"]}]]</span>')
+            html_lines.append('</div>')
 
         # Tiroirs interactifs de sélection pour les journées multi-sorties
         for m_cell in multi_song_days:
@@ -340,7 +491,7 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
 
     # Légende et guide d'utilisation
     html_lines.append('<div class="accueil-cal-footer" style="border-top: none;">')
-    html_lines.append('<div>💡 Astuce : Cliquez sur une case verte pour ouvrir directement la fiche de la chanson (ou pour choisir le titre s\'il y a eu plusieurs sorties ce jour-là).</div>')
+    html_lines.append('<div>💡 Astuce : Cliquez sur une case colorée (♫) pour ouvrir directement la fiche de la chanson (ou choisir le titre s\'il y a plusieurs sorties), ou sur une case dorée (🎂 / 💍 / 👶) pour les repères biographiques.</div>')
     html_lines.append('<div class="accueil-cal-legend">')
     html_lines.append('<span>Moins</span>')
     html_lines.append('<span class="accueil-cal-legend-0" title="0 sortie"></span>')
@@ -348,6 +499,7 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
     html_lines.append('<span class="accueil-cal-legend-2" title="2 sorties"></span>')
     html_lines.append('<span class="accueil-cal-legend-3" title="3+ sorties"></span>')
     html_lines.append('<span>Plus</span>')
+    html_lines.append('<span style="margin-left: 12px; display: inline-flex; align-items: center; gap: 5px;"><span class="accueil-cal-cell-event" style="background:#fef3c7 !important; border:1px solid #d97706 !important;" title="Événement marquant (anniversaire, mariage, naissance)">🎂</span> <span style="font-size: 0.85em; color: #b45309; font-weight: 500;">Événement marquant</span></span>')
     html_lines.append('</div>')
     html_lines.append('</div>')
 
@@ -406,8 +558,15 @@ def load_merged_dated_songs(c: MediaWikiClient) -> Tuple[List[Dict[str, Any]], i
             "action": "query", "list": "allpages", "apnamespace": "0",
             "apfilterredir": "nonredirects", "aplimit": "500", "apcontinue": apcontinue, "format": "json"
         })
-        req = urllib.request.Request(f"{c.local.api_url}?{p}", headers={"User-Agent": c.local.user_agent})
-        res = json.loads(c.local.opener.open(req, timeout=20).read().decode("utf-8"))
+        res = {}
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(f"{c.local.api_url}?{p}", headers={"User-Agent": c.local.user_agent})
+                res = _safe_json_loads(c.local.opener.open(req, timeout=20).read().decode("utf-8"))
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
         pages.extend([x["title"] for x in res.get("query", {}).get("allpages", [])])
         apcontinue = res.get("continue", {}).get("apcontinue", "")
         if not apcontinue:
@@ -424,7 +583,7 @@ def load_merged_dated_songs(c: MediaWikiClient) -> Tuple[List[Dict[str, Any]], i
         for attempt in range(3):
             try:
                 req = urllib.request.Request(f"{c.local.api_url}?{p}", headers={"User-Agent": c.local.user_agent})
-                res = json.loads(c.local.opener.open(req, timeout=45).read().decode("utf-8"))
+                res = _safe_json_loads(c.local.opener.open(req, timeout=45).read().decode("utf-8"))
                 break
             except Exception:
                 if attempt == 2:
@@ -558,15 +717,21 @@ def update_accueil():
 <div class="accueil-grid-col">
 <div class="accueil-card-title">🎤 Biographies & Entourage</div>
 
-* [[Sara'h]] (Sarah Hage Ali)
-* [[Nico Staf]] (Nicolas Stawski)
-* [[Layah]] (Fille de Sara'h & Nico Staf, inspiratrice de ''Je serai là'')
+* [[Sara'h]] (Sarah Hage Ali, née le 20 mars 1987)
+* [[Nico Staf]] (Nicolas Stawski, né le 7 octobre 1982)
+* [[Layah]] (Née le 27 décembre 2021, fille de Sara'h & Nico Staf, inspiratrice de ''[[Reine]]'' et ''[[Je serai là]]'')
 * [[Kenza Farah]] (''La Force d'y croire'')
 * [[Lenni-Kim]] (Duos ''Break Up...'' & ''Wolves'')
 * [[Annalisa]] (Collaboration franco-italienne ''Je me souviens de tout'')
 * [[Impar]] (Duo ''Avec elle (avec lui)'')
 * [[Livio Alidor]] (Pianiste sur ''Confidences'' & ''Viens avec moi'')
 
+<div class="accueil-card-title" style="margin-top: 14px;">💍 Repères & Vie privée</div>
+
+* '''20 mars 1987''' : Anniversaire de [[Sara'h]]
+* '''7 octobre 1982''' : Anniversaire de [[Nico Staf]]
+* '''11 août 2018''' : Mariage de [[Sara'h]] et [[Nico Staf]]
+* '''27 décembre 2021''' : Anniversaire de [[Layah]] (fille de Sara'h & Nico Staf)
 </div>
 <div class="accueil-grid-col">
 <div class="accueil-card-title">📑 Discographie & Listes</div>
@@ -616,6 +781,7 @@ Ce wiki est créé et maintenu par Laurent Favole ([https://lfavole.fr lfavole.f
         expected_sha1=accueil_state.get("sha1"),
     )
     print(f"Mise à jour de la page Accueil : {'SUCCÈS' if ok_accueil else 'ÉCHEC'}")
+    c.purge_cache(["Accueil", "Modèle:Calendrier des sorties", "Modèle:Dernières sorties"])
     return ok_cal and ok_recent and ok_accueil
 
 

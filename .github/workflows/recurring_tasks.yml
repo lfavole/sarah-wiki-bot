@@ -36,7 +36,9 @@ jobs:
           cache: 'pip'
 
       - name: Installer les paquets
-        run: pip install -r requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
       - name: Mettre à jour les vues YouTube et le calendrier
         env:
@@ -83,7 +85,7 @@ jobs:
           FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
           WIKI_FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
           WIKI_FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
-        run: python3 userscripts/bidirectional_sync.py --namespaces 0,10
+        run: python3 userscripts/bidirectional_sync.py --namespaces 0,2,10
 
       - name: Commit et push des mises à jour automatiques
         run: |
@@ -92,7 +94,11 @@ jobs:
           for p in cache/ canonical_songs_ready.json userscripts/sync_index.json; do
             [ -e "$p" ] && git add "$p" || true
           done
-          git commit -m "🤖 Maintenance automatique (Vues, Calendrier & Index Sync)" || exit 0
+          if git diff --cached --quiet; then
+            echo "Aucune mise à jour de cache/index à commiter."
+            exit 0
+          fi
+          git commit -m "🤖 Maintenance automatique (Vues, Calendrier & Index Sync)"
           git fetch origin main
           if ! git pull --rebase -X theirs origin main; then
             git rebase --abort || true

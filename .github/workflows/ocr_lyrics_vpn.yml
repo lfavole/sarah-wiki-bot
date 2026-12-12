@@ -57,6 +57,7 @@ jobs:
             ) && break
             sleep 5
           done
+          python -m pip install --upgrade pip
           pip install -r requirements.txt yt-dlp pillow numpy pytesseract
 
       - name: Activer le tunnel VPN WireGuard
@@ -121,7 +122,11 @@ jobs:
           for f in cache/ocr_lyrics_results.json userscripts/sync_index.json; do
             [ -f "$f" ] && git add -f "$f" || true
           done
-          git commit -m "Résultats OCR Tesseract paroles vidéos [skip ci]" || exit 0
+          if git diff --cached --quiet; then
+            echo "Aucun résultat OCR à commiter."
+            exit 0
+          fi
+          git commit -m "Résultats OCR Tesseract paroles vidéos [skip ci]"
           git fetch origin main
           if ! git pull --rebase -X theirs origin main; then
             git rebase --abort || true

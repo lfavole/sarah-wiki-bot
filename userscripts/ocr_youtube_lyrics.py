@@ -24,7 +24,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.getcwd())
-from client import MediaWikiClient
+from client import MediaWikiClient, _safe_json_loads
 from dotenv_utils import load_dotenv
 from normalize_lyrics_spacing import format_sarah_lyrics
 from sync_lyrics_batch import clean_word, format_time, ytptube_get_info
@@ -130,11 +130,18 @@ def fetch_missing_songs(client: MediaWikiClient, canon_vids: dict):
                 "format": "json",
             }
         )
-        req = urllib.request.Request(
-            f"{client.local.api_url}?{params}",
-            headers={"User-Agent": client.local.user_agent},
-        )
-        res = json.loads(client.local.opener.open(req, timeout=30).read().decode("utf-8"))
+        res = {}
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(
+                    f"{client.local.api_url}?{params}",
+                    headers={"User-Agent": client.local.user_agent},
+                )
+                res = _safe_json_loads(client.local.opener.open(req, timeout=30).read().decode("utf-8"))
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
         all_titles.extend([x["title"] for x in res.get("query", {}).get("allpages", [])])
         apcont = res.get("continue", {}).get("apcontinue", "")
         if not apcont:
@@ -153,11 +160,18 @@ def fetch_missing_songs(client: MediaWikiClient, canon_vids: dict):
                 "format": "json",
             }
         )
-        req = urllib.request.Request(
-            f"{client.local.api_url}?{params}",
-            headers={"User-Agent": client.local.user_agent},
-        )
-        res = json.loads(client.local.opener.open(req, timeout=45).read().decode("utf-8"))
+        res = {}
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(
+                    f"{client.local.api_url}?{params}",
+                    headers={"User-Agent": client.local.user_agent},
+                )
+                res = _safe_json_loads(client.local.opener.open(req, timeout=45).read().decode("utf-8"))
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
         for pd in res.get("query", {}).get("pages", {}).values():
             title = pd.get("title", "")
             if title == "Règles de contribution":
@@ -730,6 +744,16 @@ def main():
     os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
     batch_results = []
     updated_wiki = 0
+    summary = {
+        "total_missing_with_video": total_missing,
+        "cached_results_count": len(existing_cache),
+        "last_batch_count": 0,
+        "last_batch_ocr_ok": 0,
+        "last_batch_no_onscreen": 0,
+        "last_batch_failed": 0,
+        "applied_to_wiki_count": 0,
+        "results": [existing_cache[k] for k in sorted(existing_cache.keys())],
+    }
     for i, (title, vid) in enumerate(missing, 1):
         print(f"[{i}/{len(missing)}] {title} ({vid})...", flush=True)
         res = process_one_song(title, vid, fps=fps, workers=workers)

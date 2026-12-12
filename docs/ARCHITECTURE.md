@@ -9,8 +9,8 @@ Ce projet regroupe :
 
 ## 1. Application Web de redirection (`server.mjs` + `index.html`)
 
-- **`server.mjs`** : Serveur HTTP natif Node.js (`node:http`) écoutant sur `0.0.0.0:3000` (port configurable via `PORT`). Renvoie une redirection HTTP `302` directe (`Location: https://sarah-wiki.lfavole.fr/wiki/Accueil`, sans `<iframe>`, avec `Cache-Control: no-cache, no-store, must-revalidate`) sur `GET` et `HEAD`.
-- **`index.html`** : Page de repli HTML5 sans `<iframe>` effectuant une redirection immédiate (`meta refresh` + `window.location.replace`) vers `https://sarah-wiki.lfavole.fr/wiki/Accueil` avec métadonnées SEO / OpenGraph alignées sur `metadata.json`.
+- **`server.mjs`** : Serveur HTTP natif Node.js (`node:http`) écoutant sur `0.0.0.0:3000` (port configurable via `PORT`). Sert `index.html` en `200 OK` (garantissant la validation des sondes de démarrage et du serveur de dev, tout en conservant `Cache-Control: no-cache, no-store, must-revalidate` et un endpoint `/health`).
+- **`index.html`** : Page HTML5 sans `<iframe>` effectuant une redirection directe immédiate (`meta refresh` + `window.location.replace`) vers `https://sarah-wiki.lfavole.fr/wiki/Accueil` avec métadonnées SEO / OpenGraph alignées sur `metadata.json`.
 - **`package.json`** :
   - `npm run dev` / `npm start` : `node server.mjs`
   - `npm run build` : copie `index.html` et `server.mjs` dans `dist/`

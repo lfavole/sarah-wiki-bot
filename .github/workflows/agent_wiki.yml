@@ -152,7 +152,11 @@ jobs:
           for f in tache_*.log; do
             [ -e "$f" ] && git reset -- "$f" 2>/dev/null || true
           done
-          git commit -m "Progression Issue #${{ steps.pick_issue.outputs.number }}" || exit 0
+          if git diff --cached --quiet; then
+            echo "Aucune modification du working tree à commiter."
+            exit 0
+          fi
+          git commit -m "Progression Issue #${{ steps.pick_issue.outputs.number }}"
           git fetch origin main
           if ! git pull --rebase -X theirs origin main; then
             git rebase --abort || true

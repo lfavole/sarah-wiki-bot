@@ -156,6 +156,21 @@ def three_way_merge(base_text: str, remote_text: str, our_text: str) -> Tuple[Op
     return "".join(out), False
 
 
+def _safe_json_loads(text: str):
+    text = text.strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        s_idx = text.find('{')
+        if s_idx != -1:
+            try:
+                obj, _ = json.JSONDecoder().raw_decode(text[s_idx:])
+                return obj
+            except Exception:
+                pass
+        raise
+
+
 class BaseWikiInstance:
     def __init__(self, name: str, api_url: str, user: str, password: str, user_agent: str = "SaraHBot/2.0"):
         self.name = name
@@ -173,7 +188,7 @@ class BaseWikiInstance:
                 url_token = f"{self.api_url}?action=query&meta=tokens&type=login&format=json"
                 req1 = urllib.request.Request(url_token, headers={"User-Agent": self.user_agent})
                 with self.opener.open(req1, timeout=25) as r:
-                    data1 = json.loads(r.read().decode("utf-8"))
+                    data1 = _safe_json_loads(r.read().decode("utf-8"))
                 login_token = data1.get("query", {}).get("tokens", {}).get("logintoken")
 
                 if not login_token:
@@ -190,7 +205,7 @@ class BaseWikiInstance:
 
                 req2 = urllib.request.Request(self.api_url, data=login_data, headers={"User-Agent": self.user_agent})
                 with self.opener.open(req2, timeout=25) as r:
-                    data2 = json.loads(r.read().decode("utf-8"))
+                    data2 = _safe_json_loads(r.read().decode("utf-8"))
                 if data2.get("login", {}).get("result") != "Success":
                     print(f"[{self.name}] Erreur de connexion : {data2}")
                     return False
@@ -198,7 +213,7 @@ class BaseWikiInstance:
                 url_csrf = f"{self.api_url}?action=query&meta=tokens&format=json"
                 req3 = urllib.request.Request(url_csrf, headers={"User-Agent": self.user_agent})
                 with self.opener.open(req3, timeout=25) as r:
-                    data3 = json.loads(r.read().decode("utf-8"))
+                    data3 = _safe_json_loads(r.read().decode("utf-8"))
                 self.csrf_token = data3.get("query", {}).get("tokens", {}).get("csrftoken")
 
                 return bool(self.csrf_token)
@@ -237,7 +252,7 @@ class BaseWikiInstance:
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
                 with self.opener.open(req, timeout=45) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
+                    data = _safe_json_loads(resp.read().decode("utf-8"))
                 state["curtimestamp"] = data.get("curtimestamp")
                 pages = data.get("query", {}).get("pages", {})
                 for pid, pdata in pages.items():
@@ -278,7 +293,7 @@ class BaseWikiInstance:
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
                 with self.opener.open(req, timeout=45) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
+                    data = _safe_json_loads(resp.read().decode("utf-8"))
                 pages = data.get("query", {}).get("pages", {})
                 for pid, pdata in pages.items():
                     if pid == "-1":
@@ -429,7 +444,7 @@ class BaseWikiInstance:
 
             try:
                 with self.opener.open(req_edit, timeout=35) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
+                    data = _safe_json_loads(resp.read().decode("utf-8"))
 
                 if "error" in data:
                     err = data["error"]
@@ -464,10 +479,10 @@ class BaseWikiInstance:
 
                     if code == "ratelimited" or "ratelimit" in str(err).lower():
                         rate_attempt += 1
-                        if rate_attempt > 5:
+                        if rate_attempt > 7:
                             return False
-                        wait_s = 6 * rate_attempt
-                        print(f"[{self.name}] Rate limit atteint sur {title}, attente de {wait_s}s (tentative {rate_attempt}/5)...")
+                        wait_s = min(30, 5 * rate_attempt)
+                        print(f"[{self.name}] Rate limit atteint sur {title}, attente de {wait_s}s (tentative {rate_attempt}/7)...")
                         time.sleep(wait_s)
                         continue
 
@@ -537,7 +552,7 @@ class BaseWikiInstance:
         req_del = urllib.request.Request(self.api_url, data=del_data, headers={"User-Agent": self.user_agent})
         try:
             with self.opener.open(req_del, timeout=30) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+                data = _safe_json_loads(resp.read().decode("utf-8"))
                 if "error" in data:
                     print(f"[{self.name}] Erreur API lors de la suppression de {title}: {data['error']}")
                     return False
@@ -556,7 +571,7 @@ class BaseWikiInstance:
         req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
         try:
             with self.opener.open(req, timeout=30) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+                data = _safe_json_loads(resp.read().decode("utf-8"))
                 pages = data.get("query", {}).get("pages", {})
                 for pid, pinfo in pages.items():
                     if int(pid) > 0 and "imageinfo" in pinfo:
@@ -572,43 +587,59 @@ class BaseWikiInstance:
 
         clean_name = filename.replace("Fichier:", "").replace("File:", "")
         boundary = f"----WebKitFormBoundary{uuid.uuid4().hex}"
-        parts = [
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"action\"\r\n\r\nupload\r\n",
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"filename\"\r\n\r\n{clean_name}\r\n",
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"comment\"\r\n\r\n{comment}\r\n",
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"ignorewarnings\"\r\n\r\n{1 if ignorewarnings else 0}\r\n",
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"format\"\r\n\r\njson\r\n",
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"token\"\r\n\r\n{self.csrf_token}\r\n",
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{clean_name}\"\r\nContent-Type: image/jpeg\r\n\r\n"
-        ]
+        for attempt in range(4):
+            if not self.csrf_token and not self.login():
+                time.sleep(2)
+                continue
 
-        body = io.BytesIO()
-        for p in parts:
-            body.write(p.encode("utf-8"))
-        body.write(file_bytes)
-        body.write(f"\r\n--{boundary}--\r\n".encode("utf-8"))
-        data = body.getvalue()
+            parts = [
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"action\"\r\n\r\nupload\r\n",
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"filename\"\r\n\r\n{clean_name}\r\n",
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"comment\"\r\n\r\n{comment}\r\n",
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"ignorewarnings\"\r\n\r\n{1 if ignorewarnings else 0}\r\n",
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"format\"\r\n\r\njson\r\n",
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"token\"\r\n\r\n{self.csrf_token}\r\n",
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{clean_name}\"\r\nContent-Type: image/jpeg\r\n\r\n"
+            ]
 
-        headers = {
-            "User-Agent": self.user_agent,
-            "Content-Type": f"multipart/form-data; boundary={boundary}",
-            "Content-Length": str(len(data))
-        }
+            body = io.BytesIO()
+            for p in parts:
+                body.write(p.encode("utf-8"))
+            body.write(file_bytes)
+            body.write(f"\r\n--{boundary}--\r\n".encode("utf-8"))
+            data = body.getvalue()
 
-        req = urllib.request.Request(self.api_url, data=data, headers=headers)
-        try:
-            with self.opener.open(req, timeout=45) as resp:
-                res = json.loads(resp.read().decode("utf-8"))
-                if res.get("upload", {}).get("result") == "Success":
-                    print(f"[{self.name}] Upload réussi : {clean_name}")
-                    return True
-                else:
+            headers = {
+                "User-Agent": self.user_agent,
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+                "Content-Length": str(len(data))
+            }
+
+            req = urllib.request.Request(self.api_url, data=data, headers=headers)
+            try:
+                with self.opener.open(req, timeout=45) as resp:
+                    res = _safe_json_loads(resp.read().decode("utf-8"))
+                    if res.get("upload", {}).get("result") == "Success":
+                        print(f"[{self.name}] Upload réussi : {clean_name}")
+                        return True
                     err = res.get("error", res.get("upload", {}))
+                    code = err.get("code", "") if isinstance(err, dict) else ""
+                    if code in ("badtoken", "notoken"):
+                        self.csrf_token = None
+                        time.sleep(1)
+                        continue
+                    if code == "ratelimited" or "ratelimit" in str(err).lower():
+                        wait_s = 6 * (attempt + 1)
+                        print(f"[{self.name}] Rate limit upload ({clean_name}), attente {wait_s}s...")
+                        time.sleep(wait_s)
+                        continue
                     print(f"[{self.name}] Erreur upload ({clean_name}): {err}")
                     return False
-        except Exception as e:
-            print(f"[{self.name}] Exception upload ({clean_name}): {e}")
-            return False
+            except Exception as e:
+                print(f"[{self.name}] Exception upload ({clean_name}) (tentative {attempt + 1}/4): {e}")
+                if attempt < 3:
+                    time.sleep(3 * (attempt + 1))
+        return False
 
     def get_all_pages_metadata(self, namespace: int = 0) -> dict:
         """
@@ -631,29 +662,37 @@ class BaseWikiInstance:
                 params["gapcontinue"] = apcontinue
 
             url = f"{self.api_url}?{urllib.parse.urlencode(params)}"
-            req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
-            try:
-                with self.opener.open(req, timeout=30) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    query_pages = data.get("query", {}).get("pages", {})
-                    for pid, pinfo in query_pages.items():
-                        title = pinfo.get("title")
-                        revs = pinfo.get("revisions", [])
-                        rev = revs[0] if revs else {}
-                        pages_dict[title] = {
-                            "pageid": int(pid),
-                            "title": title,
-                            "revid": rev.get("revid"),
-                            "timestamp": rev.get("timestamp"),
-                            "sha1": rev.get("sha1"),
-                            "size": rev.get("size", 0)
-                        }
-                    if "continue" in data and "gapcontinue" in data["continue"]:
-                        apcontinue = data["continue"]["gapcontinue"]
-                    else:
-                        break
-            except Exception as e:
-                print(f"[{self.name}] Exception get_all_pages_metadata: {e}")
+            page_ok = False
+            data = {}
+            for attempt in range(4):
+                req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
+                try:
+                    with self.opener.open(req, timeout=30) as resp:
+                        data = _safe_json_loads(resp.read().decode("utf-8"))
+                    page_ok = True
+                    break
+                except Exception as e:
+                    print(f"[{self.name}] Exception get_all_pages_metadata (tentative {attempt + 1}/4): {e}")
+                    if attempt < 3:
+                        time.sleep(2 * (attempt + 1))
+            if not page_ok:
+                break
+            query_pages = data.get("query", {}).get("pages", {})
+            for pid, pinfo in query_pages.items():
+                title = pinfo.get("title")
+                revs = pinfo.get("revisions", [])
+                rev = revs[0] if revs else {}
+                pages_dict[title] = {
+                    "pageid": int(pid),
+                    "title": title,
+                    "revid": rev.get("revid"),
+                    "timestamp": rev.get("timestamp"),
+                    "sha1": rev.get("sha1"),
+                    "size": rev.get("size", 0)
+                }
+            if "continue" in data and "gapcontinue" in data["continue"]:
+                apcontinue = data["continue"]["gapcontinue"]
+            else:
                 break
         return pages_dict
 
@@ -686,7 +725,7 @@ class BaseWikiInstance:
                 req = urllib.request.Request(self.api_url, data=data, headers={"User-Agent": ua})
                 try:
                     with self.opener.open(req, timeout=30) as resp:
-                        res = json.loads(resp.read().decode("utf-8"))
+                        res = _safe_json_loads(resp.read().decode("utf-8"))
                         if "purge" not in res:
                             all_ok = False
                 except Exception as e:

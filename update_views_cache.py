@@ -322,6 +322,7 @@ class ViewsCacheManager:
 
         # Étape 1 : Récupération concurrente des vues depuis YouTube
         print(f"\n1. Récupération des compteurs de vues en direct sur YouTube...")
+        changed_titles = set()
         with ThreadPoolExecutor(max_workers=workers) as executor:
             future_to_article = {
                 executor.submit(fetch_single_video_views, info["videoId"]): (title, info)
@@ -333,11 +334,14 @@ class ViewsCacheManager:
                 try:
                     views, formatted, abbreviated = future.result()
                     if views > 0:
+                        prev_fmt = info.get("vuesFormatees")
                         info["vues"] = views
                         info["vuesFormatees"] = formatted
                         info["vuesAbregees"] = abbreviated
                         info["last_updated"] = datetime.datetime.utcnow().isoformat()
                         total_views_batch += views
+                        if formatted != prev_fmt:
+                            changed_titles.add(title)
                         print(f"  ✓ {title} : {formatted}")
                     else:
                         print(f"  - {title} : conservation des vues ({info.get('vuesFormatees')})")
@@ -352,8 +356,10 @@ class ViewsCacheManager:
 
         # Étape 3 : Écriture sur MediaWiki
         if wiki_client and not dry_run:
-            print(f"\n2. Synchronisation sur le MediaWiki officiel...")
+            print(f"\n2. Synchronisation sur le MediaWiki officiel ({len(changed_titles)}/{len(items)} modifiées)...")
             for title, info in items:
+                if title not in changed_titles:
+                    continue
                 v_fmt = info.get("vuesFormatees")
                 if v_fmt:
                     wiki_client.update_article_views_only(title, v_fmt)
