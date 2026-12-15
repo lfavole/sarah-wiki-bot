@@ -761,8 +761,8 @@
     "old_ot": "Hold on",
     "old_oa": "Justin Bieber",
     "new_ot": "Hold On",
-    "new_oa": "Justin Bieber",
-    "source": "MusicBrainz"
+    "new_oa": "Chord Overstreet",
+    "source": "YouTube/Verified"
   },
   {
     "title": "How Long (French Version)",
@@ -2221,5 +2221,32 @@
     "new_ot": "—",
     "new_oa": "[[Sara'h]]",
     "source": "Original Song"
+  },
+  {
+    "title": "Hold on (Justin Bieber) (French Version)",
+    "is_original": false,
+    "old_ot": "Hold on",
+    "old_oa": "Justin Bieber",
+    "new_ot": "Hold On",
+    "new_oa": "Justin Bieber",
+    "source": "YouTube/MusicBrainz"
+  },
+  {
+    "title": "Echo (Version acoustique)",
+    "is_original": true,
+    "old_ot": "Echo",
+    "old_oa": "Sara'h",
+    "new_ot": "—",
+    "new_oa": "[[Sara'h]]",
+    "source": "iTunes/YouTube"
+  },
+  {
+    "title": "(Everything I Do) I Do It for You (French Version)",
+    "is_original": false,
+    "old_ot": "(Everything I Do) I Do It for You",
+    "old_oa": "Bryan Adams",
+    "new_ot": "(Everything I Do) I Do It for You",
+    "new_oa": "Bryan Adams",
+    "source": "YouTube/Filmot"
   }
 ]

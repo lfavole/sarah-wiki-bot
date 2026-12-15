@@ -1,9 +1,9 @@
 {
   "metadata": {
     "created_at": "2026-09-02T17:50:00.723207Z",
-    "last_updated": "2026-12-15T11:10:41.983769",
-    "total_articles": 242,
-    "total_views": 1242061721
+    "last_updated": "2026-12-15T11:54:50.254785",
+    "total_articles": 245,
+    "total_views": 1254858892
   },
   "articles": {
     "Libérée, délivrée (La Reine des Neiges)": {
@@ -1089,13 +1089,13 @@
       "last_updated": "2026-12-14T19:50:38.230829"
     },
     "Hold on (French Version)": {
-      "videoId": "6lgqAUkpn5c",
-      "originalTitle": "Hold on",
-      "originalArtist": "Justin Bieber",
-      "vues": 711493,
-      "vuesFormatees": "711 493 vues",
-      "vuesAbregees": "711,5 k",
-      "last_updated": "2026-12-14T19:50:38.521248"
+      "videoId": "5rIwLTiZUNY",
+      "originalTitle": "Hold On",
+      "originalArtist": "Chord Overstreet",
+      "vues": 7054024,
+      "vuesFormatees": "7 054 024 vues",
+      "vuesAbregees": "7,1 M",
+      "last_updated": "2026-12-15T11:54:50.254785"
     },
     "Arcade (French Version)": {
       "videoId": "c3XiBoWtSmE",
@@ -1359,13 +1359,13 @@
       "last_updated": "2026-12-14T19:50:42.771585"
     },
     "Echo": {
-      "videoId": "6TaWVWlGkYI",
+      "videoId": "AeW2Z69FRhs",
       "originalTitle": "Echo",
       "originalArtist": "Sara'h",
-      "vues": 1981189,
-      "vuesFormatees": "1 981 189 vues",
-      "vuesAbregees": "2,0 M",
-      "last_updated": "2026-12-14T19:50:42.639351"
+      "vues": 2323602,
+      "vuesFormatees": "2 323 602 vues",
+      "vuesAbregees": "2,3 M",
+      "last_updated": "2026-12-15T11:54:50.254785"
     },
     "Last Christmas (French Version)": {
       "videoId": "YHxgHMXf4Tc",
@@ -2185,6 +2185,34 @@
       "vuesFormatees": "0 vues",
       "vuesAbregees": "0",
       "last_updated": null
+    },
+    "Hold on (Justin Bieber) (French Version)": {
+      "videoId": "6lgqAUkpn5c",
+      "originalTitle": "Hold On",
+      "originalArtist": "Justin Bieber",
+      "vues": 711520,
+      "vuesFormatees": "711 520 vues",
+      "vuesAbregees": "711,5 k",
+      "last_updated": "2026-12-15T11:54:50.254785"
+    },
+    "Echo (Version acoustique)": {
+      "videoId": "6TaWVWlGkYI",
+      "originalTitle": "Echo",
+      "originalArtist": "Sara'h",
+      "vues": 1981217,
+      "vuesFormatees": "1 981 217 vues",
+      "vuesAbregees": "2,0 M",
+      "last_updated": "2026-12-15T11:54:50.254785"
+    },
+    "(Everything I Do) I Do It for You (French Version)": {
+      "videoId": "QB_q5FkxV3I",
+      "originalTitle": "(Everything I Do) I Do It for You",
+      "originalArtist": "Bryan Adams",
+      "vues": 3419490,
+      "vuesFormatees": "3 419 490 vues",
+      "vuesAbregees": "3,4 M",
+      "deleted": true,
+      "last_updated": "2026-12-15T11:54:50.254785"
     }
   }
 }

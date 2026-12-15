@@ -812,6 +812,7 @@ class MediaWikiClient:
         base_text: Optional[str] = None,
         expected_revid: Optional[int] = None,
         expected_sha1: Optional[str] = None,
+        create_only: bool = False,
         transform_fn: Optional[Callable[[str, Dict], Optional[str]]] = None,
         merge_fn: Optional[Callable[[Optional[str], str, str], Optional[str]]] = None,
     ) -> bool:
@@ -825,6 +826,7 @@ class MediaWikiClient:
             summary=summary,
             expected_revid=expected_revid,
             expected_sha1=expected_sha1,
+            create_only=create_only,
             base_text=base_text,
             merge_fn=merge_fn,
         )
@@ -839,6 +841,7 @@ class MediaWikiClient:
                 fandom_title,
                 fandom_text,
                 summary=summary,
+                create_only=create_only,
                 base_text=base_text,
                 merge_fn=merge_fn,
             )

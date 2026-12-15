@@ -105,7 +105,24 @@ class YouTubeVerifier:
             with urllib.request.urlopen(req, timeout=12) as resp:
                 html = resp.read().decode("utf-8", errors="ignore")
 
-            if "Ce contenu n'est pas disponible" in html or "Cette vidéo est privée" in html or "Vidéo non disponible" in html:
+            play_status = ""
+            play_reason = ""
+            m_player = re.search(r'ytInitialPlayerResponse\s*=\s*(\{.*?\});', html, re.S)
+            if m_player:
+                try:
+                    player_data = json.loads(m_player.group(1))
+                    ps = player_data.get("playabilityStatus", {})
+                    play_status = ps.get("status", "")
+                    play_reason = ps.get("reason", "")
+                except Exception:
+                    pass
+
+            if play_status in ("ERROR", "UNPLAYABLE") or (
+                play_status == "LOGIN_REQUIRED"
+                and any(x in play_reason for x in ("privée", "private", "supprimée", "unavailable"))
+            ):
+                return {"status": "unavailable", "video_id": video_id, "reason": play_reason}
+            if "Cette vidéo n'est plus disponible" in html or "Cette vidéo est privée" in html:
                 return {"status": "unavailable", "video_id": video_id}
 
             is_unlisted = ('"iconType":"PRIVACY_UNLISTED"' in html) or ('"isUnlisted":true' in html) or ('"PRIVACY_UNLISTED"' in html)
@@ -128,7 +145,7 @@ class YouTubeVerifier:
                     re.search(r'\"publishDate\":\s*\"([^\"]+)\"', html)
             published_at = pub_m.group(1) if pub_m else ""
 
-            # Complément via ytInitialData (utile notamment sur les vidéos non répertoriées)
+            # Complément via ytInitialData (utile notamment sur les vidéos non répertoriées ou si LOGIN_REQUIRED anti-bot)
             m_init = re.search(r'ytInitialData\s*=\s*(\{.*?\});\s*(?:</script>|var )', html, re.S)
             if m_init:
                 try:
@@ -137,10 +154,23 @@ class YouTubeVerifier:
                     while stack:
                         cur = stack.pop()
                         if isinstance(cur, dict):
-                            if not raw_title and "videoPrimaryInfoRenderer" in cur:
-                                runs = cur["videoPrimaryInfoRenderer"].get("title", {}).get("runs", [])
-                                if runs:
-                                    raw_title = "".join(r.get("text", "") for r in runs).strip()
+                            if "videoPrimaryInfoRenderer" in cur:
+                                vpr = cur["videoPrimaryInfoRenderer"]
+                                if not raw_title or raw_title.lower() == "youtube":
+                                    runs = vpr.get("title", {}).get("runs", [])
+                                    if runs:
+                                        raw_title = "".join(r.get("text", "") for r in runs).strip()
+                                if views == 0:
+                                    vc_simple = (
+                                        vpr.get("viewCount", {})
+                                        .get("videoViewCountRenderer", {})
+                                        .get("viewCount", {})
+                                        .get("simpleText", "")
+                                    )
+                                    if vc_simple:
+                                        views, formatted_views, abbreviated_views = parse_views_text(vc_simple)
+                                if not published_at:
+                                    published_at = vpr.get("dateText", {}).get("simpleText", "").strip()
                             if not published_at and "dateText" in cur and isinstance(cur["dateText"], dict):
                                 published_at = cur["dateText"].get("simpleText", "").strip()
                             if not description and "attributedDescription" in cur and isinstance(cur["attributedDescription"], dict):
@@ -151,14 +181,15 @@ class YouTubeVerifier:
                 except Exception:
                     pass
 
-            # Repli oEmbed pour le titre si nécessaire
+            # Repli oEmbed pour le titre si nécessaire (et vérification finale de disponibilité)
             if not raw_title or raw_title.lower() == "youtube":
                 try:
                     oe_url = f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={video_id}&format=json"
                     with urllib.request.urlopen(urllib.request.Request(oe_url, headers=HEADERS), timeout=8) as oe_resp:
                         raw_title = json.loads(oe_resp.read().decode("utf-8")).get("title", raw_title)
                 except Exception:
-                    pass
+                    if not published_at and views == 0:
+                        return {"status": "unavailable", "video_id": video_id}
 
             return {
                 "status": "available",
