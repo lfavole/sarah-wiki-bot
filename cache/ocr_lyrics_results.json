@@ -1,11 +1,11 @@
 {
-  "total_missing_with_video": 44,
-  "cached_results_count": 133,
-  "last_batch_count": 44,
-  "last_batch_ocr_ok": 41,
-  "last_batch_no_onscreen": 1,
-  "last_batch_failed": 2,
-  "applied_to_wiki_count": 0,
+  "total_missing_with_video": 3,
+  "cached_results_count": 135,
+  "last_batch_count": 2,
+  "last_batch_ocr_ok": 2,
+  "last_batch_no_onscreen": 0,
+  "last_batch_failed": 0,
+  "applied_to_wiki_count": 2,
   "results": [
     {
       "title": "2U (French Version)",
@@ -22085,6 +22085,685 @@
           "text": "[Musique]"
         }
       ]
+    },
+    {
+      "title": "Hold on (Justin Bieber) (French Version)",
+      "vid": "6lgqAUkpn5c",
+      "yt_title": "HOLD ON ( FRENCH VERSION ) JUSTIN BIEBER ( SARA'H COVER )",
+      "duration_s": 174,
+      "total_frames": 116,
+      "ocr_frames_run": 116,
+      "merged_captures": 40,
+      "timing": {
+        "dl_s": 15.5,
+        "ffmpeg_s": 2.2,
+        "ocr_s": 8.5
+      },
+      "quality": {
+        "line_count": 76,
+        "unique_lines": 36,
+        "word_count": 273,
+        "fr_word_ratio": 0.538,
+        "is_valid_lyrics": true
+      },
+      "status": "OCR_OK",
+      "extracted_lines": [
+        {
+          "t_ms": 2985,
+          "text": "Justin bieber",
+          "conf": 92.0
+        },
+        {
+          "t_ms": 7463,
+          "text": "Tu peux m'appeler",
+          "conf": 93.0
+        },
+        {
+          "t_ms": 7463,
+          "text": "S t'as besoin de moi",
+          "conf": 91.4
+        },
+        {
+          "t_ms": 13433,
+          "text": "Je ramasserai",
+          "conf": 92.0
+        },
+        {
+          "t_ms": 13433,
+          "text": "Tous ces morceaux de toi",
+          "conf": 95.2
+        },
+        {
+          "t_ms": 20896,
+          "text": "Je peindrai des étoiles",
+          "conf": 94.0
+        },
+        {
+          "t_ms": 20896,
+          "text": "Dans tes yeux",
+          "conf": 95.7
+        },
+        {
+          "t_ms": 23881,
+          "text": "Pour que ton ciel soit",
+          "conf": 95.6
+        },
+        {
+          "t_ms": 23881,
+          "text": "Un peu moins nuageux",
+          "conf": 93.8
+        },
+        {
+          "t_ms": 28358,
+          "text": "Tu peux m'appeler",
+          "conf": 92.3
+        },
+        {
+          "t_ms": 28358,
+          "text": "S t'as besoin de moi",
+          "conf": 90.2
+        },
+        {
+          "t_ms": 32836,
+          "text": "Tiens bon et",
+          "conf": 94.7
+        },
+        {
+          "t_ms": 32836,
+          "text": "Prends ma main",
+          "conf": 94.3
+        },
+        {
+          "t_ms": 35821,
+          "text": "Le paradis",
+          "conf": 96.0
+        },
+        {
+          "t_ms": 35821,
+          "text": "N'est pas très loin",
+          "conf": 90.2
+        },
+        {
+          "t_ms": 40299,
+          "text": "Je sais que je devrais",
+          "conf": 94.4
+        },
+        {
+          "t_ms": 40299,
+          "text": "Dire que nous faisons",
+          "conf": 95.8
+        },
+        {
+          "t_ms": 40299,
+          "text": "Tous des erreurs",
+          "conf": 95.7
+        },
+        {
+          "t_ms": 46269,
+          "text": "Respire et",
+          "conf": 94.5
+        },
+        {
+          "t_ms": 46269,
+          "text": "Prends ma main",
+          "conf": 93.7
+        },
+        {
+          "t_ms": 49254,
+          "text": "Parle-moi encore",
+          "conf": 93.5
+        },
+        {
+          "t_ms": 49254,
+          "text": "Si t'en as besoin",
+          "conf": 84.8
+        },
+        {
+          "t_ms": 53731,
+          "text": "Je sais bien ce que",
+          "conf": 95.6
+        },
+        {
+          "t_ms": 53731,
+          "text": "Ca fait d'être celle",
+          "conf": 91.0
+        },
+        {
+          "t_ms": 58209,
+          "text": "Être celle qui a perdu",
+          "conf": 94.0
+        },
+        {
+          "t_ms": 58209,
+          "text": "Son chemin",
+          "conf": 96.0
+        },
+        {
+          "t_ms": 62687,
+          "text": "Tu cherches des réponses",
+          "conf": 93.5
+        },
+        {
+          "t_ms": 62687,
+          "text": "Dans des lieux inconnus",
+          "conf": 95.8
+        },
+        {
+          "t_ms": 68657,
+          "text": "Tu veux t'approcher",
+          "conf": 85.3
+        },
+        {
+          "t_ms": 68657,
+          "text": "Mais tu te sens perdu",
+          "conf": 95.4
+        },
+        {
+          "t_ms": 74627,
+          "text": "Je peindrai des étoiles",
+          "conf": 94.2
+        },
+        {
+          "t_ms": 74627,
+          "text": "Dans tes yeux",
+          "conf": 95.7
+        },
+        {
+          "t_ms": 79104,
+          "text": "Pour que ton ciel soit",
+          "conf": 96.0
+        },
+        {
+          "t_ms": 79104,
+          "text": "Un peu moins nuageux",
+          "conf": 93.8
+        },
+        {
+          "t_ms": 82090,
+          "text": "Tu peux m'appeler",
+          "conf": 90.7
+        },
+        {
+          "t_ms": 82090,
+          "text": "Si t'as besoin de moi",
+          "conf": 90.6
+        },
+        {
+          "t_ms": 88060,
+          "text": "Tiens bon et",
+          "conf": 94.7
+        },
+        {
+          "t_ms": 88060,
+          "text": "Prends ma main",
+          "conf": 94.7
+        },
+        {
+          "t_ms": 91045,
+          "text": "Le paradis",
+          "conf": 96.0
+        },
+        {
+          "t_ms": 91045,
+          "text": "Pas très loin",
+          "conf": 95.0
+        },
+        {
+          "t_ms": 95522,
+          "text": "Je sais que je devrais",
+          "conf": 94.6
+        },
+        {
+          "t_ms": 95522,
+          "text": "Dire que nous faisons",
+          "conf": 95.8
+        },
+        {
+          "t_ms": 95522,
+          "text": "Tous des erreurs",
+          "conf": 95.3
+        },
+        {
+          "t_ms": 101493,
+          "text": "Respire et",
+          "conf": 94.5
+        },
+        {
+          "t_ms": 101493,
+          "text": "Prends ma main",
+          "conf": 94.7
+        },
+        {
+          "t_ms": 104478,
+          "text": "Parle-moi encore",
+          "conf": 94.0
+        },
+        {
+          "t_ms": 104478,
+          "text": "Si t'en as besoin",
+          "conf": 85.2
+        },
+        {
+          "t_ms": 108955,
+          "text": "Je sais bien ce que",
+          "conf": 96.0
+        },
+        {
+          "t_ms": 108955,
+          "text": "Ca fait d'etre celle",
+          "conf": 91.5
+        },
+        {
+          "t_ms": 113433,
+          "text": "Être celle qui a perdu",
+          "conf": 93.8
+        },
+        {
+          "t_ms": 113433,
+          "text": "Son chemin",
+          "conf": 96.0
+        },
+        {
+          "t_ms": 116418,
+          "text": "Du soir au matin",
+          "conf": 95.0
+        },
+        {
+          "t_ms": 116418,
+          "text": "Appelle-moi si t'as besoin",
+          "conf": 83.5
+        },
+        {
+          "t_ms": 119403,
+          "text": "Je serai la pour toi",
+          "conf": 93.8
+        },
+        {
+          "t_ms": 123881,
+          "text": "Tu pas bien",
+          "conf": 95.7
+        },
+        {
+          "t_ms": 126866,
+          "text": "Je ne t'abandonnerai pas",
+          "conf": 92.0
+        },
+        {
+          "t_ms": 129851,
+          "text": "Tiens bon et",
+          "conf": 94.7
+        },
+        {
+          "t_ms": 129851,
+          "text": "Prends ma main",
+          "conf": 94.7
+        },
+        {
+          "t_ms": 131343,
+          "text": "Le paradis",
+          "conf": 96.0
+        },
+        {
+          "t_ms": 131343,
+          "text": "N'est pas très loin",
+          "conf": 85.8
+        },
+        {
+          "t_ms": 135821,
+          "text": "Je sais que je devrais",
+          "conf": 94.4
+        },
+        {
+          "t_ms": 135821,
+          "text": "Dire que nous faisons",
+          "conf": 95.8
+        },
+        {
+          "t_ms": 135821,
+          "text": "Tous des erreurs",
+          "conf": 96.0
+        },
+        {
+          "t_ms": 143284,
+          "text": "Respire et",
+          "conf": 94.5
+        },
+        {
+          "t_ms": 143284,
+          "text": "Prends ma main",
+          "conf": 94.7
+        },
+        {
+          "t_ms": 144776,
+          "text": "Parle-moi encore",
+          "conf": 93.5
+        },
+        {
+          "t_ms": 144776,
+          "text": "Si t'en as besoin",
+          "conf": 84.8
+        },
+        {
+          "t_ms": 150746,
+          "text": "Je sais bien ce que",
+          "conf": 94.2
+        },
+        {
+          "t_ms": 150746,
+          "text": "Ca fait celle",
+          "conf": 92.0
+        },
+        {
+          "t_ms": 153731,
+          "text": "Être celle qui a perdu",
+          "conf": 94.0
+        },
+        {
+          "t_ms": 153731,
+          "text": "Son chemin",
+          "conf": 96.0
+        },
+        {
+          "t_ms": 158209,
+          "text": "Du soir au matin",
+          "conf": 95.2
+        },
+        {
+          "t_ms": 158209,
+          "text": "Appelle-moi si t'as besoin",
+          "conf": 88.8
+        },
+        {
+          "t_ms": 161194,
+          "text": "Je serai la pour toi",
+          "conf": 90.2
+        },
+        {
+          "t_ms": 164179,
+          "text": "Si tu pas bien",
+          "conf": 94.5
+        },
+        {
+          "t_ms": 167164,
+          "text": "Je ne t'abandonnerai pas",
+          "conf": 93.2
+        }
+      ],
+      "yt_captions": [
+        {
+          "t_ms": 2340,
+          "text": "et"
+        },
+        {
+          "t_ms": 5220,
+          "text": "[Musique]"
+        },
+        {
+          "t_ms": 7540,
+          "text": "tu peux m'appeler c'est un besoin de moi"
+        },
+        {
+          "t_ms": 12240,
+          "text": "[Musique]"
+        },
+        {
+          "t_ms": 14110,
+          "text": "rama seraient tous ces morceaux de toi"
+        },
+        {
+          "t_ms": 20450,
+          "text": "je"
+        },
+        {
+          "t_ms": 22620,
+          "text": "et toi"
+        },
+        {
+          "t_ms": 23880,
+          "text": "pour que ton ciel soins"
+        },
+        {
+          "t_ms": 27160,
+          "text": "le jeu"
+        },
+        {
+          "t_ms": 28020,
+          "text": "tu peux m'appeler site m"
+        },
+        {
+          "t_ms": 30420,
+          "text": "deux mois tiendront ils prendre"
+        },
+        {
+          "t_ms": 35880,
+          "text": "le paradis n'est pas très"
+        },
+        {
+          "t_ms": 39490,
+          "text": "je sais que j'étais"
+        },
+        {
+          "t_ms": 41880,
+          "text": "vrai dire nous on veut"
+        },
+        {
+          "t_ms": 43570,
+          "text": "ils ont tous des erreurs"
+        },
+        {
+          "t_ms": 46760,
+          "text": "respirez bonheur"
+        },
+        {
+          "t_ms": 50150,
+          "text": "mon corps si tu en as"
+        },
+        {
+          "t_ms": 53900,
+          "text": "je sais bien ce que c'est"
+        },
+        {
+          "t_ms": 55920,
+          "text": "m"
+        },
+        {
+          "t_ms": 56640,
+          "text": "[Musique]"
+        },
+        {
+          "t_ms": 58240,
+          "text": "oh"
+        },
+        {
+          "t_ms": 59040,
+          "text": "je sers"
+        },
+        {
+          "t_ms": 60750,
+          "text": "perdu son chemin"
+        },
+        {
+          "t_ms": 62430,
+          "text": "tu cherches des réponses dans des lieux"
+        },
+        {
+          "t_ms": 64260,
+          "text": "inconnus"
+        },
+        {
+          "t_ms": 65420,
+          "text": "[Musique]"
+        },
+        {
+          "t_ms": 68420,
+          "text": "tu veux tu approché mais tu te sens"
+        },
+        {
+          "t_ms": 71340,
+          "text": "perdue"
+        },
+        {
+          "t_ms": 73090,
+          "text": "on"
+        },
+        {
+          "t_ms": 75060,
+          "text": "je pense"
+        },
+        {
+          "t_ms": 76280,
+          "text": "gray décès"
+        },
+        {
+          "t_ms": 78770,
+          "text": "pour que tu en ciel soir"
+        },
+        {
+          "t_ms": 80870,
+          "text": "un peu"
+        },
+        {
+          "t_ms": 82890,
+          "text": "tu peux me"
+        },
+        {
+          "t_ms": 83990,
+          "text": "et c'est un besoin d'eux"
+        },
+        {
+          "t_ms": 86240,
+          "text": "[Musique]"
+        },
+        {
+          "t_ms": 87760,
+          "text": "tiendront et prendre"
+        },
+        {
+          "t_ms": 90700,
+          "text": "le paddy n'est pas très"
+        },
+        {
+          "t_ms": 93650,
+          "text": "1 je sais que j'étais"
+        },
+        {
+          "t_ms": 96730,
+          "text": "vrai dire on peut"
+        },
+        {
+          "t_ms": 98440,
+          "text": "ils ont tous des erreurs"
+        },
+        {
+          "t_ms": 101650,
+          "text": "respirez preneur"
+        },
+        {
+          "t_ms": 104630,
+          "text": "encore citant"
+        },
+        {
+          "t_ms": 106260,
+          "text": "[Musique]"
+        },
+        {
+          "t_ms": 108790,
+          "text": "je sais bien ce que ça rhdp d'air"
+        },
+        {
+          "t_ms": 111520,
+          "text": "[Musique]"
+        },
+        {
+          "t_ms": 113350,
+          "text": "m"
+        },
+        {
+          "t_ms": 115620,
+          "text": "perdu son jeton soir en gratin"
+        },
+        {
+          "t_ms": 118540,
+          "text": "à peine 1"
+        },
+        {
+          "t_ms": 119770,
+          "text": "besoin je serai"
+        },
+        {
+          "t_ms": 121120,
+          "text": "pour toi si tu n'es pas bien"
+        },
+        {
+          "t_ms": 125270,
+          "text": "à peine un sytème besoin je t'attendrai"
+        },
+        {
+          "t_ms": 128239,
+          "text": "pas tient devant et prendre"
+        },
+        {
+          "t_ms": 131900,
+          "text": "le paradis n'est pas très"
+        },
+        {
+          "t_ms": 135480,
+          "text": "je sais que je t'aime"
+        },
+        {
+          "t_ms": 139420,
+          "text": "jean tous des erreurs"
+        },
+        {
+          "t_ms": 142760,
+          "text": "respirer pour mort"
+        },
+        {
+          "t_ms": 145820,
+          "text": "[Musique]"
+        },
+        {
+          "t_ms": 149940,
+          "text": "je sais bien ce que"
+        },
+        {
+          "t_ms": 151960,
+          "text": "est"
+        },
+        {
+          "t_ms": 152670,
+          "text": "[Musique]"
+        },
+        {
+          "t_ms": 155020,
+          "text": "ce faire"
+        },
+        {
+          "t_ms": 156720,
+          "text": "perdu son jeu 10"
+        },
+        {
+          "t_ms": 158510,
+          "text": "au matin appellera si tu as besoin je"
+        },
+        {
+          "t_ms": 161390,
+          "text": "serai là pour toi si tu n'es pas"
+        },
+        {
+          "t_ms": 166210,
+          "text": "à peine un site a besoin je tanne entre"
+        },
+        {
+          "t_ms": 169060,
+          "text": "andré pas"
+        },
+        {
+          "t_ms": 169980,
+          "text": "[Musique]"
+        }
+      ],
+      "applied_to_wiki": true
     },
     {
       "title": "How Long (French Version)",
@@ -46059,6 +46738,408 @@
           "text": "[Musique]"
         }
       ]
+    },
+    {
+      "title": "Sois pas timide",
+      "vid": "gnGJGjnNfd4",
+      "yt_title": "SOIS PAS TIMIDE - GIMS ( SARA'H COVER )",
+      "duration_s": 177,
+      "total_frames": 119,
+      "ocr_frames_run": 119,
+      "merged_captures": 42,
+      "timing": {
+        "dl_s": 5.9,
+        "ffmpeg_s": 1.7,
+        "ocr_s": 8.4
+      },
+      "quality": {
+        "line_count": 35,
+        "unique_lines": 21,
+        "word_count": 234,
+        "fr_word_ratio": 0.432,
+        "is_valid_lyrics": true
+      },
+      "status": "OCR_OK",
+      "extracted_lines": [
+        {
+          "t_ms": 4478,
+          "text": "Gims",
+          "conf": 91.0
+        },
+        {
+          "t_ms": 7463,
+          "text": "Attention, j'arrive, téma le charisme",
+          "conf": 92.4
+        },
+        {
+          "t_ms": 11940,
+          "text": "Mets pas dans ta story, j'suis blacklistee sur berize",
+          "conf": 94.0
+        },
+        {
+          "t_ms": 14925,
+          "text": "Sur le côté vip, que des dix sur dix",
+          "conf": 95.8
+        },
+        {
+          "t_ms": 19403,
+          "text": "J'suis dans la zone à risque",
+          "conf": 94.7
+        },
+        {
+          "t_ms": 22388,
+          "text": "J't'ai vue sur le périph', tu faisais la timide",
+          "conf": 94.2
+        },
+        {
+          "t_ms": 26866,
+          "text": "Tu m'as vu sortir d'un bolide à six chiffres",
+          "conf": 92.8
+        },
+        {
+          "t_ms": 29851,
+          "text": "J'ai vu ton sourire donc tu n'es pas timide",
+          "conf": 94.6
+        },
+        {
+          "t_ms": 34328,
+          "text": "J'ai beaucoup d'ennemis, j'vais remonter la vitre",
+          "conf": 93.3
+        },
+        {
+          "t_ms": 37313,
+          "text": "Dans le fond, tu le sais,",
+          "conf": 95.7
+        },
+        {
+          "t_ms": 37313,
+          "text": "J'fais ca pour te garder près de moi",
+          "conf": 94.1
+        },
+        {
+          "t_ms": 41791,
+          "text": "Mon bébé, tu m'connais,",
+          "conf": 91.8
+        },
+        {
+          "t_ms": 52239,
+          "text": "Je vais te le dire d'une façon plus poétique",
+          "conf": 93.3
+        },
+        {
+          "t_ms": 56716,
+          "text": "T'es mon oasis dans cette capitale aride",
+          "conf": 94.9
+        },
+        {
+          "t_ms": 59701,
+          "text": "Capitale aride, alors on s'éclipse",
+          "conf": 92.6
+        },
+        {
+          "t_ms": 64179,
+          "text": "Dans la zone à risque",
+          "conf": 95.8
+        },
+        {
+          "t_ms": 67164,
+          "text": "J't'ai vue sur le périph', tu faisais la timide",
+          "conf": 94.3
+        },
+        {
+          "t_ms": 71642,
+          "text": "Tu m'as vu sortir d'un bolide a six chiffres",
+          "conf": 93.7
+        },
+        {
+          "t_ms": 76119,
+          "text": "J'ai vu ton sourire donc tu n'es pas timide",
+          "conf": 94.4
+        },
+        {
+          "t_ms": 79104,
+          "text": "J'ai beaucoup d'ennemis, j'vais remonter la vitre",
+          "conf": 93.6
+        },
+        {
+          "t_ms": 83582,
+          "text": "Dans le fond, tu le sais,",
+          "conf": 96.0
+        },
+        {
+          "t_ms": 83582,
+          "text": "J'fais ca pour te garder près de moi",
+          "conf": 94.1
+        },
+        {
+          "t_ms": 86567,
+          "text": "Mon bébé, tu m'connais,",
+          "conf": 93.0
+        },
+        {
+          "t_ms": 98507,
+          "text": "A mes cotes, à tes cotes",
+          "conf": 95.0
+        },
+        {
+          "t_ms": 104478,
+          "text": "À mes côtés pour l'éternité",
+          "conf": 92.6
+        },
+        {
+          "t_ms": 113433,
+          "text": "J't'ai vue sur le périph', tu faisais la timide",
+          "conf": 94.3
+        },
+        {
+          "t_ms": 116418,
+          "text": "Tu m'as vu sortir d'un bolide a six chiffres",
+          "conf": 93.4
+        },
+        {
+          "t_ms": 120896,
+          "text": "J'ai vu ton sourire donc tu n'es pas timide",
+          "conf": 94.1
+        },
+        {
+          "t_ms": 123881,
+          "text": "J'ai beaucoup d'ennemis, j'vais remonter la vitre",
+          "conf": 93.4
+        },
+        {
+          "t_ms": 128358,
+          "text": "Dans le fond, tu le sais,",
+          "conf": 95.2
+        },
+        {
+          "t_ms": 128358,
+          "text": "J'fais ca pour te garder près de moi",
+          "conf": 93.6
+        },
+        {
+          "t_ms": 131343,
+          "text": "Mon bébé, tu m'connais,",
+          "conf": 92.0
+        },
+        {
+          "t_ms": 144776,
+          "text": "Tu faisais la timide",
+          "conf": 96.0
+        },
+        {
+          "t_ms": 149254,
+          "text": "Bolide à six chiffres",
+          "conf": 93.0
+        },
+        {
+          "t_ms": 155224,
+          "text": "Remonter la vitre",
+          "conf": 94.3
+        }
+      ],
+      "yt_captions": [
+        {
+          "t_ms": 510,
+          "text": "[Musique]"
+        },
+        {
+          "t_ms": 8080,
+          "text": "attention"
+        },
+        {
+          "t_ms": 9360,
+          "text": "j'arrive le charisme mais pas dans ta"
+        },
+        {
+          "t_ms": 12240,
+          "text": "Story jeis sur ber sur le"
+        },
+        {
+          "t_ms": 16359,
+          "text": "côé que 10 sur 10 dans"
+        },
+        {
+          "t_ms": 22279,
+          "text": "ris sur le P tu faisais l'tim tu m'astir"
+        },
+        {
+          "t_ms": 30560,
+          "text": "j'ai vu ton sourire donc tu n'es pas"
+        },
+        {
+          "t_ms": 33200,
+          "text": "timide j'ai beaucoup d'ennemis je vais"
+        },
+        {
+          "t_ms": 36079,
+          "text": "remonter la vitre dans le fond tu le"
+        },
+        {
+          "t_ms": 39399,
+          "text": "sais je fais ça pour te garder près de"
+        },
+        {
+          "t_ms": 41559,
+          "text": "moi mon bébé tu me connais je fais ça"
+        },
+        {
+          "t_ms": 44000,
+          "text": "pour te garder près de moi dans le fond"
+        },
+        {
+          "t_ms": 46559,
+          "text": "tu le sais je fais ça pour te garder"
+        },
+        {
+          "t_ms": 48600,
+          "text": "près de moi mon bébé tu me connais je"
+        },
+        {
+          "t_ms": 51039,
+          "text": "fais ça pour te garder près de moi je te"
+        },
+        {
+          "t_ms": 53559,
+          "text": "le dire d'une façon plus poétique tu es"
+        },
+        {
+          "t_ms": 57000,
+          "text": "mon oasis dans cette capitale aride"
+        },
+        {
+          "t_ms": 61359,
+          "text": "capitide alors on s'éclipse dans la zone"
+        },
+        {
+          "t_ms": 64839,
+          "text": "à"
+        },
+        {
+          "t_ms": 67280,
+          "text": "risque sur le pé tu faisais l'timide tu"
+        },
+        {
+          "t_ms": 71840,
+          "text": "m'as vu"
+        },
+        {
+          "t_ms": 73200,
+          "text": "sentir ses chifres j'ai vu ton sourire"
+        },
+        {
+          "t_ms": 76560,
+          "text": "donc tu n'es pas timide j'ai beaucoup"
+        },
+        {
+          "t_ms": 79720,
+          "text": "d'ennemis je vais remonter la vitre dans"
+        },
+        {
+          "t_ms": 83360,
+          "text": "le fond tu le sais je fais ça pour te"
+        },
+        {
+          "t_ms": 85640,
+          "text": "garder près de moi mon bébé tu me"
+        },
+        {
+          "t_ms": 88040,
+          "text": "connais je fais ça pour te garder près"
+        },
+        {
+          "t_ms": 90439,
+          "text": "de moi dans le fond tu le sais je fais"
+        },
+        {
+          "t_ms": 92439,
+          "text": "ça pour te garder près de moi mon bébé"
+        },
+        {
+          "t_ms": 95280,
+          "text": "tu me connais je fais ça pour te garder"
+        },
+        {
+          "t_ms": 97360,
+          "text": "près de moi à mes côtés à tes côtés à"
+        },
+        {
+          "t_ms": 100240,
+          "text": "mes côtés à tes côtés à mes côtés à tes"
+        },
+        {
+          "t_ms": 103280,
+          "text": "côtés à mes côtés pour l'éternité à tes"
+        },
+        {
+          "t_ms": 106079,
+          "text": "côtés à mes côtés à tes côtés pour"
+        },
+        {
+          "t_ms": 108520,
+          "text": "l'éternité à tes côtés à mes côtés à tes"
+        },
+        {
+          "t_ms": 111719,
+          "text": "côtés pour l'éternité sur le P tu"
+        },
+        {
+          "t_ms": 114920,
+          "text": "faisais l'intimide tu m'as vu sentir"
+        },
+        {
+          "t_ms": 120560,
+          "text": "j'ai vu ton sourire donc tu n'es pas"
+        },
+        {
+          "t_ms": 123200,
+          "text": "timide j'ai beaucoup d'ennemi je vais"
+        },
+        {
+          "t_ms": 126039,
+          "text": "REM monter la vitre dans le fond tu le"
+        },
+        {
+          "t_ms": 129399,
+          "text": "sais je fais ça pour te garder près de"
+        },
+        {
+          "t_ms": 131599,
+          "text": "moi mon bébé tu me connais je fais ça"
+        },
+        {
+          "t_ms": 134000,
+          "text": "pour te garder près de moi dans le fond"
+        },
+        {
+          "t_ms": 136560,
+          "text": "tu le sais je fais ça pour te garder"
+        },
+        {
+          "t_ms": 138640,
+          "text": "près de moi mon bébé tu me connais je"
+        },
+        {
+          "t_ms": 141040,
+          "text": "fais ça pour te garder près de"
+        },
+        {
+          "t_ms": 143599,
+          "text": "moi tu faisais latim"
+        },
+        {
+          "t_ms": 152360,
+          "text": "sois pas"
+        },
+        {
+          "t_ms": 154879,
+          "text": "timide remontez l' viit"
+        },
+        {
+          "t_ms": 158310,
+          "text": "[Musique]"
+        }
+      ],
+      "applied_to_wiki": true
     },
     {
       "title": "Someone You Loved (French Version)",
