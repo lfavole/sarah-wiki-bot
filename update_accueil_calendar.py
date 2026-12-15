@@ -417,7 +417,8 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
                 elif cnt == 1:
                     # 1 sortie : case cliquable directement vers la chanson
                     song_title = rel[0].get('canonicalTitle', '')
-                    tooltip = f"{day_num} {m_label} {y} : {song_title} (Cliquez pour ouvrir)"
+                    unlisted_note = " (non répertoriée)" if rel[0].get('unlisted') else ""
+                    tooltip = f"{day_num} {m_label} {y} : {song_title}{unlisted_note} (Cliquez pour ouvrir)"
                     html_lines.append(
                         f'<td class="cal-cell accueil-cal-cell{m_cls}">'
                         f'[[{song_title}|<span class="accueil-cal-cell-1" title="{tooltip}"><span style="color:#0f172a; font-weight:bold; font-size:11px; line-height:1;">♫</span></span>]]'
@@ -483,7 +484,8 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
         for s in year_songs:
             s_title = s.get('canonicalTitle', '')
             s_date = s.get('datePublication', '')
-            html_lines.append(f'* [[{s_title}]] <small class="accueil-stats-label-alt">({s_date})</small>')
+            u_badge = ' • 🔒 vidéo non répertoriée' if s.get('unlisted') else ''
+            html_lines.append(f'* [[{s_title}]] <small class="accueil-stats-label-alt">({s_date}{u_badge})</small>')
         html_lines.append('</div>')
         html_lines.append('</div>')
 
@@ -547,6 +549,7 @@ def load_merged_dated_songs(c: MediaWikiClient) -> Tuple[List[Dict[str, Any]], i
         if t:
             entry = dict(s)
             entry["songType"] = _normalize_song_type(entry.get("songType", ""))
+            entry["unlisted"] = bool(entry.get("unlisted") or entry.get("visibility") == "unlisted")
             by_title[t] = entry
 
     # Lire les pages du namespace 0 pour inclure les sorties manquantes (Mon Noël 2, Princess Sarah, etc.)
@@ -616,9 +619,14 @@ def load_merged_dated_songs(c: MediaWikiClient) -> Tuple[List[Dict[str, Any]], i
 
             raw_type = _strip_wiki_markup(m_type.group(1)) if m_type else "Chanson"
             stype = _normalize_song_type(raw_type)
+            is_unlisted = bool(
+                re.search(r"^\|\s*(?:youtube_status|youtube_unlisted|statut_youtube)\s*=\s*(?!\s*$)(.+)$", wt, re.MULTILINE | re.IGNORECASE)
+                or "catégorie:vidéo non répertoriée" in wt.lower()
+            )
 
             if title in by_title:
                 by_title[title]["songType"] = _normalize_song_type(by_title[title].get("songType", stype))
+                by_title[title]["unlisted"] = bool(by_title[title].get("unlisted") or is_unlisted)
                 if d_str and not parse_song_date(by_title[title].get("datePublication", "")):
                     by_title[title]["datePublication"] = d_str
             elif d_str and parse_song_date(d_str):
@@ -626,6 +634,7 @@ def load_merged_dated_songs(c: MediaWikiClient) -> Tuple[List[Dict[str, Any]], i
                     "canonicalTitle": title,
                     "datePublication": d_str,
                     "songType": stype,
+                    "unlisted": is_unlisted,
                 }
 
     merged = list(by_title.values())

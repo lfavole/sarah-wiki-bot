@@ -2,6 +2,7 @@
 
 L'historique détaillé de chaque intervention est conservé dans `docs/taches/` :
 
+- [2026-12-15 — Ajout de Sois pas timide (vidéo YouTube non répertoriée gnGJGjnNfd4) et support complet des vidéos non répertoriées (Infobox, Catégorie, CSS, catalogue, calendrier et scripts)](taches/2026-12-15-tache.md)
 - [2026-12-12 — Nettoyage CSS du calendrier (restauration dégradé Bordeaux & icônes centrées 11px), priorité événements/icônes, Modèle:Infobox Utilisateur, pages utilisateur, installation pip3 & fiabilisation des workflows GitHub Actions](taches/2026-12-12-tache.md)
 - [2026-12-11 — Événements de vie & repères (Sara'h, Nico Staf, Layah, mariage), lien Reine/matrescence, calendrier des sorties, normalisation des strophes/refrains (66 chansons), redirection Node 302, OCR Tesseract & multi-sources](taches/2026-12-11-tache.md)
 - [2026-12-10 — Issue #4, complétion de paroles, nettoyage LRC factice, géométrie icônes hatnote (flèche en-dessous & épaissie, font-size: 1em), styles mwe-popups, watch_icon, séparation des mois du calendrier, règles MP/Laurent Favole & catégories](taches/2026-12-10-tache.md)

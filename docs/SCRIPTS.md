@@ -17,7 +17,7 @@ Tous les scripts ci-dessous utilisent `userscripts/client.py` (verrouillage opti
 | **Actualisation du calendrier Accueil** | `python3 update_accueil_calendar.py` | À chaque nouvelle sortie | Régénère `Modèle:Calendrier des sorties`, `Modèle:Dernières sorties` et `Accueil` sur les 2 wikis |
 | **Actualisation du grand tableau catalogue** | `python3 userscripts/maintenance_runner.py --table` | Après ajout/modif de chansons | Reconstruit le tableau de `Liste des chansons de Sara'h` entre marqueurs `AUTO_SECTION` |
 | **Audit d'intégrité technique** | `python3 scripts/audit_wiki_integrity.py --fix` | Mensuelle | Détecte/répare doubles redirections et vérifie la présence des modèles/catégories |
-| **Audit vidéos & miniatures YouTube** | `python3 scripts/verify_youtube_songs.py --check-new` | À chaque nouvelle vidéo | Téléverse les miniatures `maxresdefault`/`hqdefault` manquantes et crée les fiches absentes |
+| **Audit vidéos & miniatures YouTube** | `python3 scripts/verify_youtube_songs.py --check-new` | À chaque nouvelle vidéo | Téléverse les miniatures `maxresdefault`/`hqdefault` manquantes et crée les fiches absentes (supporte aussi `--add-video <URL/ID>` pour les vidéos non répertoriées) |
 
 ---
 
@@ -85,9 +85,10 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 - Lit directement les fiches du wiki local (plus complet que le JSON seul), extrait les vues sans concaténer de dates, agrège `youtube_clip`, `youtube_music`, `reupload_link` et Wayback Machine, puis reconstruit les statistiques globales et le tableau triable de `Liste des chansons de Sara'h` entre les marqueurs `AUTO_SECTION`.
 
 ### `userscripts/update_song_links.py`
-- Normalise les anciens paramètres français (`titre`, `lien_youtube`, `date_sortie`, etc.) vers les paramètres canoniques et sépare proprement :
+- Normalise les anciens paramètres français (`titre`, `lien_youtube`, `date_sortie`, `statut_youtube`, etc.) vers les paramètres canoniques et sépare proprement :
   - `youtube_clip` : clip officiel YouTube (hors liens archivés).
-  - `youtube_music` : piste audio sur YouTube Music (toujours renseigné, priorité aux pistes officielles `Sara'h - Topic`).
+  - `youtube_status` / `youtube_unlisted` : statut des vidéos non répertoriées (`Non répertoriée`, générant badge + `Catégorie:Vidéo non répertoriée`).
+  - `youtube_music` : piste audio sur YouTube Music (renseigné sauf vidéo non répertoriée sans piste Topic, priorité aux pistes officielles `Sara'h - Topic`).
   - `reupload_link` : liens YouTube de reuploads vérifiés et/ou archives Wayback Machine pour les œuvres supprimées.
 - Usage : `python3 userscripts/update_song_links.py [--dry-run]`.
 
@@ -115,7 +116,7 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 
 ### `scripts/verify_youtube_songs.py` & `scripts/sync_youtube_videos.py`
 - Utilisent `userscripts.client.MediaWikiClient` pour téléverser les miniatures YouTube 16:9 (`maxresdefault`/`hqdefault`) manquantes et vérifier/créer les fiches via `safe_update_page`.
-- Options de `verify_youtube_songs.py` : `--verify-all`, `--check-new`, `--limit N`, `--channel-id ID`.
+- Options de `verify_youtube_songs.py` : `--verify-all`, `--check-new`, `--add-video <URL|ID>` (détection automatique `PRIVACY_UNLISTED`, enregistrement dans `canonical_songs_ready.json` et création de fiche avec `youtube_status = Non répertoriée`), `--limit N`, `--channel-id ID`.
 
 ### `scripts/audit_wiki_integrity.py`
 - Audite les redirections (auto-redirections, boucles, doubles redirections) et les modèles critiques. Avec `--fix`, répare les doubles redirections via `safe_update_page` (vérifie que la page n'a pas été transformée en article entre-temps).

@@ -19,17 +19,22 @@ Liste ordonnée des chansons de référence (plus récentes en premier), utilis�
     "datePublication": "4 déc. 2026",
     "heurePublication": "18:00",
     "description": "...",
+    "unlisted": true,
+    "visibility": "unlisted",
     "videos": [
       {
         "videoId": "3aXBl8Puy10",
         "rawTitle": "LIBÉRÉE, DÉLIVRÉE - REINE DES NEIGES",
         "type": "clip",
-        "datePublication": "4 déc. 2026"
+        "datePublication": "4 déc. 2026",
+        "unlisted": true
       }
     ]
   }
 ]
 ```
+
+> **Vidéos non répertoriées (`"unlisted": true`, `"visibility": "unlisted"`)** : ces vidéos sont absentes des flux publics RSS/listing de la chaîne `@SarahOfficiel` (`sarah_videos.json`). Elles doivent être conservées dans `canonical_songs_ready.json` (et indexées dans `cache/articles_views_cache.json`) afin d'être incluses automatiquement dans le calendrier (`update_accueil_calendar.py`), le compteur de vues (`update_views_cache.py`) et le catalogue (`update_catalog_table.py`).
 
 ---
 

@@ -346,10 +346,15 @@ def build_table_and_stats(client: MediaWikiClient):
                 date_display = "—"
 
         # Liens d'écoute / vidéo & archives
+        is_unlisted = bool(
+            re.search(r'\|\s*(?:youtube_status|youtube_unlisted|statut_youtube)\s*=\s*(?!\s*(?:\n|\|))([^\n|]+)', wt, re.IGNORECASE)
+            or "catégorie:vidéo non répertoriée" in wt.lower()
+        )
         links = []
         m_clip = re.search(r'\|\s*(?:youtube_clip|clip_officiel|youtube_link|lien_youtube)\s*=\s*\[([^ \]]+)', wt)
         if m_clip and "web.archive.org" not in m_clip.group(1):
-            links.append(f"[{m_clip.group(1)} 🎬 Clip]")
+            clip_label = "🔒 Clip (non répertorié)" if is_unlisted else "🎬 Clip"
+            links.append(f"[{m_clip.group(1)} {clip_label}]")
         m_ytm = re.search(r'\|\s*(?:youtube_music|musique_youtube)\s*=\s*\[([^ \]]+)', wt)
         if m_ytm:
             links.append(f"[{m_ytm.group(1)} 🎵 YouTube Music]")

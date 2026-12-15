@@ -22,6 +22,7 @@ Usage :
     python3 scripts/verify_youtube_songs.py                 # Vérifie les 10 dernières chansons et cherche des nouveautés
     python3 scripts/verify_youtube_songs.py --verify-all    # Vérifie l'ensemble des chansons existantes sur le wiki
     python3 scripts/verify_youtube_songs.py --check-new     # Cherche et publie les nouvelles chansons détectées
+    python3 scripts/verify_youtube_songs.py --add-video URL # Ajoute une vidéo (y compris non répertoriée) par URL ou ID
     python3 scripts/verify_youtube_songs.py --limit 20      # Vérifie un nombre déterminé de vidéos
 =============================================================================
 """
@@ -98,7 +99,7 @@ class YouTubeVerifier:
         self.channel_id = channel_id
 
     def fetch_video_details(self, video_id: str) -> Dict:
-        url = f"https://www.youtube.com/watch?v={video_id}"
+        url = f"https://www.youtube.com/watch?v={video_id}&hl=fr"
         req = urllib.request.Request(url, headers=HEADERS)
         try:
             with urllib.request.urlopen(req, timeout=12) as resp:
@@ -107,12 +108,15 @@ class YouTubeVerifier:
             if "Ce contenu n'est pas disponible" in html or "Cette vidéo est privée" in html or "Vidéo non disponible" in html:
                 return {"status": "unavailable", "video_id": video_id}
 
+            is_unlisted = ('"iconType":"PRIVACY_UNLISTED"' in html) or ('"isUnlisted":true' in html) or ('"PRIVACY_UNLISTED"' in html)
+
             title_m = re.search(r'<meta\s+name="title"\s+content="([^"]*)"', html) or \
                       re.search(r'<title>([^<]*)</title>', html)
             raw_title = title_m.group(1).replace(" - YouTube", "").strip() if title_m else ""
 
             views_m = re.search(r'\"views\":\s*\{\s*\"simpleText\":\s*\"([^\"]+)\"', html) or \
                       re.search(r'\"viewCount\":\s*\{\s*\"simpleText\":\s*\"([^\"]+)\"', html) or \
+                      re.search(r'\"originalViewCount\":\s*\"(\d+)\"', html) or \
                       re.search(r'\"viewCount\":\s*\"(\d+)\"', html)
             views_str = views_m.group(1) if views_m else "0"
             views, formatted_views, abbreviated_views = parse_views_text(views_str)
@@ -124,10 +128,43 @@ class YouTubeVerifier:
                     re.search(r'\"publishDate\":\s*\"([^\"]+)\"', html)
             published_at = pub_m.group(1) if pub_m else ""
 
+            # Complément via ytInitialData (utile notamment sur les vidéos non répertoriées)
+            m_init = re.search(r'ytInitialData\s*=\s*(\{.*?\});\s*(?:</script>|var )', html, re.S)
+            if m_init:
+                try:
+                    yt_data = json.loads(m_init.group(1))
+                    stack = [yt_data]
+                    while stack:
+                        cur = stack.pop()
+                        if isinstance(cur, dict):
+                            if not raw_title and "videoPrimaryInfoRenderer" in cur:
+                                runs = cur["videoPrimaryInfoRenderer"].get("title", {}).get("runs", [])
+                                if runs:
+                                    raw_title = "".join(r.get("text", "") for r in runs).strip()
+                            if not published_at and "dateText" in cur and isinstance(cur["dateText"], dict):
+                                published_at = cur["dateText"].get("simpleText", "").strip()
+                            if not description and "attributedDescription" in cur and isinstance(cur["attributedDescription"], dict):
+                                description = cur["attributedDescription"].get("content", "").strip()
+                            stack.extend(cur.values())
+                        elif isinstance(cur, list):
+                            stack.extend(cur)
+                except Exception:
+                    pass
+
+            # Repli oEmbed pour le titre si nécessaire
+            if not raw_title or raw_title.lower() == "youtube":
+                try:
+                    oe_url = f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={video_id}&format=json"
+                    with urllib.request.urlopen(urllib.request.Request(oe_url, headers=HEADERS), timeout=8) as oe_resp:
+                        raw_title = json.loads(oe_resp.read().decode("utf-8")).get("title", raw_title)
+                except Exception:
+                    pass
+
             return {
                 "status": "available",
                 "video_id": video_id,
                 "raw_title": raw_title,
+                "unlisted": is_unlisted,
                 "views": views,
                 "formatted_views": formatted_views,
                 "abbreviated_views": abbreviated_views,
@@ -253,14 +290,40 @@ class YouTubeVerifier:
 
         date_str = "Non précisée"
         heure_str = "18:00"
+        weekday_str = ""
+        day_num = None
+        month_full = ""
+        year_num = None
         if published_iso:
             try:
                 dt = datetime.datetime.fromisoformat(published_iso.replace("Z", "+00:00"))
                 mois = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+                mois_full = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+                jours = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
                 date_str = f"{dt.day} {mois[dt.month - 1]} {dt.year}"
                 heure_str = f"{dt.hour:02d}:{dt.minute:02d}"
+                weekday_str = jours[dt.weekday()]
+                day_num = dt.day
+                month_full = mois_full[dt.month - 1]
+                year_num = dt.year
             except Exception:
-                pass
+                # Format textuel français (ex: "9 août 2024")
+                m_fr = re.search(r'(\d{1,2})\s+([a-zéèêû\.]+)\s+(\d{4})', published_iso.lower())
+                if m_fr:
+                    mois_num = {"janvier": 1, "janv.": 1, "février": 2, "févr.": 2, "mars": 3, "avril": 4, "avr.": 4, "mai": 5, "juin": 6, "juillet": 7, "juil.": 7, "août": 8, "septembre": 9, "sept.": 9, "octobre": 10, "oct.": 10, "novembre": 11, "nov.": 11, "décembre": 12, "déc.": 12}
+                    mois_abbr = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+                    mois_full = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+                    jours = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+                    d_i = int(m_fr.group(1))
+                    m_i = mois_num.get(m_fr.group(2), 0)
+                    y_i = int(m_fr.group(3))
+                    if m_i:
+                        dt = datetime.date(y_i, m_i, d_i)
+                        date_str = f"{d_i} {mois_abbr[m_i - 1]} {y_i}"
+                        weekday_str = jours[dt.weekday()]
+                        day_num = d_i
+                        month_full = mois_full[m_i - 1]
+                        year_num = y_i
 
         return {
             "canonicalTitle": canonical_title,
@@ -271,6 +334,10 @@ class YouTubeVerifier:
             "categoryType": category_type,
             "datePublication": date_str,
             "heurePublication": heure_str,
+            "releaseWeekday": weekday_str,
+            "releaseDay": day_num,
+            "releaseMonth": month_full,
+            "releaseYear": year_num,
             "videoId": video_id,
             "rawTitle": raw_title,
             "description": description,
@@ -283,62 +350,64 @@ def generate_song_page_wikitext(song: Dict, views_formatted: str) -> str:
     filename_clean = title.replace(" ", "_").replace("'", "_")
     image_name = f"Miniature_{filename_clean}.jpg"
     is_orig = song["songType"] == "Chanson originale"
+    is_unlisted = bool(song.get("unlisted") or song.get("visibility") == "unlisted")
     orig_title = "—" if is_orig else (song["originalTitle"] or title)
     orig_artist = "[[Sara'h]] (Sarah Hage Ali)" if is_orig else (song["originalArtist"] or "Sara'h")
-
-    search_kw = urllib.parse.quote(f"Sara'h {song['originalTitle'] or title}")
-    spot_url = f"https://open.spotify.com/search/{search_kw}"
-    apple_url = f"https://music.apple.com/fr/search?term={search_kw}"
-    deezer_url = f"https://www.deezer.com/search/{search_kw}"
-    ytm_url = f"https://music.youtube.com/search?q={search_kw}"
 
     desc_escaped = song.get("description", "").replace("\n", "<br/>").strip()
     if not desc_escaped:
         desc_escaped = f"Vidéo officielle de {title} interprétée par Sara'h."
 
+    type_link = f"[[:Catégorie:{song['categoryType']}|{song['songType']}]]"
+    date_lines = [f"| release_date = {song.get('datePublication', 'Non précisée')}"]
+    if song.get("releaseWeekday"):
+        date_lines.append(f"| release_weekday = {song['releaseWeekday']}")
+    if song.get("releaseDay"):
+        date_lines.append(f"| release_day = {song['releaseDay']}")
+    if song.get("releaseMonth"):
+        date_lines.append(f"| release_month = {song['releaseMonth']}")
+    if song.get("releaseYear"):
+        date_lines.append(f"| release_year = {song['releaseYear']}")
+    date_block = "\n".join(date_lines)
+
+    unlisted_infobox_line = "| youtube_status = Non répertoriée\n" if is_unlisted else ""
+    ytm_infobox_line = "" if is_unlisted else f"| youtube_music = [https://music.youtube.com/watch?v={song['videoId']} ▶ Écouter sur YouTube Music]\n"
+    unlisted_section_note = " (en statut non répertorié)" if is_unlisted else ""
+
     wikitext = f"""{{{{Infobox Chanson
 | title = {title}
 | image = {image_name}
-| caption = Miniature de {title}
 | original_title = {orig_title}
 | original_artist = {orig_artist}
 | artist = [[Sara'h]]
-| release_date = {song.get('datePublication', 'Non précisée')}
-| youtube_views = {views_formatted}
-| type = {song['songType']}
-| spotify = {spot_url}
-| apple_music = {apple_url}
-| deezer = {deezer_url}
+{date_block}
+| type = {type_link}
+| adaptation = [[Sara'h]], [[Nico Staf]]
+| youtube_views = <!-- AUTO_VIEWS_START -->👁️ {views_formatted}<!-- AUTO_VIEWS_END -->
 | youtube_clip = [https://www.youtube.com/watch?v={song['videoId']} ▶ Regarder le clip]
-| youtube_music = [https://music.youtube.com/watch?v={song['videoId']} ▶ Écouter sur YouTube Music]
+{unlisted_infobox_line}{ytm_infobox_line}| youtube_description = {desc_escaped}
 | intro = oui
 }}}}
 
-== Fiche technique et vidéo ==
-La vidéo a été publiée le {song.get('datePublication', 'Non précisée')} sur la chaîne YouTube officielle de Sara'h.
-
-* Interprète principale : [[Sara'h]] (Sarah Hage Ali)
-* Arrangements & Production musicale : [[Nico Staf]] (Nicolas Stawski)
-* Clip officiel : [https://www.youtube.com/watch?v={song['videoId']} Regarder sur YouTube]
-* Audio YouTube Music : [https://music.youtube.com/watch?v={song['videoId']} Écouter sur YouTube Music]
-* Compteur officiel : {views_formatted}
-
-<div class="sarah-description-box">
-{desc_escaped}
-</div>
-
 == Paroles ==
 <div class="sarah-lyrics">
-Paroles officielles de {title} interprétée par Sara'h.<br />
+Paroles officielles de ''{title}'' interprétée par [[Sara'h]].<br />
 (Paroles complètes en attente de transcription vérifiée)
 </div>
 
+== Informations et crédits ==
+* Interprète : [[Sara'h]]
+* Clip officiel : [https://www.youtube.com/watch?v={song['videoId']} Regarder sur YouTube]{unlisted_section_note}
+* Arrangements, enregistrement et mixage : [[Nico Staf]] à Miscendo Studio
+* Date de publication : {song.get('datePublication', 'Non précisée')}
+
 == Voir aussi ==
-* [[Liste des chansons de Sara'h|Catalogue complet des chansons de Sara'h]]
-* [[Accueil|Retour à la page d'accueil du Wiki]]
+* [[Liste des chansons de Sara'h]]
+* [[Sara'h]]
 
 [[Catégorie:Chanson de Sara'h]]
 [[Catégorie:{song['categoryType']}]]
+[[Catégorie:Publication YouTube]]
 """
     return wikitext
 
@@ -359,6 +428,76 @@ def run_pipeline(args):
     print(f"\n=== 🛡️ VÉRIFICATEUR YOUTUBE & SYNCHRONISATION MEDIAWIKI ===")
     print(f"Serveur MediaWiki : https://sarah-wiki.lfavole.fr")
     print(f"Catalogue actuel : {len(songs)} œuvres")
+
+    # 0. Ajout ciblé d'une vidéo par URL ou ID (notamment les vidéos non répertoriées)
+    if getattr(args, "add_video", None):
+        raw_arg = args.add_video.strip()
+        m_vid = re.search(r'(?:v=|youtu\.be/)([A-Za-z0-9_-]{11})', raw_arg)
+        vid = m_vid.group(1) if m_vid else raw_arg
+        details = verifier.fetch_video_details(vid)
+        if details.get("status") != "available":
+            print(f"[!] Vidéo {vid} inaccessible ({details.get('status')}).")
+            sys.exit(1)
+        parsed = verifier.parse_song_from_youtube_title(
+            details.get("raw_title", ""),
+            vid,
+            details.get("published_at", ""),
+            details.get("description", ""),
+        )
+        parsed["unlisted"] = bool(details.get("unlisted"))
+        parsed["vues"] = details.get("views", 0)
+        parsed["vuesFormatees"] = details.get("formatted_views", "0 vues")
+        title = parsed["canonicalTitle"]
+        print(f"✨ Vidéo détectée : \"{title}\" (ID: {vid}, non répertoriée={parsed['unlisted']}, date={parsed['datePublication']}, vues={parsed['vuesFormatees']})")
+
+        canon_file = os.path.join(ROOT_DIR, "canonical_songs_ready.json")
+        if os.path.exists(canon_file):
+            with open(canon_file, "r", encoding="utf-8") as f:
+                canon_list = json.load(f)
+            if not any(any(v.get("videoId") == vid for v in s.get("videos", [])) for s in canon_list):
+                vid_entry = {
+                    "videoId": vid,
+                    "rawTitle": details.get("raw_title", ""),
+                    "type": "clip",
+                    "datePublication": parsed["datePublication"],
+                }
+                if parsed["unlisted"]:
+                    vid_entry["unlisted"] = True
+                canon_entry = {
+                    "canonicalTitle": title,
+                    "songType": parsed["songType"],
+                    "categoryType": parsed["categoryType"],
+                    "originalTitle": parsed["originalTitle"],
+                    "originalArtist": parsed["originalArtist"],
+                    "nouveauTitre": parsed["nouveauTitre"],
+                    "datePublication": parsed["datePublication"],
+                    "heurePublication": parsed["heurePublication"],
+                    "description": f"{parsed['songType']} de {parsed['originalTitle']} ({parsed['originalArtist']}).",
+                    "videos": [vid_entry],
+                }
+                if parsed["unlisted"]:
+                    canon_entry["unlisted"] = True
+                    canon_entry["visibility"] = "unlisted"
+                canon_list.insert(0, canon_entry)
+                with open(canon_file, "w", encoding="utf-8") as f:
+                    json.dump(canon_list, f, ensure_ascii=False, indent=2)
+                print(f"✓ Entrée ajoutée dans canonical_songs_ready.json ({title})")
+
+        filename_clean = title.replace(" ", "_").replace("'", "_")
+        photo_name = f"Miniature_{filename_clean}.jpg"
+        if not wiki_client.file_exists_on_wiki(photo_name):
+            thumb_bytes = verifier.download_thumbnail_bytes(vid)
+            if thumb_bytes:
+                wiki_client.upload_file(photo_name, thumb_bytes, f"Miniature officielle de {title}")
+        page_wikitext = generate_song_page_wikitext(parsed, parsed["vuesFormatees"])
+        ok_p = wiki_client.create_or_edit_page(
+            title,
+            page_wikitext,
+            summary=f"Création de la fiche : {title} (vidéo YouTube{' non répertoriée' if parsed['unlisted'] else ''})",
+            create_only=True,
+        )
+        print(f"✓ Page [[{title}]] : {ok_p}")
+        return
 
     # 1. Vérification des NOUVELLES sorties sur YouTube
     if args.check_new:
@@ -512,12 +651,13 @@ def main():
     parser = argparse.ArgumentParser(description="Vérificateur YouTube & Publication MediaWiki")
     parser.add_argument("--verify-all", action="store_true", help="Vérifie toutes les chansons existantes sur le MediaWiki")
     parser.add_argument("--check-new", action="store_true", help="Vérifie et publie les nouvelles sorties YouTube sur le MediaWiki")
+    parser.add_argument("--add-video", type=str, default="", help="Ajoute une vidéo spécifique par URL ou ID YouTube (y compris non répertoriée)")
     parser.add_argument("--limit", type=int, default=0, help="Nombre de chansons à auditer (0 = selon mode)")
     parser.add_argument("--channel-id", type=str, default=DEFAULT_CHANNEL_ID, help="ID de la chaîne YouTube")
 
     args = parser.parse_args()
 
-    if not args.verify_all and not args.check_new and args.limit == 0:
+    if not args.verify_all and not args.check_new and not args.add_video and args.limit == 0:
         args.check_new = True
         args.limit = 10
 

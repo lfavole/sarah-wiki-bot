@@ -1,11 +1,74 @@
 {
   "metadata": {
     "created_at": "2026-09-02T17:50:00.723207Z",
-    "last_updated": "2026-12-14T19:50:55.124575",
-    "total_articles": 234,
-    "total_views": 1241818323
+    "last_updated": "2026-12-15T11:10:41.983769",
+    "total_articles": 242,
+    "total_views": 1242061721
   },
   "articles": {
+    "Libérée, délivrée (La Reine des Neiges)": {
+      "videoId": "3aXBl8Puy10",
+      "originalTitle": "Libérée, délivrée",
+      "originalArtist": "La Reine des Neiges",
+      "vues": 0,
+      "vuesFormatees": "0 vues",
+      "vuesAbregees": "0",
+      "last_updated": null
+    },
+    "Avec elle (avec lui)": {
+      "videoId": "i0wY5HBK0zU",
+      "originalTitle": "Avec elle (avec lui)",
+      "originalArtist": "Sara'h & Impar",
+      "vues": 0,
+      "vuesFormatees": "0 vues",
+      "vuesAbregees": "0",
+      "last_updated": null
+    },
+    "Parce qu'on vient de loin": {
+      "videoId": "37GU4bCjhGI",
+      "originalTitle": "Parce qu'on vient de loin",
+      "originalArtist": "Corneille",
+      "vues": 0,
+      "vuesFormatees": "0 vues",
+      "vuesAbregees": "0",
+      "last_updated": null
+    },
+    "Heaven Baby (French Version)": {
+      "videoId": "iH0U_JFegN4",
+      "originalTitle": "Heaven Baby",
+      "originalArtist": "Ayra Starr feat. Zayn",
+      "vues": 0,
+      "vuesFormatees": "0 vues",
+      "vuesAbregees": "0",
+      "last_updated": null
+    },
+    "Chaque pas": {
+      "videoId": "2EBYnAd5CDY",
+      "originalTitle": "Chaque pas",
+      "originalArtist": "Sara'h",
+      "vues": 0,
+      "vuesFormatees": "0 vues",
+      "vuesAbregees": "0",
+      "last_updated": null
+    },
+    "Les mots bleus": {
+      "videoId": "VzKQjS8yJcY",
+      "originalTitle": "Les mots bleus",
+      "originalArtist": "Christophe",
+      "vues": 0,
+      "vuesFormatees": "0 vues",
+      "vuesAbregees": "0",
+      "last_updated": null
+    },
+    "L'amour existe encore": {
+      "videoId": "Duu9P9XnhXg",
+      "originalTitle": "L'amour existe encore",
+      "originalArtist": "Céline Dion",
+      "vues": 144564,
+      "vuesFormatees": "144 564 vues",
+      "vuesAbregees": "144,6 k",
+      "last_updated": "2026-12-14T19:50:55.123965"
+    },
     "Ça va aller": {
       "videoId": "ICx9J5e8u6U",
       "originalTitle": "Ça va aller",
@@ -419,6 +482,17 @@
       "vuesFormatees": "1 238 484 vues",
       "vuesAbregees": "1,2 M",
       "last_updated": "2026-12-14T19:50:29.201493"
+    },
+    "Sois pas timide": {
+      "videoId": "gnGJGjnNfd4",
+      "originalTitle": "Sois pas timide",
+      "originalArtist": "GIMS",
+      "vues": 243398,
+      "vuesFormatees": "243 398 vues",
+      "vuesAbregees": "243,4 k",
+      "last_updated": "2026-12-15T11:10:41.983702",
+      "unlisted": true,
+      "visibility": "unlisted"
     },
     "Espresso (French Version)": {
       "videoId": "xoP2RmuuWak",
@@ -1556,8 +1630,8 @@
     },
     "Je me souviens de tout (feat. Annalisa)": {
       "videoId": "L9-2-JnC8GU",
-      "originalTitle": "Je me souviens de tout",
-      "originalArtist": "Sara'h feat. Annalisa",
+      "originalTitle": "Tutto Per Una Ragione",
+      "originalArtist": "Benji & Fede feat. Annalisa",
       "vues": 1595240,
       "vuesFormatees": "1 595 240 vues",
       "vuesAbregees": "1,6 M",
@@ -2103,14 +2177,14 @@
       "vuesAbregees": "987,8 k",
       "last_updated": "2026-12-14T19:50:54.829560"
     },
-    "L'amour existe encore": {
-      "videoId": "Duu9P9XnhXg",
-      "originalTitle": "L'amour existe encore",
-      "originalArtist": "Céline Dion",
-      "vues": 144564,
-      "vuesFormatees": "144 564 vues",
-      "vuesAbregees": "144,6 k",
-      "last_updated": "2026-12-14T19:50:55.123965"
+    "Pour toi": {
+      "videoId": "rDOdBETqTVM",
+      "originalTitle": "Pour toi",
+      "originalArtist": "Princess Sarah",
+      "vues": 0,
+      "vuesFormatees": "0 vues",
+      "vuesAbregees": "0",
+      "last_updated": null
     }
   }
 }

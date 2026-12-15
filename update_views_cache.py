@@ -75,6 +75,7 @@ def fetch_single_video_views(video_id: str) -> Tuple[int, str, str]:
             html = resp.read().decode("utf-8", errors="ignore")
         m = re.search(r'\"views\":\s*\{\s*\"simpleText\":\s*\"([^\"]+)\"', html) or \
             re.search(r'\"viewCount\":\s*\{\s*\"simpleText\":\s*\"([^\"]+)\"', html) or \
+            re.search(r'\"originalViewCount\":\s*\"(\d+)\"', html) or \
             re.search(r'\"viewCount\":\s*\"(\d+)\"', html)
         raw_views = m.group(1) if m else "0"
         views, formatted, abbreviated = parse_views_text(raw_views)
@@ -245,7 +246,8 @@ class ViewsCacheManager:
             title = s.get("canonicalTitle")
             vid = s.get("videoId") or (s.get("videos", [{}])[0].get("videoId") if s.get("videos") else None)
             if title and vid:
-                init_data["articles"][title] = {
+                is_unlisted = bool(s.get("unlisted") or s.get("visibility") == "unlisted" or (s.get("videos") and s["videos"][0].get("unlisted")))
+                entry = {
                     "videoId": vid,
                     "originalTitle": s.get("originalTitle", ""),
                     "originalArtist": s.get("originalArtist", ""),
@@ -254,6 +256,10 @@ class ViewsCacheManager:
                     "vuesAbregees": s.get("vuesAbregees", str(s.get("vues", 0))),
                     "last_updated": None
                 }
+                if is_unlisted:
+                    entry["unlisted"] = True
+                    entry["visibility"] = "unlisted"
+                init_data["articles"][title] = entry
         init_data["metadata"]["total_articles"] = len(init_data["articles"])
         init_data["metadata"]["total_views"] = sum(a.get("vues", 0) for a in init_data["articles"].values())
 
@@ -281,7 +287,13 @@ class ViewsCacheManager:
             vid = s.get("videoId") or (s.get("videos", [{}])[0].get("videoId") if s.get("videos") else None)
             if title and vid:
                 existing = self.cache_data.get("articles", {}).get(title, {})
-                articles[title] = {
+                is_unlisted = bool(
+                    s.get("unlisted")
+                    or s.get("visibility") == "unlisted"
+                    or existing.get("unlisted")
+                    or (s.get("videos") and s["videos"][0].get("unlisted"))
+                )
+                entry = {
                     "videoId": vid,
                     "originalTitle": s.get("originalTitle", ""),
                     "originalArtist": s.get("originalArtist", ""),
@@ -290,6 +302,10 @@ class ViewsCacheManager:
                     "vuesAbregees": existing.get("vuesAbregees", s.get("vuesAbregees", "0")),
                     "last_updated": existing.get("last_updated")
                 }
+                if is_unlisted:
+                    entry["unlisted"] = True
+                    entry["visibility"] = "unlisted"
+                articles[title] = entry
 
         self.cache_data["articles"] = articles
         self.cache_data["metadata"]["total_articles"] = len(articles)

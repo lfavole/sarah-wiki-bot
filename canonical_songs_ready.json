@@ -1101,6 +1101,30 @@
     ]
   },
   {
+    "canonicalTitle": "Sois pas timide",
+    "songType": "Reprise",
+    "categoryType": "Reprise",
+    "originalTitle": "Sois pas timide",
+    "originalArtist": "GIMS",
+    "nouveauTitre": "Sois pas timide",
+    "datePublication": "9 août 2024",
+    "heurePublication": "18:00",
+    "unlisted": true,
+    "visibility": "unlisted",
+    "description": "Reprise de Sois pas timide de GIMS (vidéo YouTube non répertoriée, produite par Nico Staf à Miscendo Studio).",
+    "videos": [
+      {
+        "videoId": "gnGJGjnNfd4",
+        "rawTitle": "SOIS PAS TIMIDE - GIMS ( SARA'H COVER )",
+        "type": "clip",
+        "datePublication": "9 août 2024",
+        "unlisted": true,
+        "visibility": "unlisted",
+        "description": "Adaptation française : Sarah Hage ali / Nico Staf\nProd / Mix / recording : Nico Staf at Miscendo Studio\n℗ & © 2024 Records Music France."
+      }
+    ]
+  },
+  {
     "canonicalTitle": "Espresso (French Version)",
     "songType": "Adaptation en français",
     "categoryType": "Adaptation en français",

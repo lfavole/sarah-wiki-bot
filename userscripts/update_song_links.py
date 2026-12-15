@@ -148,6 +148,7 @@ FR_TO_EN_PARAM = {
     "video_paroles": "lyrics_video",
     "description_youtube": "youtube_description",
     "clip_officiel": "youtube_clip",
+    "statut_youtube": "youtube_status",
     "musique_youtube": "youtube_music",
     "lien_reupload": "reupload_link",
     "archive_link": "reupload_link",
@@ -177,6 +178,8 @@ ORDERED_KEYS = [
     "adaptation",
     "youtube_views",
     "youtube_clip",
+    "youtube_status",
+    "youtube_unlisted",
     "youtube_music",
     "reupload_link",
     "lyrics_video",
@@ -384,10 +387,19 @@ def transform_song_wikitext(title: str, wt: str) -> Optional[str]:
     else:
         pdict.pop("reupload_link", None)
 
-    # 3. YouTube Music (youtube_music — TOUJOURS renseigné)
+    # 3. YouTube Music (youtube_music — renseigné sauf vidéo non répertoriée sans piste Topic)
+    is_unlisted = bool(
+        (pdict.get("youtube_status") or "").strip()
+        or (pdict.get("youtube_unlisted") or "").strip()
+        or "vidéo non répertoriée" in wt.lower()
+    )
+    existing_ytm_vid = extract_yt_id(pdict.get("youtube_music", ""))
     topic_vid = VERIFIED_TOPIC_AUDIO.get(title)
     if topic_vid:
         pdict["youtube_music"] = f"[https://music.youtube.com/watch?v={topic_vid} ▶ Écouter sur YouTube Music]"
+    elif is_unlisted:
+        if not existing_ytm_vid:
+            pdict.pop("youtube_music", None)
     elif official_vid:
         pdict["youtube_music"] = f"[https://music.youtube.com/watch?v={official_vid} ▶ Écouter sur YouTube Music]"
     elif existing_lyrics_vid:

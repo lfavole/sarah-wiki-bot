@@ -55,7 +55,7 @@
 {{#if: {{{youtube_clip|{{{clip_officiel|}}}}}} |
 {{!-}} class="infobox-chanson-row"
 ! class="infobox-chanson-label" {{!}} Clip officiel
-{{!}} class="infobox-chanson-value" {{!}} 🎬 {{{youtube_clip|{{{clip_officiel}}}}}}
+{{!}} class="infobox-chanson-value" {{!}} 🎬 {{{youtube_clip|{{{clip_officiel}}}}}}{{#if: {{{youtube_unlisted|}}}{{{youtube_status|}}}{{{statut_youtube|}}} | <br /><span class="infobox-badge-unlisted" title="Vidéo accessible uniquement via son lien direct (absente des listes publiques de la chaîne)">🔒 {{#switch: {{lc:{{{youtube_unlisted|{{{youtube_status|{{{statut_youtube|}}}}}}}}}}} | oui | 1 | true | unlisted | non répertoriée | vidéo non répertoriée = Vidéo non répertoriée | #default = {{{youtube_status|{{{statut_youtube|Vidéo non répertoriée}}}}}} }}</span>}}
 }}
 {{#if: {{{youtube_music|{{{musique_youtube|}}}}}} |
 {{!-}} class="infobox-chanson-row"
@@ -92,7 +92,7 @@
 }}
 |}
 {{#ifeq: {{{intro|{{{auto_intro|{{{afficher_intro|1}}}}}}}}} | non || {{#ifeq: {{{intro|{{{auto_intro|{{{afficher_intro|1}}}}}}}}} | 0 || {{#ifeq: {{{no_intro|{{{hide_intro|0}}}}}} | 1 || {{#ifeq: {{{no_intro|{{{hide_intro|0}}}}}} | oui || '''{{{title|{{{titre|{{PAGENAME}}}}}}}}'''{{#if: {{{alt_title|{{{autre_titre|}}}}}} |&#32;(parfois intitulée '''{{{alt_title|{{{autre_titre}}}}}}''')}} est une {{#if: {{{intro_type|}}} | {{{intro_type}}} | {{#if: {{{type|{{{genre|}}}}}} | {{#ifeq: {{{type|{{{genre}}}}}} | Chanson originale | chanson originale | {{#ifeq: {{{type|{{{genre}}}}}} | [[:Catégorie:Chanson originale|Chanson originale]] | chanson originale | {{#ifeq: {{{type|{{{genre}}}}}} | Reprise | reprise | {{#ifeq: {{{type|{{{genre}}}}}} | [[:Catégorie:Reprise|Reprise]] | reprise | {{#ifeq: {{{type|{{{genre}}}}}} | Single original | chanson originale | {{#ifeq: {{{type|{{{genre}}}}}} | Réponse féminine | réponse féminine et adaptation en français | adaptation en français }} }} }} }} }} }} | adaptation en français}} }} interprétée par {{{artist|{{{interprete|[[Sara'h]]}}}}}}{{#if: {{{original_title|{{{titre_original|}}}}}} |&#32;de la chanson ''{{{original_title|{{{titre_original}}}}}}''{{#if: {{{original_artist|{{{artiste_original|}}}}}} |&#32;de {{{original_artist|{{{artiste_original}}}}}} }} }}{{#if: {{{release_day|}}} |, publiée le {{#ifeq: {{{release_day}}} | 1 | 1er | {{{release_day}}} }}{{#if: {{{release_month|}}} |&#32;{{lc:{{{release_month}}}}}}}{{#if: {{{release_year|}}} |&#32;{{{release_year}}}}}|{{#if: {{{release_month|}}} |, publiée en {{lc:{{{release_month}}}}}{{#if: {{{release_year|}}} |&#32;{{{release_year}}}}}|{{#if: {{{release_year|}}} |, publiée en {{{release_year}}}|{{#if: {{{release_date|{{{date_sortie|{{{date_publication|}}}}}}}}} |, publiée le {{{release_date|{{{date_sortie|{{{date_publication}}}}}}}}}|{{#if: {{{release_start_date|}}} |, publiée entre le {{{release_start_date}}} et le {{{release_end_date|?}}} }}}} }}}} }}{{#if: {{{album|}}} |&#32;(extraite de {{{album}}})}}{{#if: {{{intro_suffix|}}} |&#32;{{{intro_suffix}}}}}.
-}}}}}}}}<!-- Catégories automatiques générées par l'Infobox -->{{#if: {{{release_weekday|}}} | [[Catégorie:Chanson sortie un {{lc:{{{release_weekday}}}}}]] }}{{#if: {{{release_day|}}} | [[Catégorie:Chanson sortie un {{{release_day}}}]] }}{{#if: {{{release_month|}}} | [[Catégorie:Chanson sortie en {{lc:{{{release_month}}}}}]] }}{{#if: {{{release_year|}}} | [[Catégorie:Chanson de {{{release_year}}}]] }}</includeonly><noinclude>
+}}}}}}}}<!-- Catégories automatiques générées par l'Infobox -->{{#if: {{{release_weekday|}}} | [[Catégorie:Chanson sortie un {{lc:{{{release_weekday}}}}}]] }}{{#if: {{{release_day|}}} | [[Catégorie:Chanson sortie un {{{release_day}}}]] }}{{#if: {{{release_month|}}} | [[Catégorie:Chanson sortie en {{lc:{{{release_month}}}}}]] }}{{#if: {{{release_year|}}} | [[Catégorie:Chanson de {{{release_year}}}]] }}{{#if: {{{youtube_unlisted|}}}{{{youtube_status|}}}{{{statut_youtube|}}} | [[Catégorie:Vidéo non répertoriée]] }}</includeonly><noinclude>
 == Utilisation ==
 <pre>
 {{Infobox Chanson
@@ -122,6 +122,7 @@
 | adaptation = [[Sara'h]], [[Nico Staf]]
 | youtube_views = 
 | youtube_clip = 
+| youtube_status = 
 | youtube_music = 
 | reupload_link = 
 | lyrics_video = 
