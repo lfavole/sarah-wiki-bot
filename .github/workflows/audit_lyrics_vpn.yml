@@ -30,6 +30,7 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
+          cache-dependency-path: 'scripts/requirements.txt'
 
       - name: Installer WireGuard, yt-dlp et dépendances
         run: |
@@ -38,7 +39,7 @@ jobs:
             sleep 5
           done
           python -m pip install --upgrade pip
-          pip install -r requirements.txt yt-dlp
+          pip install -r scripts/requirements.txt yt-dlp
 
       - name: Activer le tunnel VPN WireGuard
         env:

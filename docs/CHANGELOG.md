@@ -2,6 +2,7 @@
 
 L'historique détaillé de chaque intervention est conservé dans `docs/taches/` :
 
+- [2026-12-16 — Correctif définitif du démarrage du serveur dev Node.js (déplacement de requirements.txt vers scripts/requirements.txt, mise à jour des 5 workflows GitHub et resynchro package-lock.json)](taches/2026-12-16-tache.md)
 - [2026-12-15 — Ajout de Sois pas timide (gnGJGjnNfd4), support des vidéos non répertoriées et audit complet de la playlist SARA'H MUSIC (+3 fiches créées/séparées, corrections vidéos supprimées, parité 304 œuvres)](taches/2026-12-15-tache.md)
 - [2026-12-12 — Nettoyage CSS du calendrier (restauration dégradé Bordeaux & icônes centrées 11px), priorité événements/icônes, Modèle:Infobox Utilisateur, pages utilisateur, installation pip3 & fiabilisation des workflows GitHub Actions](taches/2026-12-12-tache.md)
 - [2026-12-11 — Événements de vie & repères (Sara'h, Nico Staf, Layah, mariage), lien Reine/matrescence, calendrier des sorties, normalisation des strophes/refrains (66 chansons), redirection Node 302, OCR Tesseract & multi-sources](taches/2026-12-11-tache.md)
