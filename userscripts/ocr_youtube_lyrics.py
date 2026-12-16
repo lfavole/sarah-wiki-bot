@@ -67,7 +67,8 @@ NOISE_LINE_PATTERNS = [
     re.compile(r"@[a-z0-9_.\-]{3,}", re.I),
     re.compile(r"^\s*(sara['’]?h(\s+officiel)?|princess\s+sarah)\s*$", re.I),
     re.compile(r"^\s*(paroles|lyrics|adaptation|instrumental|reprise|cover)\s*[:\-]?\s*$", re.I),
-    re.compile(r"^\s*french\s+version\s*$", re.I),
+    re.compile(r"^\s*(french\s+version|version\s+(française|francaise|acoustique)|acoustic\s+version|official\s+(video|audio)|clip\s+officiel)\s*$", re.I),
+    re.compile(r"\b(tous droits réservés|all rights reserved|miscendo studio|records music france)\b", re.I),
 ]
 
 COMMON_FR_WORDS = {
@@ -528,21 +529,70 @@ def _is_subset_fragment(short_line: str, longer_line: str) -> bool:
     return hits / len(ws) >= 0.75
 
 
-def deduplicate_timeline_lines(frame_results, title: str):
+def _build_intro_meta_sets(title: str, original_artist: str = "", original_title: str = "", yt_title: str = ""):
+    """Construit les ensembles normalisés d'artistes/titres pour filtrer les cartons non chantés."""
+    base_title = _norm_for_dedup(re.sub(r"\([^)]*\)", "", title))
+    orig_title = _norm_for_dedup(re.sub(r"\([^)]*\)", "", original_title or ""))
+    artist_clean = re.sub(r"\[\[|\]\]", "", original_artist or "")
+    # Retirer d'éventuelles mentions entre parenthèses type "(Sara'H Cover)"
+    artist_no_paren = re.sub(r"\([^)]*\)", " ", artist_clean)
+
+    artist_tokens = set()
+    for raw_part in [artist_no_paren] + re.split(r"[,&/]|\b(?:feat\.?|ft\.?|featuring|with|avec|x)\b", artist_no_paren, flags=re.I):
+        np = _norm_for_dedup(raw_part)
+        if np and len(np) >= 3 and np not in {"sara h", "sarah", "cover", "french version"}:
+            artist_tokens.add(np)
+
+    title_cards = {x for x in (base_title, orig_title) if x}
+    for t in list(title_cards):
+        for a in list(artist_tokens):
+            title_cards.add(f"{a} {t}".strip())
+            title_cards.add(f"{t} {a}".strip())
+
+    # Extraire d'éventuels segments titre/artiste depuis le titre YouTube (ex: "ARTISTE - TITRE (French Version)")
+    yt_clean = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", yt_title or "")
+    for seg in re.split(r"\s+[-–—|]\s+", yt_clean):
+        ns = _norm_for_dedup(seg)
+        if ns and len(ns) >= 3 and ns not in {"sara h", "sarah", "cover", "french version", "paroles", "lyrics"}:
+            if any(a in ns for a in artist_tokens) or ns == base_title or ns == orig_title:
+                title_cards.add(ns)
+
+    return base_title, title_cards, artist_tokens
+
+
+def _is_non_sung_overlay_line(nl: str, t_ms: int, base_title: str, title_cards: set, artist_tokens: set) -> bool:
+    if not nl:
+        return True
+    if nl == base_title and t_ms <= 10000:
+        return True
+    # Noms d'artistes originaux isolés (ex: "Gims", "Justin bieber") : jamais des paroles chantées isolées
+    if nl in artist_tokens and (t_ms <= 15000 or len(nl.split()) <= 4):
+        return True
+    if nl in title_cards and t_ms <= 12000:
+        return True
+    if t_ms <= 10000:
+        if any(k in nl for k in ("french version", "version francaise", "sara h", "sarah", "cover", "reprise")):
+            return True
+        if base_title and base_title in nl and (any(a in nl for a in artist_tokens) or len(nl) <= len(base_title) + 12):
+            return True
+    return False
+
+
+def deduplicate_timeline_lines(frame_results, title: str, original_artist: str = "", original_title: str = "", yt_title: str = ""):
     """
     Transforme la suite des captures OCR horodatées en liste de lignes (t_ms, line)
     sans répétitions dues au maintien ou au défilement multi-images des mêmes vers.
     """
-    norm_title = _norm_for_dedup(re.sub(r"\([^)]*\)", "", title))
+    base_title, title_cards, artist_tokens = _build_intro_meta_sets(
+        title, original_artist=original_artist, original_title=original_title, yt_title=yt_title
+    )
     merged_frames = []
     for fr in frame_results:
         confs = fr.get("confs") or [70.0] * len(fr["lines"])
         kept_pairs = []
         for l, c in zip(fr["lines"], confs):
             nl = _norm_for_dedup(l)
-            if not nl or nl == norm_title:
-                continue
-            if fr["t_ms"] <= 7000 and (norm_title in nl or "french version" in nl or "cover" in nl):
+            if _is_non_sung_overlay_line(nl, fr["t_ms"], base_title, title_cards, artist_tokens):
                 continue
             kept_pairs.append((l, c))
         if not kept_pairs:
@@ -621,7 +671,7 @@ def build_wikitext_lyrics(extracted_lines) -> str:
     return format_sarah_lyrics("\n".join(raw_lines))
 
 
-def process_one_song(title: str, vid: str, fps: float, workers: int):
+def process_one_song(title: str, vid: str, fps: float, workers: int, original_artist: str = "", original_title: str = ""):
     import time
     work_dir = tempfile.mkdtemp(prefix=f"ocr_{vid}_")
     try:
@@ -654,7 +704,13 @@ def process_one_song(title: str, vid: str, fps: float, workers: int):
         frame_results.sort(key=lambda x: x["idx"])
         t_ocr = time.time() - t2
 
-        extracted, merged_frames = deduplicate_timeline_lines(frame_results, title)
+        extracted, merged_frames = deduplicate_timeline_lines(
+            frame_results,
+            title,
+            original_artist=original_artist,
+            original_title=original_title,
+            yt_title=yt_title,
+        )
         quality = score_ocr_quality(extracted)
 
         return {
@@ -705,12 +761,15 @@ def main():
                 titles_filter = [x.strip() for x in raw_t.split("||") if x.strip()]
 
     canon_vids = {}
+    canon_meta = {}
     if os.path.exists(CANONICAL_SONGS_FILE):
         for s in json.load(open(CANONICAL_SONGS_FILE, "r", encoding="utf-8")):
             t = s.get("canonicalTitle")
             vid = s.get("videoId") or (s["videos"][0].get("videoId") if s.get("videos") else None)
             if t and vid:
                 canon_vids[t] = vid
+            if t:
+                canon_meta[t] = (s.get("originalArtist") or "", s.get("originalTitle") or "")
 
     client = MediaWikiClient(dual_sync=apply_changes)
     if apply_changes and not client.login():
@@ -756,7 +815,8 @@ def main():
     }
     for i, (title, vid) in enumerate(missing, 1):
         print(f"[{i}/{len(missing)}] {title} ({vid})...", flush=True)
-        res = process_one_song(title, vid, fps=fps, workers=workers)
+        oa, ot = canon_meta.get(title, ("", ""))
+        res = process_one_song(title, vid, fps=fps, workers=workers, original_artist=oa, original_title=ot)
         q = res.get("quality", {})
         tm = res.get("timing", {})
         print(
