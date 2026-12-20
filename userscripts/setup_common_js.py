@@ -139,93 +139,6 @@ COMMON_JS_CODE = r"""/* ========================================================
 		xhr.send();
 	}
 
-	/**
-	 * Mesure la largeur naturelle de chaque chiffre ('0'..'9'), la hauteur de
-	 * ligne réelle et le décalage vertical exact dans la police effective.
-	 */
-	function measureDigitMetrics(hostEl) {
-		var style = window.getComputedStyle ? window.getComputedStyle(hostEl) : null;
-		var fontSig = style ? (style.fontFamily + '|' + style.fontSize + '|' + style.fontWeight) : 'default';
-
-		if (hostEl.__sarahMetrics && hostEl.__sarahMetrics.fontSig === fontSig) {
-			return hostEl.__sarahMetrics;
-		}
-
-		var probeWrap = document.createElement('span');
-		probeWrap.setAttribute('aria-hidden', 'true');
-		probeWrap.style.position = 'absolute';
-		probeWrap.style.visibility = 'hidden';
-		probeWrap.style.pointerEvents = 'none';
-		probeWrap.style.whiteSpace = 'nowrap';
-		probeWrap.style.fontVariantNumeric = 'tabular-nums';
-		probeWrap.style.padding = '0';
-		probeWrap.style.margin = '0';
-		probeWrap.style.border = '0';
-
-		var probe = document.createElement('span');
-		probe.style.display = 'inline-block';
-		probe.style.lineHeight = '1.2em';
-		probe.style.whiteSpace = 'pre';
-		probeWrap.appendChild(probe);
-
-		hostEl.appendChild(probeWrap);
-
-		var widths = {};
-		var maxHeight = 16;
-		var d;
-		for (d = 0; d <= 9; d++) {
-			probe.textContent = String(d);
-			var rect = probe.getBoundingClientRect();
-			var w = rect.width ? (Math.ceil(rect.width * 10) / 10 + 0.3) : 10;
-			var h = rect.height ? Math.ceil(rect.height * 10) / 10 : 18;
-			widths[String(d)] = w;
-			if (h > maxHeight) {
-				maxHeight = h;
-			}
-		}
-
-		probeWrap.removeChild(probe);
-		var refInline = document.createElement('span');
-		refInline.style.display = 'inline';
-		refInline.textContent = '8';
-
-		var testSlot = document.createElement('span');
-		testSlot.style.display = 'inline-block';
-		testSlot.style.overflow = 'hidden';
-		testSlot.style.height = maxHeight + 'px';
-		testSlot.style.lineHeight = maxHeight + 'px';
-		testSlot.style.verticalAlign = '0px';
-
-		var testInner = document.createElement('span');
-		testInner.style.display = 'block';
-		testInner.style.height = maxHeight + 'px';
-		testInner.style.lineHeight = maxHeight + 'px';
-		testInner.textContent = '8';
-		testSlot.appendChild(testInner);
-
-		probeWrap.appendChild(refInline);
-		probeWrap.appendChild(testSlot);
-
-		var refRect = refInline.getBoundingClientRect();
-		var boxRect = testInner.getBoundingClientRect();
-		var refCenter = refRect.top + (refRect.height / 2);
-		var boxCenter = boxRect.top + (boxRect.height / 2);
-		var vAlign = (refRect.height && boxRect.height)
-			? (Math.round((boxCenter - refCenter) * 10) / 10)
-			: -3;
-
-		hostEl.removeChild(probeWrap);
-
-		var metrics = {
-			fontSig: fontSig,
-			widths: widths,
-			height: maxHeight,
-			vAlign: vAlign
-		};
-		hostEl.__sarahMetrics = metrics;
-		return metrics;
-	}
-
 	function buildDigitSequence(fromChar, toChar, goingUp) {
 		var fromD = parseInt(fromChar, 10);
 		var toD = parseInt(toChar, 10);
@@ -299,8 +212,9 @@ COMMON_JS_CODE = r"""/* ========================================================
 	}
 
 	/**
-	 * Met à jour un compteur avec animation verticale par chiffre et couche
-	 * accessible intacte (.sarah-sr-only + aria-hidden="true" sur l'odomètre).
+	 * Met à jour un compteur avec animation verticale relative (%) sans valeurs
+	 * fixes en px, alignement sur la ligne de base native et couche lecteur
+	 * d'écran intacte (.sarah-sr-only + aria-hidden="true").
 	 */
 	function updateAnimatedCounter($el, prefix, newNum, suffix) {
 		if (!$el || !$el.length) {
@@ -345,8 +259,6 @@ COMMON_JS_CODE = r"""/* ========================================================
 			el.__sarahAnimTimer = null;
 		}
 
-		var metrics = measureDigitMetrics(el);
-		var stepH = metrics.height;
 		var items = alignDigitArray(formattedOld, formattedNew);
 
 		var rootSpan = document.createElement('span');
@@ -380,60 +292,55 @@ COMMON_JS_CODE = r"""/* ========================================================
 				continue;
 			}
 
-			var slot = document.createElement('span');
-			slot.className = 'sarah-odometer-slot';
-			slot.style.height = stepH + 'px';
-			slot.style.lineHeight = stepH + 'px';
-			slot.style.verticalAlign = metrics.vAlign + 'px';
-
-			var fromW = metrics.widths[item.fromChar] || metrics.widths[item.toChar];
-			var toW = metrics.widths[item.toChar] || fromW;
-
-			var track = document.createElement('span');
-			track.className = 'sarah-odometer-track';
-
 			if (item.fromChar === item.toChar) {
-				slot.style.width = toW + 'px';
-				var staticDigit = document.createElement('span');
-				staticDigit.className = 'sarah-odometer-num';
-				staticDigit.style.height = stepH + 'px';
-				staticDigit.style.lineHeight = stepH + 'px';
-				staticDigit.textContent = item.toChar;
-				track.appendChild(staticDigit);
-				track.style.transform = 'translateY(0px)';
-			} else {
-				var seq = buildDigitSequence(item.fromChar, item.toChar, goingUp);
-				var steps = seq.length - 1;
-				var startOffset = goingUp ? 0 : -(steps * stepH);
-				var endOffset = goingUp ? -(steps * stepH) : 0;
-
-				slot.style.width = fromW + 'px';
-				track.className = 'sarah-odometer-track is-animating';
-
-				var sIdx;
-				for (sIdx = 0; sIdx < seq.length; sIdx++) {
-					var digitEl = document.createElement('span');
-					digitEl.className = 'sarah-odometer-num';
-					digitEl.style.height = stepH + 'px';
-					digitEl.style.lineHeight = stepH + 'px';
-					digitEl.textContent = seq[sIdx];
-					track.appendChild(digitEl);
-				}
-
-				track.style.transition = 'none';
-				track.style.transform = 'translateY(' + startOffset + 'px)';
-
-				pendingAnimations.push({
-					slot: slot,
-					track: track,
-					toChar: item.toChar,
-					toW: toW,
-					endOffset: endOffset
-				});
+				var staticSpan = document.createElement('span');
+				staticSpan.className = 'sarah-odometer-static';
+				staticSpan.textContent = item.toChar;
+				visualSpan.appendChild(staticSpan);
+				continue;
 			}
 
-			slot.appendChild(track);
+			var slot = document.createElement('span');
+			slot.className = 'sarah-odometer-slot';
+
+			// Sizer invisible en flux : donne la largeur exacte et la ligne de base native
+			var sizer = document.createElement('span');
+			sizer.className = 'sarah-odometer-sizer';
+			sizer.textContent = item.toChar;
+			slot.appendChild(sizer);
+
+			var mask = document.createElement('span');
+			mask.className = 'sarah-odometer-mask';
+
+			var track = document.createElement('span');
+			track.className = 'sarah-odometer-track is-animating';
+
+			var seq = buildDigitSequence(item.fromChar, item.toChar, goingUp);
+			var steps = seq.length - 1;
+			var startPct = goingUp ? 0 : -(steps * 100);
+			var endPct = goingUp ? -(steps * 100) : 0;
+
+			var sIdx;
+			for (sIdx = 0; sIdx < seq.length; sIdx++) {
+				var digitEl = document.createElement('span');
+				digitEl.className = 'sarah-odometer-num';
+				digitEl.textContent = seq[sIdx];
+				track.appendChild(digitEl);
+			}
+
+			track.style.transition = 'none';
+			track.style.transform = 'translateY(' + startPct + '%)';
+
+			mask.appendChild(track);
+			slot.appendChild(mask);
 			visualSpan.appendChild(slot);
+
+			pendingAnimations.push({
+				slot: slot,
+				track: track,
+				toChar: item.toChar,
+				endPct: endPct
+			});
 		}
 
 		if (suffix) {
@@ -451,41 +358,36 @@ COMMON_JS_CODE = r"""/* ========================================================
 		if (pendingAnimations.length > 0) {
 			void rootSpan.offsetHeight;
 
-			var triggerAnim = function () {
+			var startAnim = function () {
 				var pIdx;
 				for (pIdx = 0; pIdx < pendingAnimations.length; pIdx++) {
 					var anim = pendingAnimations[pIdx];
 					anim.track.style.transition = 'transform ' + ANIM_DURATION_MS + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
-					anim.track.style.transform = 'translateY(' + anim.endOffset + 'px)';
-					anim.slot.style.width = anim.toW + 'px';
+					anim.track.style.transform = 'translateY(' + anim.endPct + '%)';
 				}
 
 				el.__sarahAnimTimer = window.setTimeout(function () {
 					var cIdx;
 					for (cIdx = 0; cIdx < pendingAnimations.length; cIdx++) {
 						var done = pendingAnimations[cIdx];
-						if (!done.track.parentNode) {
+						if (!done.slot.parentNode) {
 							continue;
 						}
-						done.track.className = 'sarah-odometer-track';
-						done.track.style.transition = 'none';
-						done.track.style.transform = 'translateY(0px)';
-						done.track.textContent = '';
 						var settled = document.createElement('span');
-						settled.className = 'sarah-odometer-num';
-						settled.style.height = stepH + 'px';
-						settled.style.lineHeight = stepH + 'px';
+						settled.className = 'sarah-odometer-static';
 						settled.textContent = done.toChar;
-						done.track.appendChild(settled);
+						done.slot.parentNode.replaceChild(settled, done.slot);
 					}
 					el.__sarahAnimTimer = null;
-				}, ANIM_DURATION_MS + 35);
+				}, ANIM_DURATION_MS + 40);
 			};
 
 			if (window.requestAnimationFrame) {
-				window.requestAnimationFrame(triggerAnim);
+				window.requestAnimationFrame(function () {
+					window.requestAnimationFrame(startAnim);
+				});
 			} else {
-				triggerAnim();
+				startAnim();
 			}
 		}
 	}

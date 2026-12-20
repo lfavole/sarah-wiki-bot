@@ -40,22 +40,35 @@ ODOMETER_CSS = f"""{ODOMETER_START}
 }}
 .sarah-odometer-prefix,
 .sarah-odometer-suffix,
-.sarah-odometer-sep {{
+.sarah-odometer-sep,
+.sarah-odometer-static {{
     display: inline;
     white-space: pre;
 }}
 .sarah-odometer-slot {{
     display: inline-block;
     position: relative;
+    vertical-align: baseline;
+    line-height: inherit;
+}}
+.sarah-odometer-sizer {{
+    display: block;
+    visibility: hidden;
+    line-height: inherit;
+    user-select: none;
+}}
+.sarah-odometer-mask {{
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -0.15em;
+    right: -0.15em;
     overflow: hidden;
-    height: 1.2em;
-    line-height: 1.2em;
-    vertical-align: -0.22em;
-    text-align: center;
-    transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    display: block;
 }}
 .sarah-odometer-track {{
     display: block;
+    height: 100%;
     will-change: transform;
 }}
 .sarah-odometer-track.is-animating {{
@@ -64,12 +77,11 @@ ODOMETER_CSS = f"""{ODOMETER_START}
 .sarah-odometer-num {{
     display: block;
     width: 100%;
-    height: 1.2em;
-    line-height: 1.2em;
+    height: 100%;
+    line-height: inherit;
     text-align: center;
 }}
 @media (prefers-reduced-motion: reduce) {{
-    .sarah-odometer-slot,
     .sarah-odometer-track {{
         transition: none !important;
     }}
