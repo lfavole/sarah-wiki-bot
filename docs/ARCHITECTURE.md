@@ -36,7 +36,9 @@ Ce projet regroupe :
   - Chansons : `{{Infobox Chanson}}` / `{{Infobox Song}}` (avec `| intro = oui` pour la phrase d'introduction standardisée, `| cover = ...` pour les pochettes streaming HD 1200x1200+ et `<!-- AUTO_VIEWS_START -->...<!-- AUTO_VIEWS_END -->` pour les vues).
   - Accueil modularisé : transclusion de `{{Modèle:Calendrier des sorties}}` (style GitHub par année avec `mw-collapsible` / `mw-customtoggle-*` sans `<thead>`/`<tbody>` orphelins) et `{{Modèle:Dernières sorties}}`.
   - Catalogue central (`Liste des chansons de Sara'h`) : sections automatisées encadrées par `<!-- AUTO_SECTION_START:stats -->...<!-- AUTO_SECTION_END:stats -->` et `<!-- AUTO_SECTION_START:catalogue -->...<!-- AUTO_SECTION_END:catalogue -->`.
-- **Scripts & Gadgets Fandom** :
+- **Scripts, API & Gadgets** :
+  - **`api_routes.php`** (à inclure via `require_once "$IP/api_routes.php";` dans `LocalSettings.php` sur `sarah-wiki.lfavole.fr`) : expose deux routes API MediaWiki standard (`action=sarahvideoviews&id=...` limitée aux vidéos actives de Sara'h sur YouTube y compris non répertoriées via vérification oEmbed + repli base `externallinks`, et `action=sarahchannelstats` pour les abonnés, vues totales et vidéos de `UCjt5aCibc8pUxIGn4af8-Jw` via `socialcounts.org`) et autorise le CORS pour `sarah.fandom.com`.
+  - **`MediaWiki:Common.js`** (déployé sur Local et Fandom par `userscripts/setup_common_js.py`) : actualise dynamiquement toutes les 15 secondes (première actualisation 15 secondes après le chargement de la page) le compteur de vues dans l'Infobox des chansons actives et les compteurs d'abonnés / vues totales / vidéos sur la page d'accueil (`Accueil` / `Wiki Sara'h`) et `[[Sara'h]]`.
   - `MediaWiki:ImportJS` charge `dev:LinkPreview/code.js`.
   - Design unifié par classes CSS (`accueil-*`, `sarah-catalog-table`, `lrc-tag`), sans styles inline dans le tableau catalogue.
 
@@ -61,6 +63,7 @@ Ce projet regroupe :
 ├── update_accueil_calendar.py    # Générateur du calendrier GitHub & accueil modulaire
 ├── update_infobox_template.py    # Déploiement Modèle:Infobox Chanson & Infobox Song
 ├── update_views_cache.py         # Moteur de rafraîchissement des vues YouTube + cache
+├── api_routes.php                # Routes API MediaWiki standard (vues vidéo & stats chaîne)
 ├── userscripts/                  # Suite principale de maintenance dual-wiki
 │   ├── client.py                 # Client unifié (lock optimiste + merge 3-voies)
 │   ├── maintenance_runner.py     # Orchestrateur CLI (--all, --views, --sync, etc.)
@@ -75,6 +78,7 @@ Ce projet regroupe :
 │   ├── ensure_all_lyrics.py      # Vérification LRC non destructive des paroles
 │   ├── repair_all_lyrics.py      # Restauration & nettoyage des paroles endommagées
 │   ├── setup_common_css.py       # Déploiement CSS fusionné (mise en page + thème)
+│   ├── setup_common_js.py        # Déploiement MediaWiki:Common.js (refresh 15s en direct)
 │   ├── new_infobox_template.txt  # Source canonique de Modèle:Infobox Chanson
 │   └── sync_index.json           # Index local des révisions/SHA1 synchronisées
 ├── scripts/                      # Utilitaires complémentaires

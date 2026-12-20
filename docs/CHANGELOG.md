@@ -2,7 +2,7 @@
 
 L'historique détaillé de chaque intervention est conservé dans `docs/taches/` :
 
-- [2026-12-19 — Création de la page collaboratrice `Zili` (pianiste sur *Tout de moi* / *All of Me*), redirection `ZILI`, crédits et correction date/description sur *Tout de moi (French Version)* et lien dans `Sara'h`](taches/2026-12-19-tache.md)
+- [2026-12-19 — Routes API MediaWiki (`api_routes.php` : `sarahvideoviews` & `sarahchannelstats`), script `MediaWiki:Common.js` d'actualisation dynamique toutes les 15 s (chansons & accueil), et création de la page collaboratrice `Zili` (pianiste sur *Tout de moi* / *All of Me*)](taches/2026-12-19-tache.md)
 - [2026-12-16 — Correctif démarrage serveur dev Node.js (`scripts/requirements.txt`, workflows, `package-lock.json`), audit & suppression des lignes d'intro non chantées (`Sois pas timide`, `Hold on (Justin Bieber)`, `For You`) et filtrage artiste/titre dans `ocr_youtube_lyrics.py`](taches/2026-12-16-tache.md)
 - [2026-12-15 — Ajout de Sois pas timide (gnGJGjnNfd4), support des vidéos non répertoriées et audit complet de la playlist SARA'H MUSIC (+3 fiches créées/séparées, corrections vidéos supprimées, parité 304 œuvres)](taches/2026-12-15-tache.md)
 - [2026-12-12 — Nettoyage CSS du calendrier (restauration dégradé Bordeaux & icônes centrées 11px), priorité événements/icônes, Modèle:Infobox Utilisateur, pages utilisateur, installation pip3 & fiabilisation des workflows GitHub Actions](taches/2026-12-12-tache.md)

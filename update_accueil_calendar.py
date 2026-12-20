@@ -267,7 +267,9 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
     html_lines.append('</div>')
     html_lines.append('<div class="accueil-card-subtitle">')
     html_lines.append(f'<span class="accueil-badge-slate">Total : {total_releases} titres</span>')
-    html_lines.append(f'<span class="accueil-badge-pink">👁️ {total_views_formatted} vues YouTube</span>')
+    html_lines.append(f'<span class="accueil-badge-pink sarah-live-views-badge">👁️ {total_views_formatted} vues YouTube</span>')
+    html_lines.append('<span class="accueil-badge-slate sarah-live-videos-badge">🎬 273 vidéos YouTube</span>')
+    html_lines.append('<span class="accueil-badge-slate sarah-live-subs-badge">👥 3 567 720 abonnés</span>')
     html_lines.append(f'<span class="accueil-badge-green">Record : {most_active_year} ({max_count} sorties)</span>')
     html_lines.append('</div>')
     html_lines.append('</div>')
@@ -768,7 +770,7 @@ def update_accueil():
 </div>
 
 == 🎧 Écouter et suivre Sara'h ==
-* [https://www.youtube.com/@SarahOfficiel YouTube officiel : @SarahOfficiel (+3,5M abonnés)]
+* [https://www.youtube.com/@SarahOfficiel YouTube officiel : @SarahOfficiel] (<span class="sarah-live-subs">3 567 720</span> abonnés • <span class="sarah-live-views">1 278 615 057</span> vues • <span class="sarah-live-videos">273</span> vidéos)
 * [https://open.spotify.com/artist/6vM63G1jS487CgXUf7h48J Spotify officiel]
 * [https://music.apple.com/fr/artist/sarah/1454522812 Apple Music]
 * [https://www.instagram.com/sarahofficiel/ Instagram officiel]

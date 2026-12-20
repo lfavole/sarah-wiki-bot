@@ -99,9 +99,20 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 ### `userscripts/setup_common_css.py`
 - Fusionne systématiquement les règles complètes de mise en page (`.accueil-hero`, `.accueil-grid`, `.accueil-cal-*`, `.infobox-chanson*`, `.infobox-bio*`, `.hatnote`, `.sarah-lyrics`, `.lrc-tag`, `.sarah-catalog-table`, `.sarah-watch-icon-*`, contrastes thème sombre Fandom et empilement mobile `< 768px`) avec la palette Bordeaux/Grenat (`Fandomdesktop.css`) et déploie vers Local (`MediaWiki:Common.css`) et Fandom (`MediaWiki:Common.css` + `MediaWiki:Fandomdesktop.css`) via `safe_update_page`.
 
+### `userscripts/setup_common_js.py`
+- Déploie sur les deux wikis (`MediaWiki:Common.js` via `safe_update_page`) le script ES5 d'actualisation en direct toutes les 15 secondes (première actualisation exactement 15 s après le chargement de la page) :
+  - Pages de chansons actives : interroge `api.php?action=sarahvideoviews&id=...` et met à jour la ligne `Vues YouTube` de l'Infobox (en ignorant les vidéos supprimées / reuploads).
+  - Page d'accueil (`Accueil` / `Wiki Sara'h`) et `[[Sara'h]]` : interroge `api.php?action=sarahchannelstats` et actualise les classes `.sarah-live-views-badge`, `.sarah-live-videos-badge`, `.sarah-live-subs-badge`, `.sarah-live-views`, `.sarah-live-videos` et `.sarah-live-subs`.
+
 ---
 
 ## 3. Scripts racine et `scripts/`
+
+### `api_routes.php`
+- Fichier PHP à inclure dans `LocalSettings.php` sur `sarah-wiki.lfavole.fr` (`require_once "$IP/api_routes.php";`).
+- Enregistre deux modules `$wgAPIModules` MediaWiki standard :
+  - `action=sarahvideoviews&id=<VIDEO_ID>` : vérifie que la vidéo est une vidéo active de Sara'h (chaîne officielle `@SarahOfficiel` ou `Sara'h - Topic`, y compris non répertoriée, via oEmbed YouTube + repli base MediaWiki `externallinks`, en rejetant vidéos supprimées, reuploads tiers et IDs externes), puis retourne les vues en direct depuis `api.socialcounts.org/youtube-video-live-view-count/<id>` (cache 10 s).
+  - `action=sarahchannelstats` : retourne le nombre d'abonnés, le nombre de vues totales et le nombre de vidéos de `UCjt5aCibc8pUxIGn4af8-Jw` depuis `api.socialcounts.org/youtube-live-subscriber-count/UCjt5aCibc8pUxIGn4af8-Jw` (cache 10 s).
 
 ### `update_accueil_calendar.py`
 - Fusionne `canonical_songs_ready.json` avec toutes les fiches datées du wiki live (`Modèle:Infobox Chanson`) en plaçant les dates incertaines à leur date la plus ancienne possible, génère le calendrier GitHub annuel interactif dans `Modèle:Calendrier des sorties` (avec tiroirs multi-sorties par date), les 6 dernières sorties dans `Modèle:Dernières sorties`, et l'assemblage modulaire `<div class="accueil-grid">` dans `Accueil` (`Wiki Sara'h` sur Fandom).
