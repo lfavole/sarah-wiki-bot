@@ -361,7 +361,7 @@ final class SarahApiHelper {
 class ApiSarahVideoViews extends ApiBase {
 	public function execute(): void {
 		$this->getMain()->setCacheMode( 'public' );
-		$this->getMain()->setCacheMaxAge( 10 );
+		$this->getMain()->setCacheMaxAge( 2 );
 
 		$params = $this->extractRequestParams();
 		$videoId = trim( (string)( $params['id'] ?? '' ) );
@@ -443,7 +443,7 @@ class ApiSarahVideoViews extends ApiBase {
 				'source' => 'socialcounts.org',
 				'fetchedAt' => gmdate( 'c' ),
 			];
-			SarahApiHelper::cacheSet( $cacheKey, $payload, 10 );
+			SarahApiHelper::cacheSet( $cacheKey, $payload, 2 );
 		}
 
 		$this->getResult()->addValue( null, $this->getModuleName(), $payload );
@@ -479,7 +479,7 @@ class ApiSarahVideoViews extends ApiBase {
 class ApiSarahChannelStats extends ApiBase {
 	public function execute(): void {
 		$this->getMain()->setCacheMode( 'public' );
-		$this->getMain()->setCacheMaxAge( 10 );
+		$this->getMain()->setCacheMaxAge( 2 );
 
 		$cacheKey = 'sc_channel_' . SarahApiHelper::SARAH_CHANNEL_ID;
 		$payload = SarahApiHelper::cacheGet( $cacheKey );
@@ -540,7 +540,7 @@ class ApiSarahChannelStats extends ApiBase {
 				'source' => 'socialcounts.org',
 				'fetchedAt' => gmdate( 'c' ),
 			];
-			SarahApiHelper::cacheSet( $cacheKey, $payload, 10 );
+			SarahApiHelper::cacheSet( $cacheKey, $payload, 2 );
 		}
 
 		$this->getResult()->addValue( null, $this->getModuleName(), $payload );

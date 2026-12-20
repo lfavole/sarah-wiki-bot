@@ -5,10 +5,12 @@ setup_common_js.py
 Déploie de manière sûre (verrouillage optimiste) le script MediaWiki:Common.js
 sur le Wiki local (sarah-wiki.lfavole.fr) et sur Fandom (sarah.fandom.com/fr) :
 - Charge les vues et statistiques mises à jour dès l'ouverture de la page,
-  puis interroge l'API toutes les 15 secondes.
+  effectue un second appel 3 secondes après pour calculer rapidement la
+  variation par seconde, puis interroge l'API toutes les 15 secondes.
 - Interpole chaque seconde entre deux appels API avec adaptation du rythme à la
   hausse et à la baisse, sans jamais revenir en arrière sauf erreur manifeste
-  (> 15 % de la variation observée).
+  (> 15 % de la variation observée), et continue de défiler selon la variation
+  apprise en cas de perte de connexion internet.
 - Anime les compteurs par chiffres défilants en gérant les largeurs variables
   de chiffres et l'accessibilité (lecteurs d'écran + prefers-reduced-motion).
 """
@@ -20,18 +22,19 @@ from userscripts.client import MediaWikiClient
 
 COMMON_JS_CODE = r"""/* ==========================================================================
    Actualisation dynamique en direct des statistiques YouTube (Sara'h Wiki)
-   - Chargement immédiat dès l'ouverture de la page, appels API toutes les 15 s
-   - Interpolation chaque seconde avec adaptation du rythme à la hausse / baisse
+   - Chargement immédiat, second appel 3 s après pour capter la variation/s,
+     puis appels API toutes les 15 s
+   - Interpolation chaque seconde (continue hors ligne selon la variation apprise)
    - Aucun retour en arrière sauf erreur manifeste (> 15 % de la variation)
    - Animation par chiffres défilants adaptative et accessible
    ========================================================================== */
 (function (mw, $) {
 	'use strict';
 
+	var BOOTSTRAP_DELAY_MS = 3000;
 	var REFRESH_INTERVAL_MS = 15000;
 	var INTERP_TICK_MS = 1000;
 	var ANIM_DURATION_MS = 420;
-	var MAX_EXTRAPOLATION_STALE_MS = 25000;
 	var MANIFEST_ERROR_RATIO = 0.15;
 	var MIN_MANIFEST_ERROR_UNITS = 3;
 	var LOCAL_HOST = 'sarah-wiki.lfavole.fr';
@@ -86,10 +89,24 @@ COMMON_JS_CODE = r"""/* ========================================================
 		};
 	}
 
-	function fetchApiJson(params, onSuccess) {
+	function fetchApiJson(params, onSuccess, onComplete) {
 		var endpoint = getApiEndpoint();
 		var queryParts = [];
 		var key;
+		var finished = false;
+
+		function finish(data) {
+			if (finished) {
+				return;
+			}
+			finished = true;
+			if (data && onSuccess) {
+				onSuccess(data);
+			}
+			if (onComplete) {
+				onComplete(Boolean(data));
+			}
+		}
 
 		params.format = 'json';
 		if (endpoint.crossOrigin) {
@@ -116,11 +133,9 @@ COMMON_JS_CODE = r"""/* ========================================================
 				}
 				return resp.json();
 			}).then(function (data) {
-				if (data) {
-					onSuccess(data);
-				}
+				finish(data);
 			})['catch'](function () {
-				// Échec silencieux si l'API est temporairement indisponible
+				finish(null);
 			});
 			return;
 		}
@@ -128,13 +143,23 @@ COMMON_JS_CODE = r"""/* ========================================================
 		var xhr = new XMLHttpRequest();
 		xhr.open('GET', fullUrl, true);
 		xhr.onreadystatechange = function () {
-			if (xhr.readyState === 4 && xhr.status >= 200 && xhr.status < 300) {
-				try {
-					onSuccess(JSON.parse(xhr.responseText));
-				} catch (e) {
-					// Ignorer les réponses JSON invalides
+			if (xhr.readyState === 4) {
+				if (xhr.status >= 200 && xhr.status < 300) {
+					try {
+						finish(JSON.parse(xhr.responseText));
+						return;
+					} catch (e) {
+						// Ignorer les réponses JSON invalides
+					}
 				}
+				finish(null);
 			}
+		};
+		xhr.onerror = function () {
+			finish(null);
+		};
+		xhr.ontimeout = function () {
+			finish(null);
 		};
 		xhr.send();
 	}
@@ -536,23 +561,31 @@ COMMON_JS_CODE = r"""/* ========================================================
 	}
 
 	function stepTrackerInterpolation(tracker, nowMs) {
-		if (!tracker.allowExtrapolation || tracker.lastApiVal === null || tracker.displayRate <= 0) {
+		if (!tracker.allowExtrapolation || tracker.lastApiVal === null) {
 			tracker.lastTickMs = nowMs;
 			return;
 		}
 
-		if (nowMs - tracker.lastApiTime > MAX_EXTRAPOLATION_STALE_MS) {
+		// Pendant l'intervalle normal (<= 15 s), suivre displayRate (qui intègre
+		// le rattrapage ou une pause ponctuelle). Si la connexion est perdue au-delà
+		// de cet intervalle, continuer indéfiniment selon la variation apprise (baseRate).
+		var elapsedSinceApi = nowMs - tracker.lastApiTime;
+		var activeRate = elapsedSinceApi <= REFRESH_INTERVAL_MS
+			? tracker.displayRate
+			: tracker.baseRate;
+
+		if (!activeRate || activeRate <= 0) {
 			tracker.lastTickMs = nowMs;
 			return;
 		}
 
-		var dt = Math.max(0, Math.min(2.0, (nowMs - tracker.lastTickMs) / 1000));
+		var dt = Math.max(0, Math.min(10.0, (nowMs - tracker.lastTickMs) / 1000));
 		tracker.lastTickMs = nowMs;
 		if (dt <= 0) {
 			return;
 		}
 
-		tracker.floatVal += tracker.displayRate * dt;
+		tracker.floatVal += activeRate * dt;
 		var nextInt = Math.floor(tracker.floatVal);
 
 		if (nextInt > tracker.displayedVal) {
@@ -760,6 +793,14 @@ COMMON_JS_CODE = r"""/* ========================================================
 			return;
 		}
 
+		if (window.__sarahLiveBootstrapTimer) {
+			clearTimeout(window.__sarahLiveBootstrapTimer);
+			window.__sarahLiveBootstrapTimer = null;
+		}
+		if (window.__sarahLiveFallbackTimer) {
+			clearTimeout(window.__sarahLiveFallbackTimer);
+			window.__sarahLiveFallbackTimer = null;
+		}
 		if (window.__sarahLiveStatsTimer) {
 			clearInterval(window.__sarahLiveStatsTimer);
 			window.__sarahLiveStatsTimer = null;
@@ -776,6 +817,25 @@ COMMON_JS_CODE = r"""/* ========================================================
 
 		var inFlightSong = false;
 		var inFlightChannel = false;
+		var bootstrapCompleted = false;
+		var bootstrapScheduled = false;
+
+		function onFirstSampleReceived() {
+			if (bootstrapCompleted || bootstrapScheduled) {
+				return;
+			}
+			bootstrapScheduled = true;
+			window.__sarahLiveBootstrapTimer = window.setTimeout(function () {
+				window.__sarahLiveBootstrapTimer = null;
+				bootstrapCompleted = true;
+				refreshAll(false);
+				if (!window.__sarahLiveStatsTimer) {
+					window.__sarahLiveStatsTimer = window.setInterval(function () {
+						refreshAll(false);
+					}, REFRESH_INTERVAL_MS);
+				}
+			}, BOOTSTRAP_DELAY_MS);
+		}
 
 		function refreshAll(forceImmediate) {
 			if (!forceImmediate && document.visibilityState === 'hidden') {
@@ -788,15 +848,14 @@ COMMON_JS_CODE = r"""/* ========================================================
 					action: 'sarahvideoviews',
 					id: songCtx.videoId
 				}, function (data) {
-					inFlightSong = false;
 					if (data && data.sarahvideoviews && data.sarahvideoviews.viewCount !== undefined) {
 						var songTracker = ensureSongViewsTarget(songCtx, trackers);
 						syncTrackerWithApi(songTracker, data.sarahvideoviews.viewCount, Date.now());
+						onFirstSampleReceived();
 					}
-				});
-				setTimeout(function () {
+				}, function () {
 					inFlightSong = false;
-				}, 10000);
+				});
 			}
 
 			if (needChannel && !inFlightChannel) {
@@ -804,24 +863,29 @@ COMMON_JS_CODE = r"""/* ========================================================
 				fetchApiJson({
 					action: 'sarahchannelstats'
 				}, function (data) {
-					inFlightChannel = false;
 					if (data && data.sarahchannelstats) {
 						var st = data.sarahchannelstats;
 						var nowMs = Date.now();
+						var gotAny = false;
 						if (st.viewCount !== undefined && st.viewCount !== null && trackers.channelViews) {
 							syncTrackerWithApi(trackers.channelViews, st.viewCount, nowMs);
+							gotAny = true;
 						}
 						if (st.videoCount !== undefined && st.videoCount !== null && trackers.channelVideos) {
 							syncTrackerWithApi(trackers.channelVideos, st.videoCount, nowMs);
+							gotAny = true;
 						}
 						if (st.subscriberCount !== undefined && st.subscriberCount !== null && trackers.channelSubs) {
 							syncTrackerWithApi(trackers.channelSubs, st.subscriberCount, nowMs);
+							gotAny = true;
+						}
+						if (gotAny) {
+							onFirstSampleReceived();
 						}
 					}
-				});
-				setTimeout(function () {
+				}, function () {
 					inFlightChannel = false;
-				}, 10000);
+				});
 			}
 		}
 
@@ -838,13 +902,20 @@ COMMON_JS_CODE = r"""/* ========================================================
 			}
 		}
 
-		// Chargement immédiat dès l'ouverture, appels API toutes les 15 s,
-		// et défilement interpolé chaque seconde.
+		// Chargement immédiat dès l'ouverture, puis second appel 3 s après le premier
+		// échantillon pour déterminer rapidement la variation/s, puis toutes les 15 s.
+		// Si le chargement initial échoue (hors ligne), l'intervalle de repli relance
+		// la récupération toutes les 15 s ou dès le retour de connexion.
 		refreshAll(true);
-		window.__sarahLiveStatsTimer = window.setInterval(function () {
-			refreshAll(false);
-		}, REFRESH_INTERVAL_MS);
 		window.__sarahLiveInterpTimer = window.setInterval(stepAll, INTERP_TICK_MS);
+		window.__sarahLiveFallbackTimer = window.setTimeout(function () {
+			window.__sarahLiveFallbackTimer = null;
+			if (!bootstrapScheduled && !bootstrapCompleted && !window.__sarahLiveStatsTimer) {
+				window.__sarahLiveStatsTimer = window.setInterval(function () {
+					refreshAll(false);
+				}, REFRESH_INTERVAL_MS);
+			}
+		}, BOOTSTRAP_DELAY_MS + 2000);
 
 		if (window.__sarahVisibilityHandler && document.removeEventListener) {
 			document.removeEventListener('visibilitychange', window.__sarahVisibilityHandler);
@@ -870,6 +941,16 @@ COMMON_JS_CODE = r"""/* ========================================================
 			};
 			document.addEventListener('visibilitychange', window.__sarahVisibilityHandler);
 		}
+
+		if (window.__sarahOnlineHandler && window.removeEventListener) {
+			window.removeEventListener('online', window.__sarahOnlineHandler);
+		}
+		if (window.addEventListener) {
+			window.__sarahOnlineHandler = function () {
+				refreshAll(false);
+			};
+			window.addEventListener('online', window.__sarahOnlineHandler);
+		}
 	}
 
 	mw.hook('wikipage.content').add(function ($content) {
@@ -891,8 +972,8 @@ def main():
         return target_js
 
     summary = (
-        "Interpolation seconde par seconde entre appels API (adaptation hausse/baisse, "
-        "non-régression sauf erreur manifeste > 15 %) et animation accessible"
+        "Ajout d'un second appel 3 s après le chargement initial pour capter la variation/s "
+        "et poursuite du défilement hors connexion internet"
     )
 
     ok_local = client.local.safe_update_page("MediaWiki:Common.js", _update_js, summary=summary)
