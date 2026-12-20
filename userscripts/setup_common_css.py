@@ -35,17 +35,13 @@ ODOMETER_CSS = f"""{ODOMETER_START}
     font-variant-numeric: tabular-nums;
 }}
 .sarah-odometer-visual {{
-    display: inline-flex;
-    align-items: center;
-    line-height: 1.2em;
-    vertical-align: -0.2em;
-    white-space: pre;
+    display: inline;
+    white-space: nowrap;
 }}
 .sarah-odometer-prefix,
 .sarah-odometer-suffix,
 .sarah-odometer-sep {{
-    display: inline-block;
-    line-height: 1.2em;
+    display: inline;
     white-space: pre;
 }}
 .sarah-odometer-slot {{
@@ -54,7 +50,7 @@ ODOMETER_CSS = f"""{ODOMETER_START}
     overflow: hidden;
     height: 1.2em;
     line-height: 1.2em;
-    vertical-align: bottom;
+    vertical-align: -0.22em;
     text-align: center;
     transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }}

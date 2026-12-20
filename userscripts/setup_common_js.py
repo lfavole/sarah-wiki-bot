@@ -146,19 +146,24 @@ COMMON_JS_CODE = r"""/* ========================================================
 			return hostEl.__sarahMetrics;
 		}
 
-		var probe = document.createElement('span');
-		probe.setAttribute('aria-hidden', 'true');
-		probe.style.position = 'absolute';
-		probe.style.visibility = 'hidden';
-		probe.style.pointerEvents = 'none';
-		probe.style.whiteSpace = 'pre';
-		probe.style.lineHeight = '1.2em';
-		probe.style.fontVariantNumeric = 'tabular-nums';
-		probe.style.padding = '0';
-		probe.style.margin = '0';
-		probe.style.border = '0';
+		var probeWrap = document.createElement('span');
+		probeWrap.setAttribute('aria-hidden', 'true');
+		probeWrap.style.position = 'absolute';
+		probeWrap.style.visibility = 'hidden';
+		probeWrap.style.pointerEvents = 'none';
+		probeWrap.style.whiteSpace = 'nowrap';
+		probeWrap.style.fontVariantNumeric = 'tabular-nums';
+		probeWrap.style.padding = '0';
+		probeWrap.style.margin = '0';
+		probeWrap.style.border = '0';
 
-		hostEl.appendChild(probe);
+		var probe = document.createElement('span');
+		probe.style.display = 'inline-block';
+		probe.style.lineHeight = '1.2em';
+		probe.style.whiteSpace = 'pre';
+		probeWrap.appendChild(probe);
+
+		hostEl.appendChild(probeWrap);
 
 		var widths = {};
 		var maxHeight = 16;
@@ -174,12 +179,44 @@ COMMON_JS_CODE = r"""/* ========================================================
 			}
 		}
 
-		hostEl.removeChild(probe);
+		// Mesurer l'alignement vertical exact par rapport à la ligne de base inline
+		probeWrap.removeChild(probe);
+		var refInline = document.createElement('span');
+		refInline.style.display = 'inline';
+		refInline.textContent = '8';
+
+		var testSlot = document.createElement('span');
+		testSlot.style.display = 'inline-block';
+		testSlot.style.overflow = 'hidden';
+		testSlot.style.height = maxHeight + 'px';
+		testSlot.style.lineHeight = maxHeight + 'px';
+		testSlot.style.verticalAlign = '0px';
+
+		var testInner = document.createElement('span');
+		testInner.style.display = 'block';
+		testInner.style.height = maxHeight + 'px';
+		testInner.style.lineHeight = maxHeight + 'px';
+		testInner.textContent = '8';
+		testSlot.appendChild(testInner);
+
+		probeWrap.appendChild(refInline);
+		probeWrap.appendChild(testSlot);
+
+		var refRect = refInline.getBoundingClientRect();
+		var boxRect = testInner.getBoundingClientRect();
+		var refCenter = refRect.top + (refRect.height / 2);
+		var boxCenter = boxRect.top + (boxRect.height / 2);
+		var vAlign = (refRect.height && boxRect.height)
+			? (Math.round((boxCenter - refCenter) * 10) / 10)
+			: -3;
+
+		hostEl.removeChild(probeWrap);
 
 		var metrics = {
 			fontSig: fontSig,
 			widths: widths,
-			height: maxHeight
+			height: maxHeight,
+			vAlign: vAlign
 		};
 		hostEl.__sarahMetrics = metrics;
 		return metrics;
@@ -348,6 +385,7 @@ COMMON_JS_CODE = r"""/* ========================================================
 			slot.className = 'sarah-odometer-slot';
 			slot.style.height = stepH + 'px';
 			slot.style.lineHeight = stepH + 'px';
+			slot.style.verticalAlign = metrics.vAlign + 'px';
 
 			var fromW = metrics.widths[item.fromChar] || metrics.widths[item.toChar];
 			var toW = metrics.widths[item.toChar] || fromW;
