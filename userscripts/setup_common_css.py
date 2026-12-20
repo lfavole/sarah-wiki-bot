@@ -52,7 +52,7 @@ ODOMETER_CSS = f"""{ODOMETER_START}
     line-height: 1.2em;
     vertical-align: -0.22em;
     text-align: center;
-    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }}
 .sarah-odometer-track {{
     display: block;

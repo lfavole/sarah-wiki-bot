@@ -4,8 +4,11 @@
 setup_common_js.py
 Déploie de manière sûre (verrouillage optimiste) le script MediaWiki:Common.js
 sur le Wiki local (sarah-wiki.lfavole.fr) et sur Fandom (sarah.fandom.com/fr) :
-- Charge les vues et statistiques mises à jour dès le chargement de la page,
-  puis rafraîchit toutes les 15 secondes.
+- Charge les vues et statistiques mises à jour dès l'ouverture de la page,
+  puis interroge l'API toutes les 15 secondes.
+- Interpole chaque seconde entre deux appels API avec adaptation du rythme à la
+  hausse et à la baisse, sans jamais revenir en arrière sauf erreur manifeste
+  (> 15 % de la variation observée).
 - Anime les compteurs par chiffres défilants en gérant les largeurs variables
   de chiffres et l'accessibilité (lecteurs d'écran + prefers-reduced-motion).
 """
@@ -17,16 +20,20 @@ from userscripts.client import MediaWikiClient
 
 COMMON_JS_CODE = r"""/* ==========================================================================
    Actualisation dynamique en direct des statistiques YouTube (Sara'h Wiki)
-   - Chargement immédiat dès l'ouverture de la page, puis toutes les 15 s
-   - Pages de chansons : vues YouTube de la vidéo (action=sarahvideoviews)
-   - Page d'accueil    : vues totales, vidéos et abonnés (action=sarahchannelstats)
+   - Chargement immédiat dès l'ouverture de la page, appels API toutes les 15 s
+   - Interpolation chaque seconde avec adaptation du rythme à la hausse / baisse
+   - Aucun retour en arrière sauf erreur manifeste (> 15 % de la variation)
    - Animation par chiffres défilants adaptative et accessible
    ========================================================================== */
 (function (mw, $) {
 	'use strict';
 
 	var REFRESH_INTERVAL_MS = 15000;
-	var ANIM_DURATION_MS = 520;
+	var INTERP_TICK_MS = 1000;
+	var ANIM_DURATION_MS = 420;
+	var MAX_EXTRAPOLATION_STALE_MS = 25000;
+	var MANIFEST_ERROR_RATIO = 0.15;
+	var MIN_MANIFEST_ERROR_UNITS = 3;
 	var LOCAL_HOST = 'sarah-wiki.lfavole.fr';
 	var REMOTE_API_URL = 'https://' + LOCAL_HOST + '/api.php';
 
@@ -133,10 +140,8 @@ COMMON_JS_CODE = r"""/* ========================================================
 	}
 
 	/**
-	 * Mesure la largeur naturelle de chaque chiffre ('0'..'9') ainsi que la
-	 * hauteur de ligne réelle dans la police effective de l'élément cible,
-	 * afin d'éviter toute troncature ou décalage horizontal avec les polices
-	 * à chiffres proportionnels.
+	 * Mesure la largeur naturelle de chaque chiffre ('0'..'9'), la hauteur de
+	 * ligne réelle et le décalage vertical exact dans la police effective.
 	 */
 	function measureDigitMetrics(hostEl) {
 		var style = window.getComputedStyle ? window.getComputedStyle(hostEl) : null;
@@ -179,7 +184,6 @@ COMMON_JS_CODE = r"""/* ========================================================
 			}
 		}
 
-		// Mesurer l'alignement vertical exact par rapport à la ligne de base inline
 		probeWrap.removeChild(probe);
 		var refInline = document.createElement('span');
 		refInline.style.display = 'inline';
@@ -244,7 +248,6 @@ COMMON_JS_CODE = r"""/* ========================================================
 			return seq;
 		}
 
-		// En ordre décroissant : on empile [toD .. fromD] pour glisser vers le bas
 		cur = toD;
 		seq.push(String(cur));
 		while (cur !== fromD && guard < 12) {
@@ -325,8 +328,6 @@ COMMON_JS_CODE = r"""/* ========================================================
 				clearTimeout(el.__sarahAnimTimer);
 				el.__sarahAnimTimer = null;
 			}
-			// Si l'odomètre existe déjà (mise à jour précédente), conserver sa structure
-			// sans scintillement ; sinon texte brut propre.
 			var existingSr = el.querySelector('.sarah-sr-only');
 			if (existingSr && prevNum === newNum) {
 				existingSr.textContent = fullText;
@@ -348,8 +349,6 @@ COMMON_JS_CODE = r"""/* ========================================================
 		var stepH = metrics.height;
 		var items = alignDigitArray(formattedOld, formattedNew);
 
-		// Construire une couche sr-only intacte pour les lecteurs d'écran
-		// et une couche purement visuelle aria-hidden="true".
 		var rootSpan = document.createElement('span');
 		rootSpan.className = 'sarah-odometer';
 
@@ -450,7 +449,6 @@ COMMON_JS_CODE = r"""/* ========================================================
 		el.appendChild(rootSpan);
 
 		if (pendingAnimations.length > 0) {
-			// Valider la géométrie de départ avant de déclencher la transition
 			void rootSpan.offsetHeight;
 
 			var triggerAnim = function () {
@@ -481,7 +479,7 @@ COMMON_JS_CODE = r"""/* ========================================================
 						done.track.appendChild(settled);
 					}
 					el.__sarahAnimTimer = null;
-				}, ANIM_DURATION_MS + 40);
+				}, ANIM_DURATION_MS + 35);
 			};
 
 			if (window.requestAnimationFrame) {
@@ -489,6 +487,174 @@ COMMON_JS_CODE = r"""/* ========================================================
 			} else {
 				triggerAnim();
 			}
+		}
+	}
+
+	/**
+	 * Crée ou met à jour un suivi d'interpolation pour un groupe d'éléments DOM
+	 * partageant la même métrique (vues chanson, vues chaîne, vidéos, abonnés).
+	 */
+	function ensureTracker(trackers, key, allowExtrapolation) {
+		if (!trackers[key]) {
+			trackers[key] = {
+				targets: [],
+				lastApiVal: null,
+				lastApiTime: 0,
+				lastTickMs: 0,
+				lastPositiveDelta: 0,
+				baseRate: 0,
+				displayRate: 0,
+				floatVal: null,
+				displayedVal: null,
+				allowExtrapolation: allowExtrapolation
+			};
+		}
+		return trackers[key];
+	}
+
+	function registerTarget(tracker, $el, prefix, suffix, titleAttr) {
+		var i;
+		for (i = 0; i < tracker.targets.length; i++) {
+			if (tracker.targets[i].el === $el[0]) {
+				return;
+			}
+		}
+		var initialParsed = parseDigitsFromText($el.text());
+		if (tracker.displayedVal === null && initialParsed !== null) {
+			tracker.displayedVal = initialParsed;
+			tracker.floatVal = initialParsed;
+		}
+		tracker.targets.push({
+			el: $el[0],
+			$el: $el,
+			prefix: prefix,
+			suffix: suffix,
+			titleAttr: titleAttr || null
+		});
+	}
+
+	function renderTrackerValue(tracker, valInt) {
+		var i;
+		tracker.displayedVal = valInt;
+		for (i = 0; i < tracker.targets.length; i++) {
+			var t = tracker.targets[i];
+			updateAnimatedCounter(t.$el, t.prefix, valInt, t.suffix);
+			if (t.titleAttr) {
+				t.$el.attr('title', t.titleAttr);
+			}
+		}
+	}
+
+	function syncTrackerWithApi(tracker, apiVal, nowMs) {
+		var numVal = Math.round(Number(apiVal));
+		if (!isFinite(numVal) || numVal < 0) {
+			return;
+		}
+
+		// Premier appel API au chargement : synchronisation immédiate sur la vraie valeur
+		if (tracker.lastApiVal === null) {
+			tracker.lastApiVal = numVal;
+			tracker.lastApiTime = nowMs;
+			tracker.lastTickMs = nowMs;
+			tracker.floatVal = numVal;
+			tracker.baseRate = 0;
+			tracker.displayRate = 0;
+			renderTrackerValue(tracker, numVal);
+			return;
+		}
+
+		var dtSec = Math.max(1, (nowMs - tracker.lastApiTime) / 1000);
+		var intervalSec = REFRESH_INTERVAL_MS / 1000;
+		var apiDelta = numVal - tracker.lastApiVal;
+		var observedRate = apiDelta > 0 ? (apiDelta / dtSec) : 0;
+
+		if (apiDelta > 0) {
+			tracker.lastPositiveDelta = apiDelta;
+		}
+
+		if (!tracker.allowExtrapolation) {
+			tracker.lastApiVal = numVal;
+			tracker.lastApiTime = nowMs;
+			tracker.lastTickMs = nowMs;
+			tracker.floatVal = numVal;
+			tracker.baseRate = 0;
+			tracker.displayRate = 0;
+			if (numVal !== tracker.displayedVal) {
+				renderTrackerValue(tracker, numVal);
+			}
+			return;
+		}
+
+		// Lissage EMA sur la vitesse réelle observée entre appels API (baseRate)
+		var nextBaseRate = tracker.baseRate > 0
+			? (0.3 * tracker.baseRate + 0.7 * observedRate)
+			: observedRate;
+		if (apiDelta === 0 && tracker.displayedVal >= numVal) {
+			nextBaseRate = 0;
+		}
+		tracker.baseRate = Math.max(0, nextBaseRate);
+
+		var variationRef = apiDelta > 0 ? apiDelta : (tracker.lastPositiveDelta || 0);
+		var manifestThreshold = Math.max(MIN_MANIFEST_ERROR_UNITS, variationRef * MANIFEST_ERROR_RATIO);
+
+		var curDisplayed = tracker.displayedVal !== null ? tracker.displayedVal : numVal;
+
+		if (numVal < curDisplayed) {
+			var overshoot = curDisplayed - numVal;
+			if (overshoot > manifestThreshold) {
+				// Erreur manifeste (> 15 % de la variation) : retour à la valeur API réelle
+				tracker.floatVal = numVal;
+				tracker.displayRate = tracker.baseRate;
+				renderTrackerValue(tracker, numVal);
+			} else {
+				// Dépassement mineur : ne pas reculer, ralentir ou mettre en pause
+				tracker.floatVal = curDisplayed;
+				if (tracker.baseRate > 0) {
+					var futureTarget = numVal + (tracker.baseRate * intervalSec);
+					var headroom = Math.max(0, futureTarget - curDisplayed);
+					tracker.displayRate = headroom / intervalSec;
+				} else {
+					tracker.displayRate = 0;
+				}
+			}
+		} else {
+			// Valeur API >= valeur affichée : rattraper l'écart en douceur et adapter à la hausse
+			var curFloat = (tracker.floatVal !== null && tracker.floatVal >= curDisplayed)
+				? tracker.floatVal
+				: curDisplayed;
+			var deficit = Math.max(0, numVal - curFloat);
+			var catchupRate = deficit / intervalSec;
+			tracker.floatVal = curFloat;
+			tracker.displayRate = tracker.baseRate + catchupRate;
+		}
+
+		tracker.lastApiVal = numVal;
+		tracker.lastApiTime = nowMs;
+		tracker.lastTickMs = nowMs;
+	}
+
+	function stepTrackerInterpolation(tracker, nowMs) {
+		if (!tracker.allowExtrapolation || tracker.lastApiVal === null || tracker.displayRate <= 0) {
+			tracker.lastTickMs = nowMs;
+			return;
+		}
+
+		if (nowMs - tracker.lastApiTime > MAX_EXTRAPOLATION_STALE_MS) {
+			tracker.lastTickMs = nowMs;
+			return;
+		}
+
+		var dt = Math.max(0, Math.min(2.0, (nowMs - tracker.lastTickMs) / 1000));
+		tracker.lastTickMs = nowMs;
+		if (dt <= 0) {
+			return;
+		}
+
+		tracker.floatVal += tracker.displayRate * dt;
+		var nextInt = Math.floor(tracker.floatVal);
+
+		if (nextInt > tracker.displayedVal) {
+			renderTrackerValue(tracker, nextInt);
 		}
 	}
 
@@ -595,12 +761,7 @@ COMMON_JS_CODE = r"""/* ========================================================
 		};
 	}
 
-	function applySongViews(songCtx, viewCount) {
-		var n = Math.round(Number(viewCount));
-		if (!isFinite(n) || n < 0) {
-			return;
-		}
-
+	function ensureSongViewsTarget(songCtx, trackers) {
 		if (!songCtx.$viewsCell || !songCtx.$viewsCell.length) {
 			var $tr = $('<tr class="infobox-chanson-row"></tr>');
 			var $th = $('<th class="infobox-chanson-label"></th>').text('Vues YouTube');
@@ -623,47 +784,51 @@ COMMON_JS_CODE = r"""/* ========================================================
 			songCtx.$viewsCell.data('sarahHasEye', hasEye);
 		}
 
-		updateAnimatedCounter(songCtx.$viewsCell, hasEye ? '👁️ ' : '', n, ' vues');
-		songCtx.$viewsCell.attr('title', 'Vues YouTube actualisées en direct (toutes les 15 s)');
+		var tracker = ensureTracker(trackers, 'songViews', true);
+		registerTarget(
+			tracker,
+			songCtx.$viewsCell,
+			hasEye ? '👁️ ' : '',
+			' vues',
+			'Vues YouTube actualisées en direct (interpolation par seconde, appel API toutes les 15 s)'
+		);
+		return tracker;
 	}
 
-	function applyChannelStats($content, stats, isMainPage) {
-		if (stats.viewCount !== undefined && stats.viewCount !== null) {
-			var $viewsBadges = $content.find('.sarah-live-views-badge');
-			if ($viewsBadges.length) {
-				$viewsBadges.each(function () {
-					updateAnimatedCounter($(this), '👁️ ', stats.viewCount, ' vues YouTube');
-				});
-			} else if (isMainPage) {
-				$content.find('#calendrier-top .accueil-badge-pink').each(function () {
-					var txt = $(this).text();
-					if (txt.indexOf('vues YouTube') !== -1) {
-						updateAnimatedCounter($(this), '👁️ ', stats.viewCount, ' vues YouTube');
-					}
-				});
-			}
-			$content.find('.sarah-live-views').each(function () {
-				updateAnimatedCounter($(this), '', stats.viewCount, '');
+	function collectChannelTrackers($content, trackers, isMainPage) {
+		var viewsTracker = ensureTracker(trackers, 'channelViews', true);
+		var $viewsBadges = $content.find('.sarah-live-views-badge');
+		if ($viewsBadges.length) {
+			$viewsBadges.each(function () {
+				registerTarget(viewsTracker, $(this), '👁️ ', ' vues YouTube');
+			});
+		} else if (isMainPage) {
+			$content.find('#calendrier-top .accueil-badge-pink').each(function () {
+				var txt = $(this).text();
+				if (txt.indexOf('vues YouTube') !== -1) {
+					registerTarget(viewsTracker, $(this), '👁️ ', ' vues YouTube');
+				}
 			});
 		}
+		$content.find('.sarah-live-views').each(function () {
+			registerTarget(viewsTracker, $(this), '', '');
+		});
 
-		if (stats.videoCount !== undefined && stats.videoCount !== null) {
-			$content.find('.sarah-live-videos-badge').each(function () {
-				updateAnimatedCounter($(this), '🎬 ', stats.videoCount, ' vidéos YouTube');
-			});
-			$content.find('.sarah-live-videos').each(function () {
-				updateAnimatedCounter($(this), '', stats.videoCount, '');
-			});
-		}
+		var videosTracker = ensureTracker(trackers, 'channelVideos', false);
+		$content.find('.sarah-live-videos-badge').each(function () {
+			registerTarget(videosTracker, $(this), '🎬 ', ' vidéos YouTube');
+		});
+		$content.find('.sarah-live-videos').each(function () {
+			registerTarget(videosTracker, $(this), '', '');
+		});
 
-		if (stats.subscriberCount !== undefined && stats.subscriberCount !== null) {
-			$content.find('.sarah-live-subs-badge').each(function () {
-				updateAnimatedCounter($(this), '👥 ', stats.subscriberCount, ' abonnés');
-			});
-			$content.find('.sarah-live-subs').each(function () {
-				updateAnimatedCounter($(this), '', stats.subscriberCount, '');
-			});
-		}
+		var subsTracker = ensureTracker(trackers, 'channelSubs', true);
+		$content.find('.sarah-live-subs-badge').each(function () {
+			registerTarget(subsTracker, $(this), '👥 ', ' abonnés');
+		});
+		$content.find('.sarah-live-subs').each(function () {
+			registerTarget(subsTracker, $(this), '', '');
+		});
 	}
 
 	function hasChannelWidgets($content, isMainPage) {
@@ -697,6 +862,15 @@ COMMON_JS_CODE = r"""/* ========================================================
 			clearInterval(window.__sarahLiveStatsTimer);
 			window.__sarahLiveStatsTimer = null;
 		}
+		if (window.__sarahLiveInterpTimer) {
+			clearInterval(window.__sarahLiveInterpTimer);
+			window.__sarahLiveInterpTimer = null;
+		}
+
+		var trackers = {};
+		if (needChannel) {
+			collectChannelTrackers($content, trackers, isMainPage);
+		}
 
 		var inFlightSong = false;
 		var inFlightChannel = false;
@@ -714,7 +888,8 @@ COMMON_JS_CODE = r"""/* ========================================================
 				}, function (data) {
 					inFlightSong = false;
 					if (data && data.sarahvideoviews && data.sarahvideoviews.viewCount !== undefined) {
-						applySongViews(songCtx, data.sarahvideoviews.viewCount);
+						var songTracker = ensureSongViewsTarget(songCtx, trackers);
+						syncTrackerWithApi(songTracker, data.sarahvideoviews.viewCount, Date.now());
 					}
 				});
 				setTimeout(function () {
@@ -729,7 +904,17 @@ COMMON_JS_CODE = r"""/* ========================================================
 				}, function (data) {
 					inFlightChannel = false;
 					if (data && data.sarahchannelstats) {
-						applyChannelStats($content, data.sarahchannelstats, isMainPage);
+						var st = data.sarahchannelstats;
+						var nowMs = Date.now();
+						if (st.viewCount !== undefined && st.viewCount !== null && trackers.channelViews) {
+							syncTrackerWithApi(trackers.channelViews, st.viewCount, nowMs);
+						}
+						if (st.videoCount !== undefined && st.videoCount !== null && trackers.channelVideos) {
+							syncTrackerWithApi(trackers.channelVideos, st.videoCount, nowMs);
+						}
+						if (st.subscriberCount !== undefined && st.subscriberCount !== null && trackers.channelSubs) {
+							syncTrackerWithApi(trackers.channelSubs, st.subscriberCount, nowMs);
+						}
 					}
 				});
 				setTimeout(function () {
@@ -738,11 +923,51 @@ COMMON_JS_CODE = r"""/* ========================================================
 			}
 		}
 
-		// Chargement immédiat dès l'ouverture de la page, puis toutes les 15 secondes
+		function stepAll() {
+			if (document.visibilityState === 'hidden') {
+				return;
+			}
+			var nowMs = Date.now();
+			var key;
+			for (key in trackers) {
+				if (Object.prototype.hasOwnProperty.call(trackers, key)) {
+					stepTrackerInterpolation(trackers[key], nowMs);
+				}
+			}
+		}
+
+		// Chargement immédiat dès l'ouverture, appels API toutes les 15 s,
+		// et défilement interpolé chaque seconde.
 		refreshAll(true);
 		window.__sarahLiveStatsTimer = window.setInterval(function () {
 			refreshAll(false);
 		}, REFRESH_INTERVAL_MS);
+		window.__sarahLiveInterpTimer = window.setInterval(stepAll, INTERP_TICK_MS);
+
+		if (window.__sarahVisibilityHandler && document.removeEventListener) {
+			document.removeEventListener('visibilitychange', window.__sarahVisibilityHandler);
+		}
+		if (document.addEventListener) {
+			window.__sarahVisibilityHandler = function () {
+				if (document.visibilityState !== 'hidden') {
+					var nowMs = Date.now();
+					var needRefresh = false;
+					var k;
+					for (k in trackers) {
+						if (Object.prototype.hasOwnProperty.call(trackers, k)) {
+							if (!trackers[k].lastApiTime || (nowMs - trackers[k].lastApiTime >= REFRESH_INTERVAL_MS)) {
+								needRefresh = true;
+							}
+							trackers[k].lastTickMs = nowMs;
+						}
+					}
+					if (needRefresh) {
+						refreshAll(false);
+					}
+				}
+			};
+			document.addEventListener('visibilitychange', window.__sarahVisibilityHandler);
+		}
 	}
 
 	mw.hook('wikipage.content').add(function ($content) {
@@ -764,8 +989,8 @@ def main():
         return target_js
 
     summary = (
-        "Chargement immédiat au chargement + animation accessible de chiffres défilants "
-        "(largeur variable + lecteurs d'écran)"
+        "Interpolation seconde par seconde entre appels API (adaptation hausse/baisse, "
+        "non-régression sauf erreur manifeste > 15 %) et animation accessible"
     )
 
     ok_local = client.local.safe_update_page("MediaWiki:Common.js", _update_js, summary=summary)
