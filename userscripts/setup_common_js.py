@@ -3,9 +3,11 @@
 """
 setup_common_js.py
 Déploie de manière sûre (verrouillage optimiste) le script MediaWiki:Common.js
-sur le Wiki local (sarah-wiki.lfavole.fr) et sur Fandom (sarah.fandom.com/fr)
-pour actualiser dynamiquement les vues YouTube (chansons + accueil), les vidéos
-et les abonnés toutes les 15 secondes (première actualisation à +15 s).
+sur le Wiki local (sarah-wiki.lfavole.fr) et sur Fandom (sarah.fandom.com/fr) :
+- Charge les vues et statistiques mises à jour dès le chargement de la page,
+  puis rafraîchit toutes les 15 secondes.
+- Anime les compteurs par chiffres défilants en gérant les largeurs variables
+  de chiffres et l'accessibilité (lecteurs d'écran + prefers-reduced-motion).
 """
 import os
 import sys
@@ -15,16 +17,25 @@ from userscripts.client import MediaWikiClient
 
 COMMON_JS_CODE = r"""/* ==========================================================================
    Actualisation dynamique en direct des statistiques YouTube (Sara'h Wiki)
+   - Chargement immédiat dès l'ouverture de la page, puis toutes les 15 s
    - Pages de chansons : vues YouTube de la vidéo (action=sarahvideoviews)
    - Page d'accueil    : vues totales, vidéos et abonnés (action=sarahchannelstats)
-   - Fréquence         : toutes les 15 s (première actualisation à +15 s)
+   - Animation par chiffres défilants adaptative et accessible
    ========================================================================== */
 (function (mw, $) {
 	'use strict';
 
 	var REFRESH_INTERVAL_MS = 15000;
+	var ANIM_DURATION_MS = 520;
 	var LOCAL_HOST = 'sarah-wiki.lfavole.fr';
 	var REMOTE_API_URL = 'https://' + LOCAL_HOST + '/api.php';
+
+	function prefersReducedMotion() {
+		return Boolean(
+			window.matchMedia &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		);
+	}
 
 	function formatNumberFr(num) {
 		var n = Math.round(Number(num));
@@ -32,6 +43,18 @@ COMMON_JS_CODE = r"""/* ========================================================
 			return null;
 		}
 		return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+	}
+
+	function parseDigitsFromText(text) {
+		if (!text) {
+			return null;
+		}
+		var cleaned = String(text).replace(/[^\d]/g, '');
+		if (!cleaned) {
+			return null;
+		}
+		var val = parseInt(cleaned, 10);
+		return isFinite(val) ? val : null;
 	}
 
 	function extractVideoIdFromUrl(href) {
@@ -107,6 +130,328 @@ COMMON_JS_CODE = r"""/* ========================================================
 			}
 		};
 		xhr.send();
+	}
+
+	/**
+	 * Mesure la largeur naturelle de chaque chiffre ('0'..'9') ainsi que la
+	 * hauteur de ligne réelle dans la police effective de l'élément cible,
+	 * afin d'éviter toute troncature ou décalage horizontal avec les polices
+	 * à chiffres proportionnels.
+	 */
+	function measureDigitMetrics(hostEl) {
+		var style = window.getComputedStyle ? window.getComputedStyle(hostEl) : null;
+		var fontSig = style ? (style.fontFamily + '|' + style.fontSize + '|' + style.fontWeight) : 'default';
+
+		if (hostEl.__sarahMetrics && hostEl.__sarahMetrics.fontSig === fontSig) {
+			return hostEl.__sarahMetrics;
+		}
+
+		var probe = document.createElement('span');
+		probe.setAttribute('aria-hidden', 'true');
+		probe.style.position = 'absolute';
+		probe.style.visibility = 'hidden';
+		probe.style.pointerEvents = 'none';
+		probe.style.whiteSpace = 'pre';
+		probe.style.lineHeight = '1.2em';
+		probe.style.fontVariantNumeric = 'tabular-nums';
+		probe.style.padding = '0';
+		probe.style.margin = '0';
+		probe.style.border = '0';
+
+		hostEl.appendChild(probe);
+
+		var widths = {};
+		var maxHeight = 16;
+		var d;
+		for (d = 0; d <= 9; d++) {
+			probe.textContent = String(d);
+			var rect = probe.getBoundingClientRect();
+			var w = rect.width ? (Math.ceil(rect.width * 10) / 10 + 0.3) : 10;
+			var h = rect.height ? Math.ceil(rect.height * 10) / 10 : 18;
+			widths[String(d)] = w;
+			if (h > maxHeight) {
+				maxHeight = h;
+			}
+		}
+
+		hostEl.removeChild(probe);
+
+		var metrics = {
+			fontSig: fontSig,
+			widths: widths,
+			height: maxHeight
+		};
+		hostEl.__sarahMetrics = metrics;
+		return metrics;
+	}
+
+	function buildDigitSequence(fromChar, toChar, goingUp) {
+		var fromD = parseInt(fromChar, 10);
+		var toD = parseInt(toChar, 10);
+		var seq = [];
+		var cur;
+		var guard = 0;
+
+		if (!isFinite(fromD) || !isFinite(toD) || fromD === toD) {
+			return [toChar];
+		}
+
+		if (goingUp) {
+			cur = fromD;
+			seq.push(String(cur));
+			while (cur !== toD && guard < 12) {
+				cur = (cur + 1) % 10;
+				seq.push(String(cur));
+				guard++;
+			}
+			return seq;
+		}
+
+		// En ordre décroissant : on empile [toD .. fromD] pour glisser vers le bas
+		cur = toD;
+		seq.push(String(cur));
+		while (cur !== fromD && guard < 12) {
+			cur = (cur + 1) % 10;
+			seq.push(String(cur));
+			guard++;
+		}
+		return seq;
+	}
+
+	function alignDigitArray(oldStr, newStr) {
+		var oldDigits = [];
+		var newChars = [];
+		var i;
+
+		for (i = 0; i < oldStr.length; i++) {
+			if (/\d/.test(oldStr.charAt(i))) {
+				oldDigits.push(oldStr.charAt(i));
+			}
+		}
+
+		var newDigitCount = 0;
+		for (i = 0; i < newStr.length; i++) {
+			if (/\d/.test(newStr.charAt(i))) {
+				newDigitCount++;
+			}
+		}
+
+		var dIdx = 0;
+		for (i = 0; i < newStr.length; i++) {
+			var ch = newStr.charAt(i);
+			if (/\d/.test(ch)) {
+				var fromRight = newDigitCount - 1 - dIdx;
+				var oldPos = oldDigits.length - 1 - fromRight;
+				newChars.push({
+					type: 'digit',
+					fromChar: oldPos >= 0 ? oldDigits[oldPos] : '0',
+					toChar: ch
+				});
+				dIdx++;
+			} else {
+				newChars.push({
+					type: 'sep',
+					text: ch
+				});
+			}
+		}
+		return newChars;
+	}
+
+	/**
+	 * Met à jour un compteur avec animation verticale par chiffre et couche
+	 * accessible intacte (.sarah-sr-only + aria-hidden="true" sur l'odomètre).
+	 */
+	function updateAnimatedCounter($el, prefix, newNum, suffix) {
+		if (!$el || !$el.length) {
+			return;
+		}
+
+		var formattedNew = formatNumberFr(newNum);
+		if (!formattedNew) {
+			return;
+		}
+
+		var el = $el[0];
+		var fullText = (prefix || '') + formattedNew + (suffix || '');
+		var prevNum = $el.data('sarahCurrentNum');
+
+		if (prevNum === undefined || prevNum === null) {
+			var parsedInitial = parseDigitsFromText($el.text());
+			prevNum = (parsedInitial !== null) ? parsedInitial : newNum;
+		}
+
+		$el.data('sarahCurrentNum', newNum);
+
+		if (prefersReducedMotion() || prevNum === newNum) {
+			if (el.__sarahAnimTimer) {
+				clearTimeout(el.__sarahAnimTimer);
+				el.__sarahAnimTimer = null;
+			}
+			// Si l'odomètre existe déjà (mise à jour précédente), conserver sa structure
+			// sans scintillement ; sinon texte brut propre.
+			var existingSr = el.querySelector('.sarah-sr-only');
+			if (existingSr && prevNum === newNum) {
+				existingSr.textContent = fullText;
+				return;
+			}
+			$el.text(fullText);
+			return;
+		}
+
+		var formattedOld = formatNumberFr(prevNum) || formattedNew;
+		var goingUp = newNum >= prevNum;
+
+		if (el.__sarahAnimTimer) {
+			clearTimeout(el.__sarahAnimTimer);
+			el.__sarahAnimTimer = null;
+		}
+
+		var metrics = measureDigitMetrics(el);
+		var stepH = metrics.height;
+		var items = alignDigitArray(formattedOld, formattedNew);
+
+		// Construire une couche sr-only intacte pour les lecteurs d'écran
+		// et une couche purement visuelle aria-hidden="true".
+		var rootSpan = document.createElement('span');
+		rootSpan.className = 'sarah-odometer';
+
+		var srSpan = document.createElement('span');
+		srSpan.className = 'sarah-sr-only';
+		srSpan.textContent = fullText;
+		rootSpan.appendChild(srSpan);
+
+		var visualSpan = document.createElement('span');
+		visualSpan.className = 'sarah-odometer-visual';
+		visualSpan.setAttribute('aria-hidden', 'true');
+
+		if (prefix) {
+			var preSpan = document.createElement('span');
+			preSpan.className = 'sarah-odometer-prefix';
+			preSpan.textContent = prefix;
+			visualSpan.appendChild(preSpan);
+		}
+
+		var pendingAnimations = [];
+		var k;
+		for (k = 0; k < items.length; k++) {
+			var item = items[k];
+			if (item.type === 'sep') {
+				var sepSpan = document.createElement('span');
+				sepSpan.className = 'sarah-odometer-sep';
+				sepSpan.textContent = item.text;
+				visualSpan.appendChild(sepSpan);
+				continue;
+			}
+
+			var slot = document.createElement('span');
+			slot.className = 'sarah-odometer-slot';
+			slot.style.height = stepH + 'px';
+			slot.style.lineHeight = stepH + 'px';
+
+			var fromW = metrics.widths[item.fromChar] || metrics.widths[item.toChar];
+			var toW = metrics.widths[item.toChar] || fromW;
+
+			var track = document.createElement('span');
+			track.className = 'sarah-odometer-track';
+
+			if (item.fromChar === item.toChar) {
+				slot.style.width = toW + 'px';
+				var staticDigit = document.createElement('span');
+				staticDigit.className = 'sarah-odometer-num';
+				staticDigit.style.height = stepH + 'px';
+				staticDigit.style.lineHeight = stepH + 'px';
+				staticDigit.textContent = item.toChar;
+				track.appendChild(staticDigit);
+				track.style.transform = 'translateY(0px)';
+			} else {
+				var seq = buildDigitSequence(item.fromChar, item.toChar, goingUp);
+				var steps = seq.length - 1;
+				var startOffset = goingUp ? 0 : -(steps * stepH);
+				var endOffset = goingUp ? -(steps * stepH) : 0;
+
+				slot.style.width = fromW + 'px';
+				track.className = 'sarah-odometer-track is-animating';
+
+				var sIdx;
+				for (sIdx = 0; sIdx < seq.length; sIdx++) {
+					var digitEl = document.createElement('span');
+					digitEl.className = 'sarah-odometer-num';
+					digitEl.style.height = stepH + 'px';
+					digitEl.style.lineHeight = stepH + 'px';
+					digitEl.textContent = seq[sIdx];
+					track.appendChild(digitEl);
+				}
+
+				track.style.transition = 'none';
+				track.style.transform = 'translateY(' + startOffset + 'px)';
+
+				pendingAnimations.push({
+					slot: slot,
+					track: track,
+					toChar: item.toChar,
+					toW: toW,
+					endOffset: endOffset
+				});
+			}
+
+			slot.appendChild(track);
+			visualSpan.appendChild(slot);
+		}
+
+		if (suffix) {
+			var sufSpan = document.createElement('span');
+			sufSpan.className = 'sarah-odometer-suffix';
+			sufSpan.textContent = suffix;
+			visualSpan.appendChild(sufSpan);
+		}
+
+		rootSpan.appendChild(visualSpan);
+
+		el.textContent = '';
+		el.appendChild(rootSpan);
+
+		if (pendingAnimations.length > 0) {
+			// Valider la géométrie de départ avant de déclencher la transition
+			void rootSpan.offsetHeight;
+
+			var triggerAnim = function () {
+				var pIdx;
+				for (pIdx = 0; pIdx < pendingAnimations.length; pIdx++) {
+					var anim = pendingAnimations[pIdx];
+					anim.track.style.transition = 'transform ' + ANIM_DURATION_MS + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+					anim.track.style.transform = 'translateY(' + anim.endOffset + 'px)';
+					anim.slot.style.width = anim.toW + 'px';
+				}
+
+				el.__sarahAnimTimer = window.setTimeout(function () {
+					var cIdx;
+					for (cIdx = 0; cIdx < pendingAnimations.length; cIdx++) {
+						var done = pendingAnimations[cIdx];
+						if (!done.track.parentNode) {
+							continue;
+						}
+						done.track.className = 'sarah-odometer-track';
+						done.track.style.transition = 'none';
+						done.track.style.transform = 'translateY(0px)';
+						done.track.textContent = '';
+						var settled = document.createElement('span');
+						settled.className = 'sarah-odometer-num';
+						settled.style.height = stepH + 'px';
+						settled.style.lineHeight = stepH + 'px';
+						settled.textContent = done.toChar;
+						done.track.appendChild(settled);
+					}
+					el.__sarahAnimTimer = null;
+				}, ANIM_DURATION_MS + 40);
+			};
+
+			if (window.requestAnimationFrame) {
+				window.requestAnimationFrame(triggerAnim);
+			} else {
+				triggerAnim();
+			}
+		}
 	}
 
 	function inspectSongInfobox($content) {
@@ -213,8 +558,8 @@ COMMON_JS_CODE = r"""/* ========================================================
 	}
 
 	function applySongViews(songCtx, viewCount) {
-		var formatted = formatNumberFr(viewCount);
-		if (!formatted) {
+		var n = Math.round(Number(viewCount));
+		if (!isFinite(n) || n < 0) {
 			return;
 		}
 
@@ -229,49 +574,57 @@ COMMON_JS_CODE = r"""/* ========================================================
 			} else {
 				songCtx.$infobox.find('tbody').first().append($tr);
 			}
+			$td.data('sarahCurrentNum', 0);
 			songCtx.$viewsCell = $td;
 		}
 
-		var currentText = $.trim(songCtx.$viewsCell.text());
-		var hasEye = currentText.indexOf('\uD83D\uDC41') === 0 || currentText.indexOf('👁') === 0;
-		songCtx.$viewsCell.text((hasEye ? '👁️ ' : '') + formatted + ' vues');
+		var hasEye = songCtx.$viewsCell.data('sarahHasEye');
+		if (hasEye === undefined) {
+			var initialText = $.trim(songCtx.$viewsCell.text());
+			hasEye = initialText.indexOf('\uD83D\uDC41') === 0 || initialText.indexOf('👁') === 0;
+			songCtx.$viewsCell.data('sarahHasEye', hasEye);
+		}
+
+		updateAnimatedCounter(songCtx.$viewsCell, hasEye ? '👁️ ' : '', n, ' vues');
 		songCtx.$viewsCell.attr('title', 'Vues YouTube actualisées en direct (toutes les 15 s)');
 	}
 
 	function applyChannelStats($content, stats, isMainPage) {
-		var subsFmt = stats.subscriberCount !== undefined && stats.subscriberCount !== null
-			? formatNumberFr(stats.subscriberCount)
-			: null;
-		var viewsFmt = stats.viewCount !== undefined && stats.viewCount !== null
-			? formatNumberFr(stats.viewCount)
-			: null;
-		var videosFmt = stats.videoCount !== undefined && stats.videoCount !== null
-			? formatNumberFr(stats.videoCount)
-			: null;
-
-		if (viewsFmt) {
+		if (stats.viewCount !== undefined && stats.viewCount !== null) {
 			var $viewsBadges = $content.find('.sarah-live-views-badge');
 			if ($viewsBadges.length) {
-				$viewsBadges.text('👁️ ' + viewsFmt + ' vues YouTube');
+				$viewsBadges.each(function () {
+					updateAnimatedCounter($(this), '👁️ ', stats.viewCount, ' vues YouTube');
+				});
 			} else if (isMainPage) {
 				$content.find('#calendrier-top .accueil-badge-pink').each(function () {
 					var txt = $(this).text();
 					if (txt.indexOf('vues YouTube') !== -1) {
-						$(this).text('👁️ ' + viewsFmt + ' vues YouTube');
+						updateAnimatedCounter($(this), '👁️ ', stats.viewCount, ' vues YouTube');
 					}
 				});
 			}
-			$content.find('.sarah-live-views').text(viewsFmt);
+			$content.find('.sarah-live-views').each(function () {
+				updateAnimatedCounter($(this), '', stats.viewCount, '');
+			});
 		}
 
-		if (videosFmt) {
-			$content.find('.sarah-live-videos-badge').text('🎬 ' + videosFmt + ' vidéos YouTube');
-			$content.find('.sarah-live-videos').text(videosFmt);
+		if (stats.videoCount !== undefined && stats.videoCount !== null) {
+			$content.find('.sarah-live-videos-badge').each(function () {
+				updateAnimatedCounter($(this), '🎬 ', stats.videoCount, ' vidéos YouTube');
+			});
+			$content.find('.sarah-live-videos').each(function () {
+				updateAnimatedCounter($(this), '', stats.videoCount, '');
+			});
 		}
 
-		if (subsFmt) {
-			$content.find('.sarah-live-subs-badge').text('👥 ' + subsFmt + ' abonnés');
-			$content.find('.sarah-live-subs').text(subsFmt);
+		if (stats.subscriberCount !== undefined && stats.subscriberCount !== null) {
+			$content.find('.sarah-live-subs-badge').each(function () {
+				updateAnimatedCounter($(this), '👥 ', stats.subscriberCount, ' abonnés');
+			});
+			$content.find('.sarah-live-subs').each(function () {
+				updateAnimatedCounter($(this), '', stats.subscriberCount, '');
+			});
 		}
 	}
 
@@ -310,8 +663,8 @@ COMMON_JS_CODE = r"""/* ========================================================
 		var inFlightSong = false;
 		var inFlightChannel = false;
 
-		function refreshAll() {
-			if (document.visibilityState === 'hidden') {
+		function refreshAll(forceImmediate) {
+			if (!forceImmediate && document.visibilityState === 'hidden') {
 				return;
 			}
 
@@ -347,9 +700,11 @@ COMMON_JS_CODE = r"""/* ========================================================
 			}
 		}
 
-		// Première actualisation strictement 15 secondes après le chargement de la page,
-		// puis répétition toutes les 15 secondes.
-		window.__sarahLiveStatsTimer = window.setInterval(refreshAll, REFRESH_INTERVAL_MS);
+		// Chargement immédiat dès l'ouverture de la page, puis toutes les 15 secondes
+		refreshAll(true);
+		window.__sarahLiveStatsTimer = window.setInterval(function () {
+			refreshAll(false);
+		}, REFRESH_INTERVAL_MS);
 	}
 
 	mw.hook('wikipage.content').add(function ($content) {
@@ -371,8 +726,8 @@ def main():
         return target_js
 
     summary = (
-        "Ajout du script de rafraîchissement YouTube en direct toutes les 15 s "
-        "(première actualisation à +15 s)"
+        "Chargement immédiat au chargement + animation accessible de chiffres défilants "
+        "(largeur variable + lecteurs d'écran)"
     )
 
     ok_local = client.local.safe_update_page("MediaWiki:Common.js", _update_js, summary=summary)
