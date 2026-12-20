@@ -248,6 +248,9 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
     # Années disponibles par ordre décroissant
     years = sorted(list(songs_by_year.keys()), reverse=True)
     total_releases = len(songs)
+    today = datetime.date.today()
+    today_iso = today.strftime("%Y-%m-%d")
+    today_label = f"{today.day} {MONTH_NAMES[today.month - 1]} {today.year}"
     
     # Année record
     most_active_year = max(years, key=lambda y: len(songs_by_year.get(y, [])))
@@ -314,6 +317,8 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
         html_lines.append('<div class="accueil-flex-center" style="margin-bottom: 12px;">')
         html_lines.append(f'<span class="accueil-section-title">📅 Sorties de l\'année {y}</span>')
         html_lines.append(f'<span class="accueil-badge-blue">{count} titre{("s" if count > 1 else "")}</span>')
+        if y == today.year:
+            html_lines.append(f'<span class="accueil-badge-blue sarah-cal-today-badge">📍 Aujourd\'hui : {today_label}</span>')
         html_lines.append('</div>')
 
         # Calcul des semaines pour l'année y
@@ -399,30 +404,34 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
                     month_classes.append('cal-m-top')
                 m_cls = (' ' + ' '.join(month_classes)) if month_classes else ''
 
+                is_today = (d_key == today_iso)
+                today_cls = ' cal-cell-today' if is_today else ''
+                today_tip = " • Aujourd'hui" if is_today else ""
+
                 events = get_day_events(cell['date'])
 
                 if events:
                     # Événement marquant prioritaire sur les sorties
                     ev = events[0]
                     ev_suffix = f" • Sorties : {cnt} titre(s)" if cnt > 0 else ""
-                    tooltip = f"{day_num} {m_label} {y} : {ev['label']}{ev_suffix} (Cliquez pour ouvrir)"
+                    tooltip = f"{day_num} {m_label} {y}{today_tip} : {ev['label']}{ev_suffix} (Cliquez pour ouvrir)"
                     html_lines.append(
-                        f'<td class="cal-cell accueil-cal-cell{m_cls}">'
+                        f'<td class="cal-cell accueil-cal-cell{m_cls}{today_cls}" data-cal-date="{d_key}">'
                         f'[[{ev["target"]}|<span class="accueil-cal-cell-event" style="background:#fef3c7 !important; border:1px solid #d97706 !important;" title="{tooltip}">{ev["icon"]}</span>]]'
                         f'</td>'
                     )
                 elif cnt == 0:
                     # Case vide
-                    tooltip = f"{day_num} {m_label} {y} : Aucune sortie"
-                    html_lines.append(f'<td class="cal-cell accueil-cal-cell-0{m_cls}" title="{tooltip}"></td>')
+                    tooltip = f"{day_num} {m_label} {y}{today_tip} : Aucune sortie"
+                    html_lines.append(f'<td class="cal-cell accueil-cal-cell-0{m_cls}{today_cls}" data-cal-date="{d_key}" title="{tooltip}"></td>')
                 
                 elif cnt == 1:
                     # 1 sortie : case cliquable directement vers la chanson
                     song_title = rel[0].get('canonicalTitle', '')
                     unlisted_note = " (non répertoriée)" if rel[0].get('unlisted') else ""
-                    tooltip = f"{day_num} {m_label} {y} : {song_title}{unlisted_note} (Cliquez pour ouvrir)"
+                    tooltip = f"{day_num} {m_label} {y}{today_tip} : {song_title}{unlisted_note} (Cliquez pour ouvrir)"
                     html_lines.append(
-                        f'<td class="cal-cell accueil-cal-cell{m_cls}">'
+                        f'<td class="cal-cell accueil-cal-cell{m_cls}{today_cls}" data-cal-date="{d_key}">'
                         f'[[{song_title}|<span class="accueil-cal-cell-1" title="{tooltip}"><span style="color:#0f172a; font-weight:bold; font-size:11px; line-height:1;">♫</span></span>]]'
                         f'</td>'
                     )
@@ -431,11 +440,11 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
                     # Plusieurs sorties (>= 2) : déclencheur interactif pour choisir la chanson
                     multi_song_days.append(cell)
                     drawer_id = f"multi-{d_key}"
-                    tooltip = f"{day_num} {m_label} {y} : {cnt} sorties (Cliquez pour choisir la chanson)"
+                    tooltip = f"{day_num} {m_label} {y}{today_tip} : {cnt} sorties (Cliquez pour choisir la chanson)"
                     lvl = 3 if cnt >= 3 else 2
 
                     html_lines.append(
-                        f'<td class="cal-cell accueil-cal-cell{m_cls}">'
+                        f'<td class="cal-cell accueil-cal-cell{m_cls}{today_cls}" data-cal-date="{d_key}">'
                         f'<span class="mw-customtoggle-{drawer_id} accueil-cal-cell-{lvl}" title="{tooltip}"><span style="color:#ffffff; font-weight:bold; font-size:11px; line-height:1;">♫</span></span>'
                         f'</td>'
                     )
@@ -504,6 +513,7 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
     html_lines.append('<span class="accueil-cal-legend-3" title="3+ sorties"></span>')
     html_lines.append('<span>Plus</span>')
     html_lines.append('<span style="margin-left: 12px; display: inline-flex; align-items: center; gap: 5px;"><span class="accueil-cal-cell-event" style="background:#fef3c7 !important; border:1px solid #d97706 !important;" title="Événement marquant (anniversaire, mariage, naissance)">🎂</span> <span style="font-size: 0.85em; color: #b45309; font-weight: 500;">Événement marquant</span></span>')
+    html_lines.append('<span style="margin-left: 10px; display: inline-flex; align-items: center; gap: 5px;"><span class="accueil-cal-legend-today" title="Jour actuel"></span> <span class="accueil-cal-legend-today-label">Aujourd\'hui</span></span>')
     html_lines.append('</div>')
     html_lines.append('</div>')
 

@@ -86,6 +86,49 @@ ODOMETER_CSS = f"""{ODOMETER_START}
         transition: none !important;
     }}
 }}
+/* Mise en évidence du jour actuel dans le calendrier des sorties */
+.accueil-cal-table td.cal-cell-today {{
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+    border-radius: 2px;
+    position: relative;
+    z-index: 2;
+}}
+.accueil-cal-table td.cal-cell-0.cal-cell-today {{
+    background: rgba(37, 99, 235, 0.16);
+    border-color: #2563eb;
+}}
+.accueil-cal-legend-today {{
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: rgba(37, 99, 235, 0.16);
+    border: 1px solid #2563eb;
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+    margin: 0 2px;
+}}
+.accueil-cal-legend-today-label {{
+    font-size: 0.9em;
+    font-weight: 600;
+    color: #1d4ed8;
+}}
+.theme-fandomdesktop-dark .accueil-cal-table td.cal-cell-today {{
+    outline-color: #38bdf8;
+}}
+.theme-fandomdesktop-dark .accueil-cal-table td.cal-cell-0.cal-cell-today {{
+    background: rgba(56, 189, 248, 0.22);
+    border-color: #38bdf8;
+}}
+.theme-fandomdesktop-dark .accueil-cal-legend-today {{
+    background: rgba(56, 189, 248, 0.22);
+    border-color: #38bdf8;
+    outline-color: #38bdf8;
+}}
+.theme-fandomdesktop-dark .accueil-cal-legend-today-label {{
+    color: #7dd3fc;
+}}
 {ODOMETER_END}"""
 
 
@@ -110,7 +153,7 @@ def main():
     ok_fandom = client.fandom.safe_update_page(
         "MediaWiki:Common.css",
         lambda cur, _st: upsert_odometer_block(cur),
-        summary="Ajout des styles CSS accessibles pour l'animation de chiffres défilants (largeur variable + reduced-motion)",
+        summary="Ajout des styles CSS de mise en évidence du jour actuel dans le calendrier et odomètre sans px fixes",
     )
     print("Fandom MediaWiki:Common.css :", ok_fandom)
 
@@ -137,7 +180,7 @@ def main():
     ok_local = client.local.safe_update_page(
         "MediaWiki:Common.css",
         _merge_local,
-        summary="Synchronisation sûre de MediaWiki:Common.css (mise en page complète + thème Fandom + odomètre accessible)",
+        summary="Synchronisation sûre de MediaWiki:Common.css (calendrier jour actuel + odomètre + thème Fandom)",
     )
     print("Local MediaWiki:Common.css :", ok_local)
 

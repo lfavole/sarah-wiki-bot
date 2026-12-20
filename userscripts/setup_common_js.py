@@ -4,6 +4,9 @@
 setup_common_js.py
 Déploie de manière sûre (verrouillage optimiste) le script MediaWiki:Common.js
 sur le Wiki local (sarah-wiki.lfavole.fr) et sur Fandom (sarah.fandom.com/fr) :
+- Met en cache les dernières valeurs (localStorage + sessionStorage) et les
+  restaure au plus tôt dès le chargement du script (avant le premier rendu via
+  passe synchrone + MutationObserver).
 - Charge les vues et statistiques mises à jour dès l'ouverture de la page,
   effectue un second appel 3 secondes après pour calculer rapidement la
   variation par seconde, puis interroge l'API toutes les 15 secondes.
@@ -11,6 +14,7 @@ sur le Wiki local (sarah-wiki.lfavole.fr) et sur Fandom (sarah.fandom.com/fr) :
   hausse et à la baisse, sans jamais revenir en arrière sauf erreur manifeste
   (> 15 % de la variation observée), et continue de défiler selon la variation
   apprise en cas de perte de connexion internet.
+- Met en évidence dynamiquement le jour actuel dans le calendrier des sorties.
 - Anime les compteurs par chiffres défilants en gérant les largeurs variables
   de chiffres et l'accessibilité (lecteurs d'écran + prefers-reduced-motion).
 """
@@ -22,10 +26,12 @@ from userscripts.client import MediaWikiClient
 
 COMMON_JS_CODE = r"""/* ==========================================================================
    Actualisation dynamique en direct des statistiques YouTube (Sara'h Wiki)
+   - Cache localStorage / sessionStorage restauré avant le premier rendu
    - Chargement immédiat, second appel 3 s après pour capter la variation/s,
      puis appels API toutes les 15 s
    - Interpolation chaque seconde (continue hors ligne selon la variation apprise)
    - Aucun retour en arrière sauf erreur manifeste (> 15 % de la variation)
+   - Surbrillance dynamique du jour actuel dans le calendrier des sorties
    - Animation par chiffres défilants adaptative et accessible
    ========================================================================== */
 (function (mw, $) {
@@ -37,6 +43,13 @@ COMMON_JS_CODE = r"""/* ========================================================
 	var ANIM_DURATION_MS = 420;
 	var MANIFEST_ERROR_RATIO = 0.15;
 	var MIN_MANIFEST_ERROR_UNITS = 3;
+	var MAX_CACHE_EXTRAP_MS = 30000;
+	var STALE_API_CACHE_MS = 90000;
+	var CACHE_SAVE_THROTTLE_MS = 2000;
+	var MAX_CACHED_VIDEOS = 80;
+	var CHANNEL_CACHE_KEY = 'sarahWikiChannelStats_v1';
+	var VIDEO_CACHE_KEY = 'sarahWikiVideoStats_v1';
+	var CAL_MONTH_NAMES = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
 	var LOCAL_HOST = 'sarah-wiki.lfavole.fr';
 	var REMOTE_API_URL = 'https://' + LOCAL_HOST + '/api.php';
 
@@ -236,6 +249,387 @@ COMMON_JS_CODE = r"""/* ========================================================
 		return newChars;
 	}
 
+	var _memChannelCache = null;
+	var _memVideoCache = null;
+
+	function readStorageJson(key) {
+		var stores = [];
+		var i;
+		try {
+			if (window.localStorage) {
+				stores.push(window.localStorage);
+			}
+		} catch (e1) {
+			// Stockage local indisponible
+		}
+		try {
+			if (window.sessionStorage) {
+				stores.push(window.sessionStorage);
+			}
+		} catch (e2) {
+			// Stockage de session indisponible
+		}
+
+		for (i = 0; i < stores.length; i++) {
+			try {
+				var raw = stores[i].getItem(key);
+				if (raw) {
+					var parsed = JSON.parse(raw);
+					if (parsed && typeof parsed === 'object') {
+						return parsed;
+					}
+				}
+			} catch (e3) {
+				// Ignorer les entrées invalides
+			}
+		}
+		return null;
+	}
+
+	function writeStorageJson(key, obj) {
+		var serialized;
+		try {
+			serialized = JSON.stringify(obj);
+		} catch (e0) {
+			return;
+		}
+		try {
+			if (window.localStorage) {
+				window.localStorage.setItem(key, serialized);
+			}
+		} catch (e1) {
+			// Quota ou mode privé
+		}
+		try {
+			if (window.sessionStorage) {
+				window.sessionStorage.setItem(key, serialized);
+			}
+		} catch (e2) {
+			// Quota ou mode privé
+		}
+	}
+
+	function loadChannelCache() {
+		if (_memChannelCache) {
+			return _memChannelCache;
+		}
+		var data = readStorageJson(CHANNEL_CACHE_KEY);
+		_memChannelCache = (data && typeof data === 'object') ? data : {};
+		return _memChannelCache;
+	}
+
+	function saveChannelMetric(metricKey, tracker, nowMs) {
+		if (!tracker || tracker.lastApiVal === null) {
+			return;
+		}
+		var store = loadChannelCache();
+		store[metricKey] = {
+			val: tracker.lastApiVal,
+			apiTime: tracker.lastApiTime || nowMs,
+			baseRate: tracker.baseRate || 0,
+			displayedVal: tracker.displayedVal !== null ? tracker.displayedVal : tracker.lastApiVal,
+			floatVal: tracker.floatVal !== null ? tracker.floatVal : tracker.lastApiVal,
+			updatedAt: nowMs
+		};
+		_memChannelCache = store;
+		writeStorageJson(CHANNEL_CACHE_KEY, store);
+	}
+
+	function loadVideoCache() {
+		if (_memVideoCache) {
+			return _memVideoCache;
+		}
+		var data = readStorageJson(VIDEO_CACHE_KEY);
+		if (!data || typeof data !== 'object') {
+			data = {};
+		}
+		if (!data.videos || typeof data.videos !== 'object') {
+			data.videos = {};
+		}
+		if (!data.pages || typeof data.pages !== 'object') {
+			data.pages = {};
+		}
+		_memVideoCache = data;
+		return _memVideoCache;
+	}
+
+	function pruneVideoCacheIfNeeded(store) {
+		var keys = [];
+		var k;
+		for (k in store.videos) {
+			if (Object.prototype.hasOwnProperty.call(store.videos, k)) {
+				keys.push(k);
+			}
+		}
+		if (keys.length <= MAX_CACHED_VIDEOS) {
+			return;
+		}
+		keys.sort(function (a, b) {
+			var ua = (store.videos[a] && store.videos[a].updatedAt) || 0;
+			var ub = (store.videos[b] && store.videos[b].updatedAt) || 0;
+			return ua - ub;
+		});
+		var removeCount = keys.length - MAX_CACHED_VIDEOS;
+		var i;
+		var removedIds = {};
+		for (i = 0; i < removeCount; i++) {
+			removedIds[keys[i]] = true;
+			delete store.videos[keys[i]];
+		}
+		for (k in store.pages) {
+			if (Object.prototype.hasOwnProperty.call(store.pages, k) && removedIds[store.pages[k]]) {
+				delete store.pages[k];
+			}
+		}
+	}
+
+	function saveVideoMetric(pageName, videoId, tracker, nowMs) {
+		if (!videoId || !tracker || tracker.lastApiVal === null) {
+			return;
+		}
+		var store = loadVideoCache();
+		if (pageName) {
+			store.pages[pageName] = videoId;
+		}
+		store.videos[videoId] = {
+			val: tracker.lastApiVal,
+			apiTime: tracker.lastApiTime || nowMs,
+			baseRate: tracker.baseRate || 0,
+			displayedVal: tracker.displayedVal !== null ? tracker.displayedVal : tracker.lastApiVal,
+			floatVal: tracker.floatVal !== null ? tracker.floatVal : tracker.lastApiVal,
+			updatedAt: nowMs
+		};
+		pruneVideoCacheIfNeeded(store);
+		_memVideoCache = store;
+		writeStorageJson(VIDEO_CACHE_KEY, store);
+	}
+
+	function computeRestoredState(entry, allowExtrapolation, nowMs) {
+		if (!entry || entry.val === undefined || entry.val === null) {
+			return null;
+		}
+		var rawApiVal = Number(entry.val);
+		if (!isFinite(rawApiVal) || rawApiVal < 0) {
+			return null;
+		}
+		var baseVal = (entry.displayedVal !== undefined && entry.displayedVal !== null && isFinite(Number(entry.displayedVal)))
+			? Number(entry.displayedVal)
+			: rawApiVal;
+		var baseFloat = (entry.floatVal !== undefined && entry.floatVal !== null && isFinite(Number(entry.floatVal)) && Number(entry.floatVal) >= baseVal)
+			? Number(entry.floatVal)
+			: baseVal;
+		var baseRate = (allowExtrapolation && entry.baseRate && isFinite(Number(entry.baseRate)) && Number(entry.baseRate) > 0)
+			? Number(entry.baseRate)
+			: 0;
+		var refTime = Number(entry.updatedAt) || Number(entry.apiTime) || nowMs;
+		var ageMs = Math.max(0, nowMs - refTime);
+		var extrapSec = (allowExtrapolation && baseRate > 0)
+			? (Math.min(ageMs, MAX_CACHE_EXTRAP_MS) / 1000)
+			: 0;
+		var restoredFloat = baseFloat + (baseRate * extrapSec);
+		var restoredInt = Math.floor(restoredFloat);
+		var apiAgeMs = entry.apiTime ? Math.max(0, nowMs - Number(entry.apiTime)) : STALE_API_CACHE_MS + 1;
+		return {
+			entry: entry,
+			restoredInt: restoredInt,
+			restoredFloat: restoredFloat,
+			baseRate: baseRate,
+			updatedAgeMs: ageMs,
+			isStaleApi: apiAgeMs > STALE_API_CACHE_MS
+		};
+	}
+
+	function applyPlainRestoreToEl(el, prefix, numVal, suffix, allowLowerThanHtml) {
+		if (!el || el.__sarahEarlyRestored || (el.querySelector && el.querySelector('.sarah-odometer'))) {
+			return;
+		}
+		var htmlVal = parseDigitsFromText(el.textContent);
+		if (!allowLowerThanHtml && htmlVal !== null && numVal < htmlVal) {
+			return;
+		}
+		var formatted = formatNumberFr(numVal);
+		if (!formatted) {
+			return;
+		}
+		el.textContent = (prefix || '') + formatted + (suffix || '');
+		el.__sarahEarlyRestored = true;
+		el.__sarahCurrentNum = numVal;
+	}
+
+	function queryMatchesAndSelf(root, selector) {
+		var results = [];
+		if (!root || root.nodeType !== 1 && root.nodeType !== 9) {
+			return results;
+		}
+		if (root.nodeType === 1) {
+			var matcher = root.matches || root.webkitMatchesSelector || root.msMatchesSelector;
+			if (matcher && matcher.call(root, selector)) {
+				results.push(root);
+			}
+		}
+		if (root.querySelectorAll) {
+			var list = root.querySelectorAll(selector);
+			var i;
+			for (i = 0; i < list.length; i++) {
+				results.push(list[i]);
+			}
+		}
+		return results;
+	}
+
+	function restoreChannelElementsInRoot(root, nowMs) {
+		var cache = loadChannelCache();
+		var i;
+		if (cache.views) {
+			var vState = computeRestoredState(cache.views, true, nowMs);
+			if (vState) {
+				var vBadges = queryMatchesAndSelf(root, '.sarah-live-views-badge');
+				for (i = 0; i < vBadges.length; i++) {
+					applyPlainRestoreToEl(vBadges[i], '👁️ ', vState.restoredInt, ' vues YouTube', false);
+				}
+				var vPink = queryMatchesAndSelf(root, '#calendrier-top .accueil-badge-pink');
+				for (i = 0; i < vPink.length; i++) {
+					if (vPink[i].textContent && vPink[i].textContent.indexOf('vues YouTube') !== -1) {
+						applyPlainRestoreToEl(vPink[i], '👁️ ', vState.restoredInt, ' vues YouTube', false);
+					}
+				}
+				var vInline = queryMatchesAndSelf(root, '.sarah-live-views');
+				for (i = 0; i < vInline.length; i++) {
+					applyPlainRestoreToEl(vInline[i], '', vState.restoredInt, '', false);
+				}
+			}
+		}
+		if (cache.videos) {
+			var vidState = computeRestoredState(cache.videos, false, nowMs);
+			if (vidState) {
+				var allowVideoLower = vidState.updatedAgeMs <= 86400000;
+				var vidBadges = queryMatchesAndSelf(root, '.sarah-live-videos-badge');
+				for (i = 0; i < vidBadges.length; i++) {
+					applyPlainRestoreToEl(vidBadges[i], '🎬 ', vidState.restoredInt, ' vidéos YouTube', allowVideoLower);
+				}
+				var vidInline = queryMatchesAndSelf(root, '.sarah-live-videos');
+				for (i = 0; i < vidInline.length; i++) {
+					applyPlainRestoreToEl(vidInline[i], '', vidState.restoredInt, '', allowVideoLower);
+				}
+			}
+		}
+		if (cache.subs) {
+			var sState = computeRestoredState(cache.subs, true, nowMs);
+			if (sState) {
+				var sBadges = queryMatchesAndSelf(root, '.sarah-live-subs-badge');
+				for (i = 0; i < sBadges.length; i++) {
+					applyPlainRestoreToEl(sBadges[i], '👥 ', sState.restoredInt, ' abonnés', false);
+				}
+				var sInline = queryMatchesAndSelf(root, '.sarah-live-subs');
+				for (i = 0; i < sInline.length; i++) {
+					applyPlainRestoreToEl(sInline[i], '', sState.restoredInt, '', false);
+				}
+			}
+		}
+	}
+
+	function restoreSongInfoboxInRoot(root, pageName, nowMs) {
+		var store = loadVideoCache();
+		var videoId = pageName ? store.pages[pageName] : null;
+		var entry = videoId ? store.videos[videoId] : null;
+		if (!entry) {
+			return;
+		}
+		var state = computeRestoredState(entry, true, nowMs);
+		if (!state) {
+			return;
+		}
+		var rows = queryMatchesAndSelf(root, 'tr.infobox-chanson-row');
+		var i;
+		for (i = 0; i < rows.length; i++) {
+			var th = rows[i].querySelector('th.infobox-chanson-label');
+			if (!th) {
+				continue;
+			}
+			var label = (th.textContent || '').toLowerCase();
+			if (label.indexOf('vues youtube') === -1) {
+				continue;
+			}
+			var td = rows[i].querySelector('td.infobox-chanson-value');
+			if (!td) {
+				continue;
+			}
+			var cellText = (td.textContent || '').replace(/^\s+|\s+$/g, '');
+			var lower = cellText.toLowerCase();
+			if (lower.indexOf('avant suppression') !== -1 || lower.indexOf('supprim') !== -1 || lower.indexOf('archive') !== -1) {
+				return;
+			}
+			var hasEye = cellText.indexOf('\uD83D\uDC41') === 0 || cellText.indexOf('👁') === 0;
+			td.__sarahHasEye = hasEye;
+			applyPlainRestoreToEl(td, hasEye ? '👁️ ' : '', state.restoredInt, ' vues', false);
+		}
+	}
+
+	function formatLocalIsoDate(d) {
+		var yyyy = String(d.getFullYear());
+		var mm = String(d.getMonth() + 1);
+		var dd = String(d.getDate());
+		if (mm.length < 2) {
+			mm = '0' + mm;
+		}
+		if (dd.length < 2) {
+			dd = '0' + dd;
+		}
+		return yyyy + '-' + mm + '-' + dd;
+	}
+
+	function highlightCalendarTodayInRoot(root) {
+		var now = new Date();
+		var todayIso = formatLocalIsoDate(now);
+		var todayLabel = String(now.getDate()) + ' ' + CAL_MONTH_NAMES[now.getMonth()] + ' ' + String(now.getFullYear());
+		var i;
+
+		var oldToday = queryMatchesAndSelf(root, 'td.cal-cell-today');
+		for (i = 0; i < oldToday.length; i++) {
+			if (oldToday[i].getAttribute('data-cal-date') !== todayIso) {
+				oldToday[i].className = oldToday[i].className.replace(/\bcal-cell-today\b/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+				var oldTarget = oldToday[i].querySelector('[title]') || oldToday[i];
+				var oldTitle = oldTarget.getAttribute('title');
+				if (oldTitle && oldTitle.indexOf(" • Aujourd'hui") !== -1) {
+					oldTarget.setAttribute('title', oldTitle.replace(" • Aujourd'hui", ''));
+				}
+			}
+		}
+
+		var todayCells = queryMatchesAndSelf(root, 'td.cal-cell[data-cal-date="' + todayIso + '"]');
+		for (i = 0; i < todayCells.length; i++) {
+			var cell = todayCells[i];
+			if ((' ' + cell.className + ' ').indexOf(' cal-cell-today ') === -1) {
+				cell.className = (cell.className ? cell.className + ' ' : '') + 'cal-cell-today';
+			}
+			var tipTarget = cell.querySelector('[title]') || cell;
+			var curTitle = tipTarget.getAttribute('title') || '';
+			if (curTitle && curTitle.indexOf("Aujourd'hui") === -1) {
+				var colonIdx = curTitle.indexOf(' : ');
+				if (colonIdx !== -1) {
+					tipTarget.setAttribute('title', curTitle.slice(0, colonIdx) + " • Aujourd'hui" + curTitle.slice(colonIdx));
+				} else {
+					tipTarget.setAttribute('title', curTitle + " • Aujourd'hui");
+				}
+			}
+		}
+
+		var badges = queryMatchesAndSelf(root, '.sarah-cal-today-badge');
+		for (i = 0; i < badges.length; i++) {
+			var nextText = "📍 Aujourd'hui : " + todayLabel;
+			if (badges[i].textContent !== nextText) {
+				badges[i].textContent = nextText;
+			}
+		}
+	}
+
+	function earlyRestoreInRoot(root, pageName) {
+		var nowMs = Date.now();
+		restoreChannelElementsInRoot(root, nowMs);
+		restoreSongInfoboxInRoot(root, pageName, nowMs);
+		highlightCalendarTodayInRoot(root);
+	}
+
 	/**
 	 * Met à jour un compteur avec animation verticale relative (%) sans valeurs
 	 * fixes en px, alignement sur la ligne de base native et couche lecteur
@@ -254,6 +648,9 @@ COMMON_JS_CODE = r"""/* ========================================================
 		var el = $el[0];
 		var fullText = (prefix || '') + formattedNew + (suffix || '');
 		var prevNum = $el.data('sarahCurrentNum');
+		if ((prevNum === undefined || prevNum === null) && el.__sarahCurrentNum !== undefined) {
+			prevNum = el.__sarahCurrentNum;
+		}
 
 		if (prevNum === undefined || prevNum === null) {
 			var parsedInitial = parseDigitsFromText($el.text());
@@ -261,6 +658,7 @@ COMMON_JS_CODE = r"""/* ========================================================
 		}
 
 		$el.data('sarahCurrentNum', newNum);
+		el.__sarahCurrentNum = newNum;
 
 		if (prefersReducedMotion() || prevNum === newNum) {
 			if (el.__sarahAnimTimer) {
@@ -428,15 +826,41 @@ COMMON_JS_CODE = r"""/* ========================================================
 				lastApiVal: null,
 				lastApiTime: 0,
 				lastTickMs: 0,
+				lastSavedMs: 0,
 				lastPositiveDelta: 0,
 				baseRate: 0,
 				displayRate: 0,
 				floatVal: null,
 				displayedVal: null,
-				allowExtrapolation: allowExtrapolation
+				allowExtrapolation: allowExtrapolation,
+				seededFromStaleCache: false
 			};
 		}
 		return trackers[key];
+	}
+
+	function seedTrackerFromEntry(tracker, entry, nowMs) {
+		if (!tracker || tracker.lastApiVal !== null || !entry) {
+			return;
+		}
+		var state = computeRestoredState(entry, tracker.allowExtrapolation, nowMs);
+		if (!state) {
+			return;
+		}
+		var curDisp = tracker.displayedVal;
+		var allowLower = !tracker.allowExtrapolation && state.updatedAgeMs <= 86400000;
+		if (curDisp !== null && !allowLower && state.restoredInt < curDisp) {
+			return;
+		}
+		tracker.lastApiVal = Number(entry.val);
+		tracker.lastApiTime = Number(entry.apiTime) || Number(entry.updatedAt) || nowMs;
+		tracker.lastTickMs = nowMs;
+		tracker.baseRate = state.baseRate;
+		tracker.displayRate = state.baseRate;
+		tracker.floatVal = state.restoredFloat;
+		tracker.displayedVal = state.restoredInt;
+		tracker.seededFromStaleCache = state.isStaleApi;
+		renderTrackerValue(tracker, state.restoredInt);
 	}
 
 	function registerTarget(tracker, $el, prefix, suffix, titleAttr) {
@@ -446,7 +870,9 @@ COMMON_JS_CODE = r"""/* ========================================================
 				return;
 			}
 		}
-		var initialParsed = parseDigitsFromText($el.text());
+		var initialParsed = $el[0].__sarahCurrentNum !== undefined
+			? $el[0].__sarahCurrentNum
+			: parseDigitsFromText($el.text());
 		if (tracker.displayedVal === null && initialParsed !== null) {
 			tracker.displayedVal = initialParsed;
 			tracker.floatVal = initialParsed;
@@ -478,15 +904,19 @@ COMMON_JS_CODE = r"""/* ========================================================
 			return;
 		}
 
-		// Premier appel API au chargement : synchronisation immédiate sur la vraie valeur
-		if (tracker.lastApiVal === null) {
+		// Premier appel API au chargement (ou après un cache plus ancien que 90 s) :
+		// synchronisation directe en douceur vers la vraie valeur live
+		if (tracker.lastApiVal === null || tracker.seededFromStaleCache) {
+			tracker.seededFromStaleCache = false;
 			tracker.lastApiVal = numVal;
 			tracker.lastApiTime = nowMs;
 			tracker.lastTickMs = nowMs;
 			tracker.floatVal = numVal;
 			tracker.baseRate = 0;
 			tracker.displayRate = 0;
-			renderTrackerValue(tracker, numVal);
+			if (tracker.displayedVal !== numVal) {
+				renderTrackerValue(tracker, numVal);
+			}
 			return;
 		}
 
@@ -563,7 +993,7 @@ COMMON_JS_CODE = r"""/* ========================================================
 	function stepTrackerInterpolation(tracker, nowMs) {
 		if (!tracker.allowExtrapolation || tracker.lastApiVal === null) {
 			tracker.lastTickMs = nowMs;
-			return;
+			return false;
 		}
 
 		// Pendant l'intervalle normal (<= 15 s), suivre displayRate (qui intègre
@@ -576,13 +1006,13 @@ COMMON_JS_CODE = r"""/* ========================================================
 
 		if (!activeRate || activeRate <= 0) {
 			tracker.lastTickMs = nowMs;
-			return;
+			return false;
 		}
 
 		var dt = Math.max(0, Math.min(10.0, (nowMs - tracker.lastTickMs) / 1000));
 		tracker.lastTickMs = nowMs;
 		if (dt <= 0) {
-			return;
+			return false;
 		}
 
 		tracker.floatVal += activeRate * dt;
@@ -590,7 +1020,9 @@ COMMON_JS_CODE = r"""/* ========================================================
 
 		if (nextInt > tracker.displayedVal) {
 			renderTrackerValue(tracker, nextInt);
+			return true;
 		}
+		return false;
 	}
 
 	function inspectSongInfobox($content) {
@@ -713,10 +1145,14 @@ COMMON_JS_CODE = r"""/* ========================================================
 		}
 
 		var hasEye = songCtx.$viewsCell.data('sarahHasEye');
+		if (hasEye === undefined && songCtx.$viewsCell[0].__sarahHasEye !== undefined) {
+			hasEye = songCtx.$viewsCell[0].__sarahHasEye;
+		}
 		if (hasEye === undefined) {
 			var initialText = $.trim(songCtx.$viewsCell.text());
 			hasEye = initialText.indexOf('\uD83D\uDC41') === 0 || initialText.indexOf('👁') === 0;
 			songCtx.$viewsCell.data('sarahHasEye', hasEye);
+			songCtx.$viewsCell[0].__sarahHasEye = hasEye;
 		}
 
 		var tracker = ensureTracker(trackers, 'songViews', true);
@@ -786,6 +1222,10 @@ COMMON_JS_CODE = r"""/* ========================================================
 			pageName === 'Accueil' ||
 			pageName === "Wiki_Sara'h";
 
+		if ($content && $content[0]) {
+			highlightCalendarTodayInRoot($content[0]);
+		}
+
 		var songCtx = inspectSongInfobox($content);
 		var needChannel = hasChannelWidgets($content, isMainPage);
 
@@ -810,9 +1250,57 @@ COMMON_JS_CODE = r"""/* ========================================================
 			window.__sarahLiveInterpTimer = null;
 		}
 
+		var nowSeedMs = Date.now();
 		var trackers = {};
+
 		if (needChannel) {
 			collectChannelTrackers($content, trackers, isMainPage);
+			var chCache = loadChannelCache();
+			if (trackers.channelViews && chCache.views) {
+				seedTrackerFromEntry(trackers.channelViews, chCache.views, nowSeedMs);
+			}
+			if (trackers.channelVideos && chCache.videos) {
+				seedTrackerFromEntry(trackers.channelVideos, chCache.videos, nowSeedMs);
+			}
+			if (trackers.channelSubs && chCache.subs) {
+				seedTrackerFromEntry(trackers.channelSubs, chCache.subs, nowSeedMs);
+			}
+		}
+
+		if (songCtx) {
+			var vidStore = loadVideoCache();
+			if (pageName) {
+				vidStore.pages[pageName] = songCtx.videoId;
+				writeStorageJson(VIDEO_CACHE_KEY, vidStore);
+			}
+			if (vidStore.videos[songCtx.videoId]) {
+				var cachedSongTracker = ensureSongViewsTarget(songCtx, trackers);
+				seedTrackerFromEntry(cachedSongTracker, vidStore.videos[songCtx.videoId], nowSeedMs);
+			}
+		}
+
+		function persistAll(force) {
+			var nowMs = Date.now();
+			var map = [
+				['channelViews', 'views'],
+				['channelVideos', 'videos'],
+				['channelSubs', 'subs']
+			];
+			var i;
+			for (i = 0; i < map.length; i++) {
+				var tr = trackers[map[i][0]];
+				if (tr && tr.lastApiVal !== null && (force || (nowMs - tr.lastSavedMs >= CACHE_SAVE_THROTTLE_MS))) {
+					saveChannelMetric(map[i][1], tr, nowMs);
+					tr.lastSavedMs = nowMs;
+				}
+			}
+			if (songCtx && trackers.songViews && trackers.songViews.lastApiVal !== null) {
+				var st = trackers.songViews;
+				if (force || (nowMs - st.lastSavedMs >= CACHE_SAVE_THROTTLE_MS)) {
+					saveVideoMetric(pageName, songCtx.videoId, st, nowMs);
+					st.lastSavedMs = nowMs;
+				}
+			}
 		}
 
 		var inFlightSong = false;
@@ -850,7 +1338,10 @@ COMMON_JS_CODE = r"""/* ========================================================
 				}, function (data) {
 					if (data && data.sarahvideoviews && data.sarahvideoviews.viewCount !== undefined) {
 						var songTracker = ensureSongViewsTarget(songCtx, trackers);
-						syncTrackerWithApi(songTracker, data.sarahvideoviews.viewCount, Date.now());
+						var nowMs = Date.now();
+						syncTrackerWithApi(songTracker, data.sarahvideoviews.viewCount, nowMs);
+						saveVideoMetric(pageName, songCtx.videoId, songTracker, nowMs);
+						songTracker.lastSavedMs = nowMs;
 						onFirstSampleReceived();
 					}
 				}, function () {
@@ -869,14 +1360,20 @@ COMMON_JS_CODE = r"""/* ========================================================
 						var gotAny = false;
 						if (st.viewCount !== undefined && st.viewCount !== null && trackers.channelViews) {
 							syncTrackerWithApi(trackers.channelViews, st.viewCount, nowMs);
+							saveChannelMetric('views', trackers.channelViews, nowMs);
+							trackers.channelViews.lastSavedMs = nowMs;
 							gotAny = true;
 						}
 						if (st.videoCount !== undefined && st.videoCount !== null && trackers.channelVideos) {
 							syncTrackerWithApi(trackers.channelVideos, st.videoCount, nowMs);
+							saveChannelMetric('videos', trackers.channelVideos, nowMs);
+							trackers.channelVideos.lastSavedMs = nowMs;
 							gotAny = true;
 						}
 						if (st.subscriberCount !== undefined && st.subscriberCount !== null && trackers.channelSubs) {
 							syncTrackerWithApi(trackers.channelSubs, st.subscriberCount, nowMs);
+							saveChannelMetric('subs', trackers.channelSubs, nowMs);
+							trackers.channelSubs.lastSavedMs = nowMs;
 							gotAny = true;
 						}
 						if (gotAny) {
@@ -894,11 +1391,17 @@ COMMON_JS_CODE = r"""/* ========================================================
 				return;
 			}
 			var nowMs = Date.now();
+			var changed = false;
 			var key;
 			for (key in trackers) {
 				if (Object.prototype.hasOwnProperty.call(trackers, key)) {
-					stepTrackerInterpolation(trackers[key], nowMs);
+					if (stepTrackerInterpolation(trackers[key], nowMs)) {
+						changed = true;
+					}
 				}
+			}
+			if (changed) {
+				persistAll(false);
 			}
 		}
 
@@ -922,24 +1425,36 @@ COMMON_JS_CODE = r"""/* ========================================================
 		}
 		if (document.addEventListener) {
 			window.__sarahVisibilityHandler = function () {
-				if (document.visibilityState !== 'hidden') {
-					var nowMs = Date.now();
-					var needRefresh = false;
-					var k;
-					for (k in trackers) {
-						if (Object.prototype.hasOwnProperty.call(trackers, k)) {
-							if (!trackers[k].lastApiTime || (nowMs - trackers[k].lastApiTime >= REFRESH_INTERVAL_MS)) {
-								needRefresh = true;
-							}
-							trackers[k].lastTickMs = nowMs;
+				if (document.visibilityState === 'hidden') {
+					persistAll(true);
+					return;
+				}
+				var nowMs = Date.now();
+				var needRefresh = false;
+				var k;
+				for (k in trackers) {
+					if (Object.prototype.hasOwnProperty.call(trackers, k)) {
+						if (!trackers[k].lastApiTime || (nowMs - trackers[k].lastApiTime >= REFRESH_INTERVAL_MS)) {
+							needRefresh = true;
 						}
+						trackers[k].lastTickMs = nowMs;
 					}
-					if (needRefresh) {
-						refreshAll(false);
-					}
+				}
+				if (needRefresh) {
+					refreshAll(false);
 				}
 			};
 			document.addEventListener('visibilitychange', window.__sarahVisibilityHandler);
+		}
+
+		if (window.__sarahPageHideHandler && window.removeEventListener) {
+			window.removeEventListener('pagehide', window.__sarahPageHideHandler);
+		}
+		if (window.addEventListener) {
+			window.__sarahPageHideHandler = function () {
+				persistAll(true);
+			};
+			window.addEventListener('pagehide', window.__sarahPageHideHandler);
 		}
 
 		if (window.__sarahOnlineHandler && window.removeEventListener) {
@@ -953,7 +1468,59 @@ COMMON_JS_CODE = r"""/* ========================================================
 		}
 	}
 
+	// Passe précoce avant le premier rendu : restaure immédiatement les valeurs
+	// en cache et surligne le jour actuel dès l'arrivée des nœuds dans le DOM.
+	var earlyObserver = null;
+	function stopEarlyObserver() {
+		if (earlyObserver) {
+			try {
+				earlyObserver.disconnect();
+			} catch (e) {
+				// Ignorer
+			}
+			earlyObserver = null;
+		}
+	}
+
+	if (mw.config.get('wgAction') === 'view' && mw.config.get('wgNamespaceNumber') === 0) {
+		var earlyPageName = mw.config.get('wgPageName') || '';
+		earlyRestoreInRoot(document, earlyPageName);
+
+		if (document.readyState === 'loading' && window.MutationObserver && document.documentElement) {
+			earlyObserver = new window.MutationObserver(function (mutations) {
+				var m;
+				var j;
+				for (m = 0; m < mutations.length; m++) {
+					var added = mutations[m].addedNodes;
+					for (j = 0; j < added.length; j++) {
+						var node = added[j];
+						if (!node || node.nodeType !== 1) {
+							continue;
+						}
+						var cls = typeof node.className === 'string' ? node.className : '';
+						if (
+							node.firstElementChild ||
+							cls.indexOf('sarah-') !== -1 ||
+							cls.indexOf('cal-cell') !== -1 ||
+							cls.indexOf('accueil-badge') !== -1
+						) {
+							earlyRestoreInRoot(node, earlyPageName);
+						}
+					}
+				}
+			});
+			earlyObserver.observe(document.documentElement, { childList: true, subtree: true });
+			if (document.addEventListener) {
+				document.addEventListener('DOMContentLoaded', stopEarlyObserver, { once: true });
+			}
+		}
+	}
+
 	mw.hook('wikipage.content').add(function ($content) {
+		stopEarlyObserver();
+		if ($content && $content[0]) {
+			earlyRestoreInRoot($content[0], mw.config.get('wgPageName') || '');
+		}
 		initLiveStats($content);
 	});
 }(mediaWiki, jQuery));
@@ -972,8 +1539,8 @@ def main():
         return target_js
 
     summary = (
-        "Ajout d'un second appel 3 s après le chargement initial pour capter la variation/s "
-        "et poursuite du défilement hors connexion internet"
+        "Cache localStorage/sessionStorage restauré avant le premier rendu "
+        "et surbrillance dynamique du jour actuel dans le calendrier"
     )
 
     ok_local = client.local.safe_update_page("MediaWiki:Common.js", _update_js, summary=summary)
