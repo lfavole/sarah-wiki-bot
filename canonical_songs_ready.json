@@ -1,5 +1,62 @@
 [
   {
+    "canonicalTitle": "Ne m'oublie pas (Coco)",
+    "songType": "Reprise",
+    "categoryType": "Reprise",
+    "originalTitle": "Ne m'oublie pas (Remember Me)",
+    "originalArtist": "Coco (Bande originale)",
+    "nouveauTitre": "Ne m'oublie pas (Coco)",
+    "datePublication": "25 déc. 2026",
+    "heurePublication": "18:00",
+    "description": "Reprise de Ne m'oublie pas (Coco), extrait de l'EP Mon Noël 2, publiée en vidéo YouTube le 25 décembre 2026 avec la participation de sa fille Layah.",
+    "videos": [
+      {
+        "videoId": "WRn4G_Pr_Ak",
+        "rawTitle": "COCO - NE M'OUBLIE PAS ( avec la participation de ma fille )",
+        "type": "clip",
+        "datePublication": "25 déc. 2026"
+      }
+    ]
+  },
+  {
+    "canonicalTitle": "Partir là-bas (La Petite Sirène)",
+    "songType": "Reprise",
+    "categoryType": "Reprise",
+    "originalTitle": "Partir là-bas (Part of Your World)",
+    "originalArtist": "La Petite Sirène",
+    "nouveauTitre": "Partir là-bas (La Petite Sirène)",
+    "datePublication": "18 déc. 2026",
+    "heurePublication": "18:00",
+    "description": "Reprise de Partir là-bas (La Petite Sirène), extrait de l'EP Mon Noël 2, publiée en vidéo YouTube le 18 décembre 2026.",
+    "videos": [
+      {
+        "videoId": "D-XuDrYq-94",
+        "rawTitle": "PARTIR LÀ-BAS - LA PETITE SIRÈNE",
+        "type": "clip",
+        "datePublication": "18 déc. 2026"
+      }
+    ]
+  },
+  {
+    "canonicalTitle": "Le bleu lumière (Vaiana)",
+    "songType": "Reprise",
+    "categoryType": "Reprise",
+    "originalTitle": "Le bleu lumière (How Far I'll Go)",
+    "originalArtist": "Vaiana",
+    "nouveauTitre": "Le bleu lumière (Vaiana)",
+    "datePublication": "11 déc. 2026",
+    "heurePublication": "18:00",
+    "description": "Reprise de Le bleu lumière (Vaiana), extrait de l'EP Mon Noël 2, publiée en vidéo YouTube le 11 décembre 2026.",
+    "videos": [
+      {
+        "videoId": "LiH4UG00VzA",
+        "rawTitle": "LE BLEU LUMIERE - VAIANA",
+        "type": "clip",
+        "datePublication": "11 déc. 2026"
+      }
+    ]
+  },
+  {
     "canonicalTitle": "Libérée, délivrée (La Reine des Neiges)",
     "songType": "Reprise",
     "categoryType": "Reprise",

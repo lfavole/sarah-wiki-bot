@@ -132,6 +132,10 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 ### `scripts/audit_wiki_integrity.py`
 - Audite les redirections (auto-redirections, boucles, doubles redirections) et les modèles critiques. Avec `--fix`, répare les doubles redirections via `safe_update_page` (vérifie que la page n'a pas été transformée en article entre-temps).
 
+### `scripts/update_calendar_today.py`
+- Met à jour de manière idempotente la classe CSS `cal-cell-today`, l'info-bulle ` • Aujourd'hui` et le badge `.sarah-cal-today-badge` pour la date du jour (`Europe/Paris`) dans `Modèle:Calendrier des sorties` (et directement dans `Wiki Sara'h` / `Accueil` si des cases `data-cal-date` y figurent), puis purge le cache des pages d'accueil.
+- Options : `--fandom-only`, `--date YYYY-MM-DD`.
+
 ---
 
 ## 4. Exemple de tâche Cron recommandée
@@ -149,6 +153,7 @@ Synchronisation bidirectionnelle complète basée sur `userscripts/sync_index.js
 - **`wiki_issue_agent.py`** : agent `ToolCallingAgent` (`smolagents` + `LiteLLMModel`) piloté par les Issues GitHub ouvertes (chaîne de secours Gemini → OpenRouter → Groq avec `num_retries=0` sur Groq pour éviter les blocages TPM, commits git attribués au fournisseur IA et `git pull --rebase` sécurisé).
 - **`.github/workflows/agent_wiki.yml`** : exécute `wiki_issue_agent.py` (timeout 30 min, variables `YTPTUBE_*` incluses) sur ouverture/commentaire (`continue`, hors PR) d'Issue (hors label `tracking`), cron (`0 8,14,20 * * *`) ou `workflow_dispatch`, pousse le working tree avec `git reset` sécurisé et publie le rapport (ou l'alerte d'échec) dans l'Issue via `actions/github-script@v9`.
 - **`.github/workflows/recurring_tasks.yml`** : exécute quotidiennement `update_views_cache.py`, `update_accueil_calendar.py`, le lundi (ou avec `full_maintenance=true`) `update_catalog_table.py` + `audit_wiki_integrity.py --fix`, puis `userscripts/bidirectional_sync.py --namespaces 0,10` et pousse `cache/`, `canonical_songs_ready.json` et `userscripts/sync_index.json` sous verrou `concurrency`.
+- **`.github/workflows/update_fandom_today.yml`** : exécute chaque nuit juste après minuit heure de Paris (`2 22 * * *` et `2 23 * * *` UTC, ou `workflow_dispatch`) le script idempotent `scripts/update_calendar_today.py` pour hardcoder la classe CSS `cal-cell-today` sur Fandom (et Local, sauf option `fandom_only=true`) et purger la page d'accueil.
 - **`.github/workflows/sync_photos_vpn.yml`, `.github/workflows/audit_lyrics_vpn.yml` & `.github/workflows/ocr_lyrics_vpn.yml`** : workflows manuels (`workflow_dispatch`) sérialisés sous le groupe `wiki-vpn-tunnel` montant un tunnel WireGuard (`secrets.WIREGUARD_CONF`) afin d'exécuter `userscripts/sync_photos.py` vers Fandom, `userscripts/audit_lyrics_captions.py` et `userscripts/ocr_youtube_lyrics.py` (Tesseract OCR sur les vidéos YouTube sans paroles).
 
 

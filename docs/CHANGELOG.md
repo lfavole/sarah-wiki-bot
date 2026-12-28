@@ -2,6 +2,7 @@
 
 L'historique détaillé de chaque intervention est conservé dans `docs/taches/` :
 
+- [2026-12-28 — Séparation des 4 chansons de l'EP *Mon Noël 2* sur leurs dates vidéo YouTube (4, 11, 18 et 25 déc. 2026), règle de non-regroupement des vidéos publiées (`AGENTS.md` + `update_accueil_calendar.py`), et workflow quotidien `update_fandom_today.yml` (`cal-cell-today` sur Fandom/Local)](taches/2026-12-28-tache.md)
 - [2026-12-19 — Routes API MediaWiki (`api_routes.php`), `MediaWiki:Common.js` (cache `localStorage`/`sessionStorage` restauré avant le premier rendu, appel +3 s puis 15 s, interpolation continue hors ligne, chiffres défilants sans `px` fixes), affichage du jour actuel dans le calendrier, et création de `Zili` (pianiste sur *Tout de moi* / *All of Me*)](taches/2026-12-19-tache.md)
 - [2026-12-16 — Correctif démarrage serveur dev Node.js (`scripts/requirements.txt`, workflows, `package-lock.json`), audit & suppression des lignes d'intro non chantées (`Sois pas timide`, `Hold on (Justin Bieber)`, `For You`) et filtrage artiste/titre dans `ocr_youtube_lyrics.py`](taches/2026-12-16-tache.md)
 - [2026-12-15 — Ajout de Sois pas timide (gnGJGjnNfd4), support des vidéos non répertoriées et audit complet de la playlist SARA'H MUSIC (+3 fiches créées/séparées, corrections vidéos supprimées, parité 304 œuvres)](taches/2026-12-15-tache.md)

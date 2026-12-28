@@ -42,3 +42,8 @@ Pour éviter de surcharger ce fichier, la documentation détaillée est découp�
 - Pour toute contribution directe au dépôt GitHub géré par l'agent IA (commit, push, ouverture/fermeture d'issues, commentaires ou interaction via API hors runner GitHub Actions par défaut), utiliser la variable d'environnement `GITHUB_PAT` contenant un Personal Access Token GitHub doté des permissions `repo` (`contents:write`, `issues:write`).
 - Les agents et scripts interrogent systématiquement `GITHUB_PAT` en priorité, avec repli automatique sur `GITHUB_TOKEN` en environnement GitHub Actions.
 
+### 7. Dates des titres d'EP / albums et vidéos YouTube
+- Ne regrouper les chansons d'un EP ou album sur la date de sortie de l'EP **que si elles n'ont pas encore été publiées individuellement en tant que vidéos sur YouTube**.
+- Dès qu'une vidéo officielle est publiée sur YouTube, la fiche de la chanson, `canonical_songs_ready.json` et le calendrier doivent utiliser **sa date individuelle de publication YouTube** (et inclure `youtube_clip` ainsi que la miniature 16:9).
+
+

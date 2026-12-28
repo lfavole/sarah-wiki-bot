@@ -1,0 +1,62 @@
+name: Date du jour Calendrier (Fandom)
+
+on:
+  schedule:
+    # Exécution juste après minuit heure de Paris (22h02 UTC en été CEST, 23h02 UTC en hiver CET)
+    # Le script est idempotent et n'édite rien si la date du jour est déjà appliquée.
+    - cron: '2 22 * * *'
+    - cron: '2 23 * * *'
+  workflow_dispatch:
+    inputs:
+      fandom_only:
+        description: "Mettre à jour uniquement Fandom (sans toucher au wiki local)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki-fandom-today
+  cancel-in-progress: false
+
+jobs:
+  update-today:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.ADMIN_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Installer Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'scripts/requirements.txt'
+
+      - name: Installer les dépendances minimales
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/requirements.txt
+
+      - name: Mettre à jour la classe CSS cal-cell-today sur Fandom (et Local)
+        env:
+          WIKI_LOCAL_API_URL: ${{ vars.WIKI_LOCAL_API_URL }}
+          WIKI_LOCAL_USER: ${{ vars.WIKI_LOCAL_USER }}
+          WIKI_LOCAL_PASS: ${{ secrets.WIKI_LOCAL_PASS }}
+          FANDOM_DOMAIN: ${{ vars.FANDOM_DOMAIN }}
+          FANDOM_PATH: ${{ vars.FANDOM_PATH }}
+          FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
+          FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
+          WIKI_FANDOM_USER: ${{ vars.WIKI_FANDOM_USER || vars.FANDOM_USER }}
+          WIKI_FANDOM_PASS: ${{ secrets.WIKI_FANDOM_PASS || secrets.FANDOM_PASS }}
+        run: |
+          if [ "${{ inputs.fandom_only }}" = "true" ]; then
+            python3 scripts/update_calendar_today.py --fandom-only
+          else
+            python3 scripts/update_calendar_today.py
+          fi

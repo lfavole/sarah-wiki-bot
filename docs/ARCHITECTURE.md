@@ -86,7 +86,8 @@ Ce projet regroupe :
 │   ├── update_views.py           # Point d'entrée wrapper vers update_views_cache.py
 │   ├── sync_youtube_videos.py    # Détection & upload miniatures 16:9 des nouvelles vidéos
 │   ├── verify_youtube_songs.py   # Audit complet vidéos + upload miniatures manquantes
-│   └── audit_wiki_integrity.py   # Audit redirections (boucles/doubles) & modèles
+│   ├── audit_wiki_integrity.py   # Audit redirections (boucles/doubles) & modèles
+│   └── update_calendar_today.py  # Mise à jour quotidienne de cal-cell-today (Fandom/Local)
 ├── cache/
 │   └── articles_views_cache.json # Cache des compteurs de vues par titre canonique
 ├── archive_2012.html             # Capture HTML Wayback Machine (référence historique)

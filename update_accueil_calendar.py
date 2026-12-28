@@ -20,7 +20,15 @@ import json
 import datetime
 import urllib.parse
 from typing import List, Dict, Any, Optional, Tuple
+from zoneinfo import ZoneInfo
 from userscripts.client import MediaWikiClient, _safe_json_loads
+
+
+def get_paris_today() -> datetime.date:
+    try:
+        return datetime.datetime.now(ZoneInfo("Europe/Paris")).date()
+    except Exception:
+        return datetime.date.today()
 
 MONTH_MAP = {
     'janv.': 1, 'janvier': 1, 'fevr.': 2, 'févr.': 2, 'fevrier': 2, 'février': 2,
@@ -248,7 +256,7 @@ def generate_calendar_wikitext(songs: List[Dict[str, Any]], total_views_formatte
     # Années disponibles par ordre décroissant
     years = sorted(list(songs_by_year.keys()), reverse=True)
     total_releases = len(songs)
-    today = datetime.date.today()
+    today = get_paris_today()
     today_iso = today.strftime("%Y-%m-%d")
     today_label = f"{today.day} {MONTH_NAMES[today.month - 1]} {today.year}"
     
@@ -635,11 +643,27 @@ def load_merged_dated_songs(c: MediaWikiClient) -> Tuple[List[Dict[str, Any]], i
                 re.search(r"^\|\s*(?:youtube_status|youtube_unlisted|statut_youtube)\s*=\s*(?!\s*$)(.+)$", wt, re.MULTILINE | re.IGNORECASE)
                 or "catégorie:vidéo non répertoriée" in wt.lower()
             )
+            has_published_clip = bool(
+                re.search(r"^\|\s*(?:youtube_clip|clip_officiel)\s*=.*(?:youtube\.com/watch|youtu\.be/)", wt, re.MULTILINE | re.IGNORECASE)
+            )
 
+            # Règle éditoriale : les titres d'un EP/album ne sont regroupés sur la date de l'EP
+            # que tant qu'ils n'ont pas encore été publiés individuellement en vidéo sur YouTube.
+            # Dès qu'une vidéo officielle est publiée, sa propre date de sortie prime toujours.
             if title in by_title:
                 by_title[title]["songType"] = _normalize_song_type(by_title[title].get("songType", stype))
                 by_title[title]["unlisted"] = bool(by_title[title].get("unlisted") or is_unlisted)
-                if d_str and not parse_song_date(by_title[title].get("datePublication", "")):
+                clip_dates = [
+                    v.get("datePublication", "")
+                    for v in (by_title[title].get("videos") or [])
+                    if isinstance(v, dict) and v.get("type") == "clip" and parse_song_date(v.get("datePublication", ""))
+                ]
+                if clip_dates and not has_published_clip:
+                    earliest_clip = min(clip_dates, key=lambda ds: parse_song_date(ds) or datetime.date(9999, 12, 31))
+                    by_title[title]["datePublication"] = earliest_clip
+                elif d_str and parse_song_date(d_str) and (
+                    has_published_clip or not parse_song_date(by_title[title].get("datePublication", ""))
+                ):
                     by_title[title]["datePublication"] = d_str
             elif d_str and parse_song_date(d_str):
                 by_title[title] = {
